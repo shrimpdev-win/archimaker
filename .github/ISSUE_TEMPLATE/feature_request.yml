@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement or new workflow for ArchiMaker
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow problem
+      description: What architectural visualization or editing task are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true

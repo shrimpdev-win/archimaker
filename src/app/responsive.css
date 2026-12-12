@@ -1,0 +1,120 @@
+/* ArchiMaker — narrow-window overrides. Split out of studio.css; loaded last. */
+
+/* =========================================================================
+   7. Narrow windows
+   ========================================================================= */
+@media (max-width: 1280px) {
+  :root {
+    --canvas-pad: 14px;
+  }
+  .camera-bar-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .camera-readout {
+    grid-column: 1 / -1;
+  }
+  .preset-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tool-grid,
+  .flow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .thumb-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-hero-art {
+    max-width: 48%;
+  }
+  .hero-status {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-status-title {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1120px) {
+  .result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tag-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-nav {
+    display: none;
+  }
+}
+/* Narrow window: the inspector stacks above the canvas and the main
+   column scrolls; width dragging makes no sense, so the handle goes. */
+@media (max-width: 900px) {
+  :root {
+    --canvas-pad: 12px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .inspector,
+  .inspector.collapsed {
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .inspector-resizer {
+    display: none;
+  }
+  .inspector.collapsed .inspector-strip {
+    justify-content: flex-start;
+    padding: 6px 12px;
+  }
+  .inspector-body,
+  .canvas {
+    overflow: visible;
+  }
+  .canvas > .frame.fill {
+    flex: none;
+    min-height: 0;
+  }
+  .canvas > .frame.fill > .frame-body {
+    min-height: min(70vh, 560px);
+  }
+  .pair,
+  .kv-grid,
+  .tool-grid,
+  .flow-grid,
+  .hero-status {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page {
+    padding: 20px 16px 48px;
+  }
+  .gallery-toolbar {
+    margin: 0 -16px 16px;
+    padding: 10px 16px;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .result-actions,
+  .result-dims {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ArchiMaker",
+  "version": "0.2.0",
+  "identifier": "dev.archimaker.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:3123",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../out"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ArchiMaker — 건축 설계 AI 스튜디오",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 860,
+        "minHeight": 600,
+        "center": true,
+        "decorations": false,
+        "shadow": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost blob: data:; base-uri 'self'; form-action 'none'",
+      "devCsp": null,
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "shrimpdev",
+    "copyright": "Copyright © 2026 shrimpdev",
+    "shortDescription": "건축 설계 AI 스튜디오",
+    "longDescription": "건축 도면과 참고 이미지를 바탕으로 설계 이미지를 생성하고 편집하는 Windows 데스크톱 앱입니다.",
+    "category": "GraphicsAndDesign",
+    "licenseFile": "../LICENSE",
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "languages": ["Korean", "English"],
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "nsis/sidebar.bmp",
+        "headerImage": "nsis/header.bmp",
+        "uninstallerHeaderImage": "nsis/header.bmp",
+        "installerHooks": "nsis/hooks.nsh",
+        "customLanguageFiles": {
+          "Korean": "nsis/Korean.nsh",
+          "English": "nsis/English.nsh"
+        }
+      }
+    }
+  }
+}

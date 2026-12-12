@@ -1,0 +1,1584 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* =========================================================================
+   ArchiMaker — design system
+   1. Fonts        Pretendard (all UI text) + JetBrains Mono (values, keys)
+   2. Tokens       light / dark — every color the app uses comes from here
+   3. Base         element defaults, scrollbars, focus
+   4. Primitives   buttons, inputs, badges, kbd, tooltip, ⓘ, menus, toasts, dialog
+   Shell (titlebar, rail, palette) lives in shell.css; workspace, inspector,
+   canvas and form controls in studio.css; tool screens in tools.css.
+   ========================================================================= */
+
+/* ---------- 1. Fonts ---------- */
+/*
+Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.
+https://github.com/orioncactus/pretendard
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+*/
+
+/* woff2 only: the app runs in WebView2 (Chromium), which always takes woff2,
+   so .woff fallbacks were never fetched and only added ~10MB to the installer. */
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 900;
+  font-display: swap;
+  src:
+    local("Pretendard Black"),
+    url("/fonts/a0017.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 800;
+  font-display: swap;
+  src:
+    local("Pretendard ExtraBold"),
+    url("/fonts/a0019.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local("Pretendard Bold"),
+    url("/fonts/a0021.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 600;
+  font-display: swap;
+  src:
+    local("Pretendard SemiBold"),
+    url("/fonts/a0023.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 500;
+  font-display: swap;
+  src:
+    local("Pretendard Medium"),
+    url("/fonts/a0025.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Pretendard Regular"),
+    url("/fonts/a0027.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 300;
+  font-display: swap;
+  src:
+    local("Pretendard Light"),
+    url("/fonts/a0029.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 200;
+  font-display: swap;
+  src:
+    local("Pretendard ExtraLight"),
+    url("/fonts/a0031.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 100;
+  font-display: swap;
+  src:
+    local("Pretendard Thin"),
+    url("/fonts/a0033.woff2") format("woff2");
+}
+
+/* cyrillic-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0035.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0036.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0037.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0038.woff2") format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0039.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/a0040.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0035.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0036.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0037.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0038.woff2") format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0039.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/a0040.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0035.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0036.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0037.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0038.woff2") format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0039.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/a0040.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* =========================================================================
+   2. Tokens
+   Quiet, Apple-like: a light window floor, white panels, hairline borders,
+   one accent reserved for interaction. Contrast (WCAG, computed):
+   ink-1/2/3 and placeholder >= 4.5:1 on canvas, surface, surface-2 and
+   surface-3 in both themes; status text >= 4.5:1 on surfaces and on its own
+   soft tint; white on accent >= 4.8:1 (5.3 in both themes); white on
+   bad-fill >= 4.5:1.
+   ========================================================================= */
+:root {
+  /* Fixed palettes used over photos, in the image viewer and in theme previews. */
+  --media-ink: #fff;
+  --media-ink-secondary: rgb(255 255 255 / 80%);
+  --media-ink-muted: rgb(255 255 255 / 68%);
+  --media-line: rgb(255 255 255 / 14%);
+  --media-control: rgb(255 255 255 / 8%);
+  --media-control-hover: rgb(255 255 255 / 16%);
+  --media-backdrop: #0b0b0c;
+  --media-shadow: #000;
+  --control-shadow-ink: #000;
+  --compare-knob-ink: #1d1d1f;
+  --hero-background:
+    radial-gradient(120% 120% at 100% 0%, rgb(0 104 214 / 30%) 0%, transparent 52%),
+    linear-gradient(160deg, #111215 0%, #16181d 60%, #1b2230 100%);
+  --provider-openai-fill: linear-gradient(145deg, #2a2a2d, #111113);
+  --provider-gemini-fill: linear-gradient(145deg, #2b6fe0, #7b5cf0);
+  --preview-accent: #0068d6;
+  --preview-light-canvas: #f5f5f7;
+  --preview-light-surface: #fff;
+  --preview-dark-canvas: #161617;
+  --preview-dark-chrome: #1d1d1f;
+  --preview-dark-surface: #252527;
+  --preview-dark-line: #38383a;
+  --mask-tint: #ff3b6b;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* surfaces — canvas is the window floor, chrome the docked panels */
+  --canvas: #f5f5f7;
+  /* kept for older rules; the canvas no longer draws a dot grid */
+  --canvas-dot: transparent;
+  --chrome: #ffffff;
+  --chrome-2: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f4;
+  --surface-3: #e9e9ed;
+  --overlay: rgba(0, 0, 0, 0.32);
+  --hover: rgba(0, 0, 0, 0.045);
+  --press: rgba(0, 0, 0, 0.08);
+  --seg-track: rgba(0, 0, 0, 0.055);
+  --seg-thumb: #ffffff;
+  /* translucent bars and popovers: set a solid background first, then
+     background: var(--translucent) + backdrop-filter: var(--glass-filter) */
+  --translucent: color-mix(in srgb, var(--surface) 78%, transparent);
+  /* popovers and toasts float over arbitrary content (photos, dark maps):
+     94% keeps ink-3 >= 5.2:1 even over pure black/white behind the blur */
+  --translucent-strong: color-mix(in srgb, var(--surface) 94%, transparent);
+  --glass-filter: saturate(180%) blur(20px);
+
+  /* lines — hairlines; never thicker than 1px */
+  --line: rgba(0, 0, 0, 0.08);
+  --line-2: rgba(0, 0, 0, 0.12);
+  --line-3: rgba(0, 0, 0, 0.22);
+
+  /* ink */
+  --ink-1: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #636368;
+  --ink-4: #a1a1a6;
+  --ink-placeholder: #636368;
+
+  /* accent — one blue, for interaction only */
+  --accent: #0068d6;
+  --accent-hover: #005fc4;
+  --accent-press: #0054ad;
+  --accent-ink: #0062c4;
+  --accent-soft: #e8f1fc;
+  --accent-soft-2: #dbe9fb;
+  --accent-line: #9cc3f0;
+  --focus-ring: 0 0 0 3px rgba(0, 104, 214, 0.28);
+
+  /* status — text / dot / tint */
+  --ok: #0f7550;
+  --ok-dot: #1fa463;
+  --ok-soft: #e7f5ee;
+  --warn: #9a5200;
+  --warn-dot: #e8920c;
+  --warn-soft: #fdf2e1;
+  --bad: #b8302a;
+  --bad-dot: #e5484d;
+  --bad-soft: #fdeceb;
+  /* destructive button fill — white text >= 4.5:1 in both themes */
+  --bad-fill: #d93a30;
+  --bad-fill-hover: #c22f26;
+
+  /* data-viz (single series = accent; track = lighter step of same ramp) */
+  --viz-mark: #0068d6;
+  --viz-mark-hover: #0054ad;
+  --viz-track: #dbe9fb;
+  --viz-grid: #ececf0;
+  --viz-axis: #d2d2d7;
+  --viz-muted: #c7c7cc;
+
+  /* tooltip + glass (over images) */
+  --tip-bg: #1d1d1f;
+  --tip-ink: #f5f5f7;
+  --tip-ink-2: #a1a1a6;
+  --glass: rgba(20, 20, 22, 0.66);
+  --glass-hover: rgba(20, 20, 22, 0.84);
+
+  /* home hero — the panel is dark in both themes, so these are identical in
+     the dark block; each is >= 4.5:1 on the hero fill */
+  --hero-eyebrow: #9cc8ff;
+  --hero-accent: #7ab4ff;
+  --hero-ok: #6ee7b7;
+  --hero-warn: #fcd34d;
+
+  /* image wells */
+  --checker-a: #f0f0f2;
+  --checker-b: #f8f8fa;
+  /* overlay scrollbar thumb: faint at rest, clearer while the area is hovered */
+  --scroll-thumb-idle: rgba(0, 0, 0, 0.12);
+  --scroll-thumb: rgba(0, 0, 0, 0.26);
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.42);
+
+  /* elevation — panels stay flat; only floating things cast a soft shadow */
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+
+  /* type — body 13/1.45, secondary 12, section 12/600, panel 15/600, page 22/700 */
+  --font-sans:
+    "ArchiMaker UI", "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  --fs-2xs: 10.5px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 32px;
+  --fs-panel: 15px;
+  --fs-page: 22px;
+  --lh: 1.45;
+
+  /* radius — 6 chips, 8 buttons/inputs, 12 cards/frames/popovers, 16 modals */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  /* motion — 120–180ms ease-out */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-io: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --t-fast: 120ms;
+  --t: 160ms;
+  --t-slow: 180ms;
+
+  /* layout — no status bar (its contents moved to the titlebar and settings) */
+  --appbar-h: 44px;
+  --statusbar-h: 0px;
+  --rail-w: 68px;
+  --inspector-w: 320px;
+  --canvas-pad: 18px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #161617;
+  --canvas-dot: transparent;
+  --chrome: #1d1d1f;
+  --chrome-2: #1a1a1c;
+  --surface: #1d1d1f;
+  --surface-2: #252527;
+  --surface-3: #2c2c2e;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --hover: rgba(255, 255, 255, 0.06);
+  --press: rgba(255, 255, 255, 0.1);
+  --seg-track: rgba(255, 255, 255, 0.07);
+  --seg-thumb: #3a3a3d;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-3: rgba(255, 255, 255, 0.26);
+
+  --ink-1: #f5f5f7;
+  --ink-2: #c7c7cc;
+  --ink-3: #a1a1a6;
+  --ink-4: #636366;
+  --ink-placeholder: #9d9da3;
+
+  --accent: #0068d6;
+  --accent-hover: #0a72e0;
+  --accent-press: #005fc4;
+  --accent-ink: #6cb0ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-soft-2: rgba(10, 132, 255, 0.26);
+  --accent-line: rgba(108, 176, 255, 0.5);
+  --focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.45);
+
+  --ok: #3ecf8e;
+  --ok-dot: #30c27f;
+  --ok-soft: rgba(48, 194, 127, 0.14);
+  --warn: #f5b544;
+  --warn-dot: #f5a524;
+  --warn-soft: rgba(245, 165, 36, 0.14);
+  --bad: #ff6b66;
+  --bad-dot: #f2555a;
+  --bad-soft: rgba(242, 85, 90, 0.15);
+
+  --viz-mark: #3b93ff;
+  --viz-mark-hover: #6cb0ff;
+  --viz-track: #1f2f45;
+  --viz-grid: #2a2a2c;
+  --viz-axis: #3a3a3c;
+  --viz-muted: #48484a;
+
+  --tip-bg: #3a3a3c;
+  --tip-ink: #f5f5f7;
+  --tip-ink-2: #aeaeb2;
+  --glass: rgba(10, 10, 12, 0.66);
+  --glass-hover: rgba(10, 10, 12, 0.86);
+
+  --hero-eyebrow: #9cc8ff;
+  --hero-accent: #7ab4ff;
+  --hero-ok: #6ee7b7;
+  --hero-warn: #fcd34d;
+
+  --checker-a: #1f1f21;
+  --checker-b: #262628;
+  --scroll-thumb-idle: rgba(255, 255, 255, 0.1);
+  --scroll-thumb: rgba(255, 255, 255, 0.22);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.38);
+
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 10px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================================================
+   3. Base
+   ========================================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html:lang(zh) body,
+html:lang(ja) body {
+  word-break: normal;
+  line-break: strict;
+}
+
+html:lang(en) {
+  --rail-w: 86px;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  height: 100%;
+  margin: 0;
+  /* The shell owns scrolling: the app is a fixed workspace, not a long page. */
+  overflow: hidden;
+  background: var(--canvas);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh);
+  /* Korean wraps between words (eojeol), never mid-word; long unbroken
+     tokens such as file paths still break. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink-1);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--fs-page);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--fs-panel);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+h4 {
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+small,
+.meta {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+kbd,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+.mono {
+  font-size: 0.93em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+::selection {
+  background: var(--accent-soft-2);
+  color: var(--ink-1);
+}
+
+/* Focus rings only for keyboard focus, and always visible when they apply. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Scrollbars — thin overlay style: no track, no arrows, a 6px rounded thumb
+   that is faint at rest, clearer while its area is hovered and darkest when
+   grabbed. Only ::-webkit-scrollbar is used: in Chromium 121+ setting
+   scrollbar-width/scrollbar-color anywhere would switch that element to the
+   standard (unstyled-thumb) scrollbar, so never mix the two. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  min-width: 36px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: var(--scroll-thumb-idle);
+  background-clip: content-box;
+}
+:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scroll-thumb-hover);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component rule */
+    animation-duration: 1ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component rule */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component rule */
+    transition-duration: 1ms !important;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* =========================================================================
+   4. Primitives
+   ========================================================================= */
+
+/* ---------- Buttons ----------
+   .btn + variant; the bare variant classes also work alone so older markup
+   keeps rendering correctly. Primary = calm accent fill, one per screen. */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-tonal,
+.btn-danger,
+.btn-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background-color var(--t-fast) var(--ease-io),
+    color var(--t-fast) var(--ease-io),
+    box-shadow var(--t-fast) var(--ease-io),
+    opacity var(--t-fast) var(--ease-io);
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-tonal, .btn-danger, .btn-icon):disabled,
+:is(
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-tonal,
+  .btn-danger,
+  .btn-icon
+)[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+:is(
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-tonal,
+  .btn-danger,
+  .btn-icon
+):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-tonal, .btn-danger, .btn-icon) svg {
+  flex: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  color: #fff;
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--accent-press);
+}
+/* Disabled primary goes neutral instead of a washed-out blue. */
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  background: var(--surface-3);
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* Secondary: a quiet filled pill-ish button with a hairline, no shadow. */
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink-1);
+}
+.btn-secondary:active:not(:disabled) {
+  background: var(--surface-3);
+}
+.btn-secondary:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    var(--focus-ring);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.btn-ghost:active:not(:disabled) {
+  background: var(--press);
+}
+
+.btn-tonal {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-tonal:hover:not(:disabled) {
+  background: var(--accent-soft-2);
+  color: var(--accent-ink);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--bad);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.btn-icon {
+  width: 30px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-3);
+}
+.btn-icon:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.btn-icon:active:not(:disabled) {
+  background: var(--press);
+}
+.btn-icon[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.btn-xs {
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+}
+.btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: var(--fs-sm);
+}
+.btn-lg {
+  height: 38px;
+  padding: 0 16px;
+  gap: 8px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.btn-icon.btn-sm {
+  width: 28px;
+  padding: 0;
+}
+.btn-icon.btn-xs {
+  width: 24px;
+  padding: 0;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* Buttons that sit on top of images. */
+.btn-glass,
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  background: var(--glass);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(12px) saturate(160%);
+  transition: background-color var(--t-fast) var(--ease-io);
+}
+:is(.btn-glass, .glass-btn):hover:not(:disabled) {
+  background: var(--glass-hover);
+  color: #fff;
+}
+:is(.btn-glass, .glass-btn):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+:is(.btn-glass, .glass-btn).primary {
+  background: var(--accent);
+}
+:is(.btn-glass, .glass-btn):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Spinner / progress / meter / skeleton ---------- */
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+.spinner.sm {
+  width: 14px;
+  height: 14px;
+}
+.spinner.lg {
+  width: 26px;
+  height: 26px;
+  border-width: 2.5px;
+}
+:is(.btn-primary, .btn-glass, .glass-btn) .spinner {
+  color: #fff;
+}
+:is(.btn-secondary, .btn-ghost, .btn-icon) .spinner {
+  color: var(--ink-2);
+}
+
+.progress {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--accent-soft-2);
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: indeterminate 1.3s var(--ease-io) infinite;
+}
+
+.meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--viz-track);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--viz-mark);
+  transition: width var(--t-slow) var(--ease);
+}
+.meter.warn {
+  background: var(--warn-soft);
+}
+.meter.warn .meter-fill {
+  background: var(--warn-dot);
+}
+.meter.bad {
+  background: var(--bad-soft);
+}
+.meter.bad .meter-fill {
+  background: var(--bad-dot);
+}
+
+.skeleton {
+  border-radius: var(--r-xs);
+  background:
+    linear-gradient(
+      90deg,
+      var(--surface-3) 0%,
+      color-mix(in srgb, var(--surface-3) 40%, var(--surface)) 50%,
+      var(--surface-3) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* ---------- Badges, dots, tags, kbd ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.badge-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.badge-err {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.badge-info {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.badge-mute {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.badge-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink-2);
+}
+.badge-glass {
+  background: var(--glass);
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.dot.ok {
+  background: var(--ok-dot);
+}
+.dot.warn {
+  background: var(--warn-dot);
+}
+.dot.bad {
+  background: var(--bad-dot);
+}
+.dot.busy {
+  background: var(--accent);
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+/* Keys inside a primary button: a darker chip over the accent keeps white
+   text above 4.5:1 (a light chip dropped it to ~3.5–4.3). */
+.btn-primary .kbd {
+  background: rgba(0, 0, 0, 0.24);
+  color: #fff;
+}
+.btn-primary:disabled .kbd {
+  background: var(--surface);
+  color: var(--ink-3);
+}
+
+/* Option groups are <fieldset>s for a11y; drop the UA fieldset box. */
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  transition:
+    border-color var(--t-fast) var(--ease-io),
+    box-shadow var(--t-fast) var(--ease-io),
+    background-color var(--t-fast) var(--ease-io);
+}
+.input::placeholder {
+  color: var(--ink-placeholder);
+}
+.input:hover:not(:disabled):not(:focus) {
+  border-color: var(--line-3);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.input:disabled {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+textarea.input {
+  height: auto;
+  min-height: 88px;
+  padding: 8px 10px;
+  line-height: 1.55;
+  resize: vertical;
+}
+select.input {
+  padding-right: 28px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%2386868b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 9.75L12 6l3.75 3.75M8.25 14.25L12 18l3.75-3.75'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  cursor: pointer;
+}
+.input-sm {
+  height: 26px;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Tooltip ----------
+   Rendered by shell/TooltipLayer for any element with data-tip; fixed-
+   positioned so scroll containers never clip it. */
+.tooltip {
+  position: fixed;
+  z-index: 900;
+  max-width: 280px;
+  padding: 6px 9px;
+  border-radius: var(--r-md);
+  background: var(--tip-bg);
+  color: var(--tip-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  white-space: pre-line;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--ease-io);
+}
+.tooltip.shown {
+  opacity: 1;
+}
+
+/* ---------- ⓘ info tip ----------
+   Explanations live behind this small circle (tooltip on hover/focus). */
+.info-tip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: -2px 0;
+  border-radius: 50%;
+  color: var(--ink-3);
+  vertical-align: middle;
+  transition:
+    color var(--t-fast) var(--ease-io),
+    background-color var(--t-fast) var(--ease-io);
+}
+.info-tip:hover,
+.info-tip:focus-visible,
+.info-tip[aria-expanded="true"] {
+  color: var(--ink-1);
+  background: var(--hover);
+}
+.info-tip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Menus / popovers ---------- */
+.menu-wrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 60;
+  min-width: 220px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  animation: pop-in 140ms var(--ease);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .menu {
+    background: var(--translucent-strong);
+    backdrop-filter: var(--glass-filter);
+  }
+}
+.menu.down {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+.menu-label {
+  padding: 6px 8px 4px;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.menu button,
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.3;
+}
+.menu button:hover:not(:disabled),
+.menu a:hover,
+.menu button:focus-visible,
+.menu a:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.menu button:disabled {
+  color: var(--ink-3);
+}
+.menu button svg,
+.menu a svg {
+  color: var(--ink-3);
+  flex: none;
+}
+.menu [aria-checked="true"] {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.menu [aria-checked="true"] svg {
+  color: var(--accent-ink);
+}
+.menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+/* ---------- Notices ---------- */
+.notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  color: var(--ink-1);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.notice svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--warn);
+}
+.notice.info {
+  background: var(--accent-soft);
+}
+.notice.info svg {
+  color: var(--accent-ink);
+}
+.notice.bad {
+  background: var(--bad-soft);
+}
+.notice.bad svg {
+  color: var(--bad);
+}
+.form-error {
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Toasts ---------- */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--statusbar-h) + 16px);
+  /* above the lightbox (450) so save/send feedback stays visible there;
+     below the command palette (500) and confirm dialog (600) */
+  z-index: 480;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 10px 12px 12px;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  pointer-events: auto;
+  animation: rise-in 180ms var(--ease);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .toast {
+    background: var(--translucent-strong);
+    backdrop-filter: var(--glass-filter);
+  }
+}
+.toast-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.toast.success {
+  --toast-tone: var(--ok-dot);
+}
+.toast.error {
+  --toast-tone: var(--bad-dot);
+}
+.toast.info {
+  --toast-tone: var(--accent);
+}
+.toast .toast-icon {
+  color: var(--toast-tone);
+}
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  color: var(--ink-3);
+}
+.toast-close:hover {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.toast.paused .toast-timer {
+  animation-play-state: paused;
+}
+.toast-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--toast-tone);
+  opacity: 0.45;
+  transform-origin: left center;
+  animation: toast-timer linear forwards;
+}
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Dialog (confirm) ---------- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--overlay);
+  animation: fade-in 140ms ease-out;
+}
+.dialog {
+  width: min(400px, 100%);
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-modal);
+  animation: pop-in 160ms var(--ease);
+}
+.dialog-body {
+  display: flex;
+  gap: 14px;
+  padding: 20px 20px 8px;
+}
+.dialog-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.dialog.danger .dialog-icon {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.dialog-title {
+  margin-top: 1px;
+  font-size: var(--fs-panel);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dialog-message {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px 18px;
+}
+.btn-primary.danger {
+  background: var(--bad-fill);
+}
+.btn-primary.danger:hover:not(:disabled) {
+  background: var(--bad-fill-hover);
+}

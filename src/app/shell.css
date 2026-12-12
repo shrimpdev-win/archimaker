@@ -1,0 +1,766 @@
+/* ArchiMaker — app shell (titlebar, rail, palette). Split out of globals.css; loaded right after it. */
+
+/* =========================================================================
+   5. Shell
+   ┌──────────────── titlebar (window drag handle) ────────────────┐
+   │ rail │ main (workspace or page — fills the rest of the window) │
+   └──────┴─────────────────────────────────────────────────────────┘
+   The window has no native frame; the titlebar is the only header.
+   ========================================================================= */
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--appbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    "bar bar"
+    "rail main";
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--canvas);
+}
+.app-main {
+  grid-area: main;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------- Titlebar ---------- */
+.titlebar {
+  /* Windows' own close-button red, so the frameless window still feels native. */
+  --close-hover: #c42b1c;
+  grid-area: bar;
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .titlebar {
+    background: color-mix(in srgb, var(--chrome) 78%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+/* Left and right halves grow equally so the search pill stays centred; the
+   right half never shrinks below its controls, the crumbs truncate instead. */
+.tb-left {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  /* Centre the 18px logo over the rail icons below it. */
+  padding-left: calc((var(--rail-w) - 18px) / 2 - 7px);
+}
+.tb-brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px 0 7px;
+  border-radius: var(--r-md);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color var(--t) var(--ease-io);
+}
+.tb-brand:hover {
+  background: var(--hover);
+}
+.tb-brand.is-parent {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.tb-brand .logo-mark {
+  border-radius: 5px;
+}
+.logo-mark {
+  display: block;
+}
+.tb-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-base);
+  white-space: nowrap;
+}
+.tb-sep {
+  flex: none;
+  color: var(--ink-4);
+}
+.tb-crumb {
+  padding: 0 3px;
+  color: var(--ink-3);
+}
+.tb-crumb.current {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.tb-chip {
+  flex: none;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tb-center {
+  flex: 0 1 360px;
+  display: flex;
+  justify-content: center;
+  min-width: 140px;
+  padding: 0 12px;
+}
+.cmd-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--r-md);
+  background: var(--hover);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  transition:
+    background-color var(--t) var(--ease-io),
+    box-shadow var(--t) var(--ease-io),
+    color var(--t) var(--ease-io);
+}
+.cmd-trigger:hover {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+}
+.cmd-trigger-text {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Quiet shortcut hint: plain letters, not keycaps. Quiet by size and weight,
+   not by colour — --ink-4 fails 4.5:1 on the pill (axe, 2.29:1). */
+.cmd-trigger .kbd {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+}
+
+.tb-right {
+  flex: 1 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: max-content;
+  padding-right: 8px;
+}
+.titlebar:has(.win-controls) .tb-right {
+  padding-right: 4px;
+}
+
+.usage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--t) var(--ease-io);
+}
+.usage-chip:hover {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.usage-chip .meter {
+  width: 40px;
+  height: 4px;
+}
+
+/* Provider choice: a small two-way segment, status in the dot, details in the tooltip. */
+.seg-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--seg-track);
+}
+.seg-switch .dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+.seg-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--t) var(--ease-io),
+    color var(--t) var(--ease-io),
+    box-shadow var(--t) var(--ease-io);
+}
+.seg-switch button:hover:not(:disabled) {
+  color: var(--ink-1);
+}
+.seg-switch button[aria-pressed="true"] {
+  background: var(--seg-thumb);
+  color: var(--ink-1);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+.tb-settings {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+.tb-settings.is-current,
+.tb-settings[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.tb-settings .dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px var(--chrome);
+}
+
+/* Gear popover (reuses the .menu primitive from globals.css). */
+.menu.tb-menu {
+  min-width: 196px;
+  padding: 5px;
+  border-radius: var(--r-lg);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .menu.tb-menu {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+.tb-menu-text {
+  flex: 1;
+}
+.menu .tb-menu-check {
+  color: var(--accent-ink);
+}
+.menu button[aria-checked="true"] {
+  font-weight: 600;
+}
+
+/* Window buttons (desktop app only): thin 1px glyphs, full titlebar height. */
+.win-controls {
+  flex: none;
+  display: flex;
+  align-self: stretch;
+}
+.win-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  color: var(--ink-2);
+  transition:
+    background-color var(--t) var(--ease-io),
+    color var(--t) var(--ease-io);
+}
+.win-btn:hover {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.win-btn.win-close:hover {
+  background: var(--close-hover);
+  color: #fff;
+}
+.win-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Nav rail ---------- */
+.rail {
+  grid-area: rail;
+  position: relative;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--chrome);
+  border-right: 1px solid var(--line);
+}
+.rail-item {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 50px;
+  border-radius: 10px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition:
+    background-color var(--t) var(--ease-io),
+    color var(--t) var(--ease-io);
+}
+.rail-item svg {
+  width: 20px;
+  height: 20px;
+}
+.rail-item:hover {
+  background: var(--hover);
+  color: var(--ink-1);
+}
+.rail-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.rail-item.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.rail-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-sep {
+  flex: none;
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--line);
+}
+
+/* ---------- Command palette ---------- */
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: color-mix(in srgb, var(--overlay) 70%, transparent);
+  animation: fade-in 140ms var(--ease);
+}
+.cmdk {
+  display: flex;
+  flex-direction: column;
+  width: min(580px, calc(100vw - 32px));
+  max-height: 68vh;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  animation: pop-in 160ms var(--ease);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .cmdk {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+}
+.cmdk-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+}
+.cmdk-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink-1);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.cmdk-search input::placeholder {
+  color: var(--ink-placeholder);
+}
+.cmdk-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+.cmdk-group {
+  padding: 10px 10px 5px;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: var(--r-md);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  text-align: left;
+}
+.cmdk-item[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.cmdk-item-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--hover);
+  color: var(--ink-2);
+}
+.cmdk-item[aria-selected="true"] .cmdk-item-icon {
+  background: var(--surface);
+  color: var(--accent-ink);
+}
+.cmdk-item-text {
+  flex: 1;
+  min-width: 0;
+}
+.cmdk-item-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.cmdk-item-desc {
+  display: block;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-check {
+  color: var(--accent-ink);
+}
+.cmdk-empty {
+  padding: 36px 20px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.cmdk-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.cmdk-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmdk-backdrop,
+  .cmdk {
+    animation: none;
+  }
+}
+
+/* ---------- Narrow windows ----------
+   The desktop window can't go below 860px; the smaller steps only keep the
+   browser preview usable. */
+@media (max-width: 1180px) {
+  .titlebar:has(.jobs-chip) .tb-center {
+    flex-basis: clamp(150px, calc(100vw - 710px), 360px);
+  }
+  .usage-chip,
+  .tb-chip {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .tb-crumbs .tb-crumb:not(.current),
+  .tb-crumbs .tb-crumb:not(.current) + .tb-sep {
+    display: none;
+  }
+  .cmd-trigger .kbd-group {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .tb-name,
+  .tb-crumbs {
+    display: none;
+  }
+  .tb-center {
+    flex: 1 1 auto;
+    min-width: 32px;
+    justify-content: flex-start;
+    padding: 0 6px;
+  }
+  .cmd-trigger {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cmd-trigger-text {
+    /* Keep the button's content-based accessible name in icon-only layouts. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .tb-left,
+  .tb-right {
+    flex: none;
+  }
+  .seg-switch button {
+    padding: 0 7px;
+  }
+}
+
+/* ---------- Windows high-contrast (forced colors) ----------
+   Tinted backgrounds are dropped in this mode, so selected states get an
+   explicit outline, the titlebar keeps a visible edge, and data marks keep
+   their own colors. */
+@media (forced-colors: active) {
+  .titlebar {
+    border-bottom: 1px solid CanvasText;
+    backdrop-filter: none;
+  }
+  .rail {
+    border-right: 1px solid CanvasText;
+  }
+  .cmd-trigger,
+  .seg-switch {
+    border: 1px solid ButtonText;
+  }
+  .win-btn.win-close:hover {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .chip.active,
+  .tile.active,
+  .aspect-opt.active,
+  .camera-pad-cell.active,
+  .segmented button.active,
+  .seg-switch button[aria-pressed="true"],
+  .filter-tab[aria-pressed="true"],
+  .tool-btn.active,
+  .rail-item.active,
+  .theme-option[aria-pressed="true"],
+  .object-row.active,
+  .menu button[aria-checked="true"],
+  .cmdk-item[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .meter,
+  .meter-fill,
+  .colchart-bar,
+  .hbar-bar,
+  .chart-bar,
+  .dot,
+  .switch-track,
+  .range input[type="range"] {
+    forced-color-adjust: none;
+  }
+}
+
+/* Background work shares a row between the titlebar and the dashboard. */
+.jobs-wrap,
+.rail-item {
+  position: relative;
+}
+.rail-job {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 2px var(--chrome);
+}
+.rail-job[data-status="running"] {
+  background: var(--accent-ink);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+.rail-job[data-status="error"] {
+  background: var(--bad);
+}
+.jobs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.jobs-chip[data-live="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.jobs-chip:hover,
+.jobs-chip[aria-expanded="true"] {
+  background: var(--accent-soft-2);
+  color: var(--ink-1);
+}
+.jobs-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--appbar-h) - 24px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.jobs-heading,
+.job-row,
+.job-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jobs-heading {
+  justify-content: space-between;
+  padding: 2px 4px 6px 10px;
+}
+.job-row {
+  min-width: 0;
+  gap: 4px;
+  padding-right: 6px;
+  border-radius: var(--r-md);
+}
+.job-row:hover,
+.job-row:focus-within {
+  background: var(--hover);
+}
+.job-open {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px;
+  text-align: left;
+  border-radius: var(--r-md);
+  color: var(--ink-1);
+}
+.job-open > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+.job-text {
+  flex: 1;
+  min-width: 0;
+}
+.job-text,
+.job-status {
+  display: grid;
+  gap: 3px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.job-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.job-text strong {
+  font-size: var(--fs-base);
+  color: var(--ink-1);
+}
+.job-status {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.job-status > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.job-row[data-status="running"] .job-status > :first-child {
+  color: var(--accent-ink);
+}
+.job-row[data-status="error"] .job-status > :first-child {
+  color: var(--bad);
+}
+.job-row[data-status="done"] .job-status > :first-child {
+  color: var(--ok);
+}
+.toast-action {
+  margin-left: 10px;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}

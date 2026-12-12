@@ -1,0 +1,485 @@
+/* Layer split tool (/layers). Colors and sizes come from globals.css tokens;
+   the checkerboard behind transparent layers is UI only (never AI input). */
+
+/* The stack fits the fill frame by aspect ratio; the checkerboard sits only
+   behind the image (where hidden layers leave transparency), not around it. */
+.lyr-well {
+  container-type: size;
+}
+.lyr-stack {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio, 1.5));
+  aspect-ratio: var(--ratio, 1.5);
+  line-height: 0;
+  background: var(--checker);
+}
+.lyr-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lyr-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lyr-view[data-movable="true"] {
+  touch-action: none;
+  cursor: grab;
+}
+.lyr-view[data-movable="true"]:active {
+  cursor: grabbing;
+}
+.lyr-input,
+.lyr-position {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lyr-input .input {
+  flex: 1;
+  min-width: 0;
+}
+.lyr-position {
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.section-aside:has(> .lyr-warning-button) {
+  flex: 1;
+  justify-content: space-between;
+}
+.lyr-warning-button {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--warn);
+  border-radius: var(--r-full);
+}
+.lyr-warning-button:hover {
+  background: var(--warn-soft);
+}
+dialog.lyr-warnings {
+  margin: auto;
+  padding: 0;
+  border: none;
+  width: min(440px, calc(100vw - 40px));
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+.lyr-warnings::backdrop {
+  background: var(--overlay);
+}
+.lyr-warnings .dialog-title {
+  padding: 18px 20px 6px;
+}
+.lyr-warnings ul {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0 20px;
+  list-style: none;
+}
+.lyr-warnings li + li {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.lyr-solo[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft-2);
+  font-weight: 700;
+}
+.lyr-thumb {
+  flex: none;
+  object-fit: contain;
+  border-radius: var(--r-xs);
+  box-shadow: 0 0 0 1px var(--line-2);
+  background: var(--checker);
+  background-size: 8px 8px;
+}
+.lyr-caption {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.lyr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lyr-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+}
+.lyr-row.active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.lyr-eye,
+.lyr-name {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.lyr-eye {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+}
+.lyr-eye[aria-pressed="false"] {
+  color: var(--ink-3);
+}
+.lyr-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  text-align: left;
+}
+.lyr-eye:hover:not(:disabled),
+.lyr-name:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.lyr-eye:focus-visible,
+.lyr-name:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.lyr-eye:disabled,
+.lyr-name:disabled {
+  cursor: default;
+}
+.lyr-row[data-hidden="true"] .lyr-label {
+  color: var(--ink-3);
+}
+.lyr-title,
+.lyr-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lyr-note {
+  flex: none;
+  padding: 1px 4px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+}
+.lyr-pct {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lyr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lyr-drop-target {
+  display: contents;
+}
+.lyr-frame .frame-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.lyr-save-error {
+  color: var(--bad);
+}
+.lyr-start {
+  display: grid;
+  gap: 14px;
+}
+.lyr-start > button {
+  justify-self: center;
+}
+.lyr-recent {
+  min-width: 0;
+}
+.lyr-recent h2 {
+  margin-bottom: 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+}
+.lyr-recent > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.lyr-recent-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 6px 6px 8px;
+  color: var(--ink-1);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+.lyr-recent-card:hover {
+  border-color: var(--accent);
+}
+.lyr-recent-card :is(img, svg) {
+  width: 100%;
+  height: clamp(60px, 10vh, 100px);
+  background: var(--surface-2);
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+.lyr-recent-card strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lyr-recent-card span {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+}
+@media (max-width: 600px) {
+  .lyr-recent > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lyr-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lyr-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.lyr-env {
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.lyr-sections .chips,
+.lyr-presets {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lyr-sections .chips {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 10px 14px;
+}
+.lyr-sections .chip,
+.lyr-presets button {
+  justify-content: center;
+  padding-inline: 3px;
+}
+.lyr-presets button {
+  min-height: 34px;
+  white-space: normal;
+  line-height: 1.2;
+}
+.lyr-env .btn-secondary[aria-pressed="true"],
+.lyr-timeline .btn-secondary[aria-pressed="true"],
+.lyr-env .chip.active,
+.lyr-transform .chip.active {
+  color: var(--ink-1);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.lyr-choice {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.lyr-settings,
+.lyr-transform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.lyr-settings {
+  padding: 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.lyr-settings:has([aria-expanded="true"]) {
+  border-color: var(--accent-line);
+}
+.lyr-settings .switch-label {
+  font-size: var(--fs-sm);
+}
+.lyr-swatches {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 4px;
+}
+.lyr-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+}
+.lyr-swatch[aria-pressed="true"] {
+  outline: 2px solid var(--ink-1);
+  outline-offset: 2px;
+}
+.lyr-swatches input {
+  width: 32px;
+  height: 28px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.lyr-frame .frame-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.lyr-frame .frame-head {
+  flex-wrap: wrap;
+}
+.lyr-frame .frame-meta {
+  flex: 1 1 0;
+  color: var(--ink-2);
+}
+.lyr-view[data-placing="true"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.lyr-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--surface);
+  color: var(--ink-1);
+  border: 3px solid var(--lamp);
+  border-radius: 50%;
+  box-shadow: 0 0 14px 4px var(--lamp);
+  opacity: 0.8;
+  cursor: grab;
+  touch-action: none;
+}
+.lyr-marker:active {
+  cursor: grabbing;
+}
+.lyr-marker[data-enabled="false"] {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.lyr-marker[aria-pressed="true"] {
+  outline: 2px solid var(--ink-1);
+  outline-offset: 2px;
+  opacity: 1;
+}
+.lyr-timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.lyr-timeline time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.lyr-timeline input {
+  flex: 1;
+  min-width: 32px;
+  appearance: none;
+  height: 26px;
+  cursor: pointer;
+  background: transparent;
+}
+.lyr-timeline input::-webkit-slider-runnable-track {
+  height: 9px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  /* The stops represent sky colors, independent of the UI theme. */
+  background: linear-gradient(
+    90deg,
+    #182456,
+    #485589 20%,
+    #99d4ff 33%,
+    #fff4cc 50%,
+    #ff9149 74%,
+    #473b78 85%,
+    #182456
+  );
+}
+.lyr-timeline input::-webkit-slider-thumb {
+  appearance: none;
+  height: 17px;
+  width: 12px;
+  margin-top: -4px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 2px solid var(--ink-1);
+  box-shadow: var(--shadow-thumb);
+}
+.lyr-copy {
+  flex: none;
+  margin-bottom: 10px;
+}
+.lyr-result {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.lyr-result .compare {
+  min-height: 0;
+  flex: 1;
+}
+.lyr-result .compare img {
+  height: 100%;
+  max-height: none;
+}
+.lyr-result .lyr-actions {
+  justify-content: center;
+}

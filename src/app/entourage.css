@@ -1,0 +1,420 @@
+/* Entourage placement tool (/entourage). Prefix: ent- */
+
+/* --- Inspector --- */
+
+.ent-scene-actions {
+  display: flex;
+  gap: 6px;
+}
+.ent-scene-info {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.ent-scene-info p {
+  margin: 0;
+}
+.ent-scene-notes {
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+}
+.ent-scene-meta {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.ent-scene-meta.warn {
+  color: var(--warn);
+}
+
+.ent-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ent-kind {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) var(--ease-io),
+    border-color var(--t-fast) var(--ease-io),
+    box-shadow var(--t-fast) var(--ease-io),
+    color var(--t-fast) var(--ease-io);
+}
+.ent-kind:where(:hover:not(:disabled, .active)) {
+  border-color: var(--line-3);
+  background: var(--surface-2);
+  color: var(--ink-1);
+  box-shadow: var(--shadow-sm);
+}
+.ent-kind.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.ent-kind:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ent-kind:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ent-kind-shape,
+.ent-row-shape {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+/* The two low subjects occupy only the bottom half of the shared artboard. */
+:is(.ent-kind-shape, .ent-row-shape):is([src$="/car.png"], [src$="/shrub.png"]) {
+  object-view-box: inset(48% 0 0);
+}
+[data-theme="dark"] :is(.ent-kind-shape, .ent-row-shape) {
+  filter: brightness(1.12) drop-shadow(0 0 1px rgb(255 255 255 / 30%));
+}
+.ent-kind-shape {
+  width: 100%;
+  height: 56px;
+  object-position: center bottom;
+  transition: transform var(--t-fast) var(--ease-io);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ent-kind:hover:not(:disabled) .ent-kind-shape {
+    transform: translateY(-2px);
+  }
+}
+.ent-kind-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ent-kind-height {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+.ent-kind.active .ent-kind-height {
+  color: var(--accent-ink);
+}
+
+.ent-list-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ent-empty {
+  margin: 0;
+}
+.ent-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.ent-row.selected {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.ent-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-1);
+  text-align: left;
+}
+.ent-row-main:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ent-row-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--media-ink);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.ent-row-shape {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.ent-row-text {
+  display: grid;
+  min-width: 0;
+}
+.ent-row-title {
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+.ent-row-meta,
+.ent-row-status {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ent-row-status.warn {
+  color: var(--warn);
+}
+.ent-row-status.bad {
+  color: var(--bad);
+}
+.ent-row-edit {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 4px;
+  padding: 2px 4px 6px;
+}
+
+/* --- Canvas stage --- */
+
+/* Stage fills the fill frame; the photo is sized to fit by --ratio. */
+.ent-stage {
+  flex: 1 0 360px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  container-type: size;
+}
+.ent-frame {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio, 1.5));
+  aspect-ratio: var(--ratio, 1.5);
+  overflow: hidden;
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ent-frame.disabled {
+  cursor: default;
+}
+.ent-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Above the horizon is not ground: a light veil says "don't click here". */
+.ent-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  background: color-mix(in srgb, var(--media-shadow) 18%, transparent);
+  pointer-events: none;
+}
+.ent-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ent-ground polygon {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ent-ghost,
+.ent-item {
+  position: absolute;
+  color: var(--accent);
+}
+.ent-ghost {
+  pointer-events: none;
+}
+.ent-shape {
+  display: block;
+}
+/* On the canvas the shape fills its perspective-sized box. It stays mostly
+   transparent so the image under it can still be judged. */
+.ent-item .ent-shape,
+.ent-ghost .ent-shape {
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--accent) 32%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ent-item .ent-shape *,
+.ent-ghost .ent-shape * {
+  vector-effect: non-scaling-stroke;
+}
+.ent-ghost .ent-shape {
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+  stroke-dasharray: 4 3;
+}
+.ent-item {
+  padding: 0;
+  border: 1px dashed var(--accent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--media-shadow) 35%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.ent-item .ent-shape {
+  filter: drop-shadow(0 0 1px var(--media-ink));
+}
+.ent-item:active {
+  cursor: grabbing;
+}
+.ent-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ent-item.selected {
+  z-index: 1;
+  border-style: solid;
+  border-width: 2px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.ent-item.small {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.ent-item.small .ent-shape {
+  stroke: var(--warn);
+  fill: color-mix(in srgb, var(--warn) 32%, transparent);
+}
+/* Larger than the frame: the badge says "잘림"; the box edge is dotted. */
+.ent-item.clipped {
+  border-style: dotted;
+  border-width: 2px;
+}
+.ent-item.invalid {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid var(--bad);
+  border-radius: var(--r-full);
+  background: var(--bad-soft);
+}
+.ent-item.invalid .ent-shape {
+  display: none;
+}
+.ent-item:disabled {
+  cursor: default;
+}
+.ent-item-num {
+  position: absolute;
+  z-index: 1;
+  transform: translate(3px, 3px);
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--media-ink);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--media-ink) 70%, transparent);
+}
+.ent-item-num.clipped {
+  /* --warn is dark in light mode and light amber in dark mode; --surface is
+     its opposite in both, keeping the label above 4.5:1. */
+  background: var(--warn);
+  color: var(--surface);
+}
+.ent-item-num.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ent-horizon {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 0;
+  border-top: 2px dashed var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--media-ink) 55%, transparent);
+  pointer-events: none;
+}
+.ent-horizon.off {
+  border-top-style: dotted;
+}
+.ent-horizon-handle {
+  position: absolute;
+  top: -12px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--media-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: ns-resize;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: var(--shadow-sm);
+}
+.ent-horizon.off.above .ent-horizon-handle {
+  top: 4px;
+}
+.ent-horizon.off.below .ent-horizon-handle {
+  top: -28px;
+}
+.ent-horizon-handle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ent-horizon-handle[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.7;
+}

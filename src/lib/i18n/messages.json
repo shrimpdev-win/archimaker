@@ -1,0 +1,4567 @@
+{
+  "% · 면적": ["% · Area", "% · 面积", "%・面積"],
+  "% 사용": ["% used", "% 已用", "% 使用"],
+  "'{0}' 모델을 불러왔습니다.": [
+    "Loaded model “{0}”.",
+    "已加载模型“{0}”。",
+    "モデル「{0}」を読み込みました。"
+  ],
+  "'{0}' 영역 {1}개를 찾았습니다.": [
+    "Found {1} regions for “{0}”.",
+    "找到 {1} 个“{0}”区域。",
+    "「{0}」の領域が {1} 件見つかりました。"
+  ],
+  "'{0}' 영역을 찾는 중입니다.": [
+    "Finding “{0}”.",
+    "正在查找“{0}”区域。",
+    "「{0}」の領域を検索中です。"
+  ],
+  "'{0}' 찾기": ["Find “{0}”", "查找“{0}”", "「{0}」を検出"],
+  "'{0}'을(를) 찾지 못했습니다.": [
+    "Couldn’t find “{0}”.",
+    "未找到“{0}”。",
+    "「{0}」が見つかりませんでした。"
+  ],
+  "'{0}'을(를) 찾지 못했습니다. 다른 말로 다시 찾아 보세요.": [
+    "Couldn’t find “{0}”. Try a different description.",
+    "找不到“{0}”，请换个说法重试。",
+    "「{0}」が見つかりませんでした。別の表現で探してください。"
+  ],
+  "(미확정 축 제외: {0})": [
+    "(Unconfirmed axes excluded: {0})",
+    "（已排除未确定的轴：{0}）",
+    "（未確定の軸を除外：{0}）"
+  ],
+  "(사용 불가)": ["(Unavailable)", "（不可用）", "（使用不可）"],
+  "(사용 한도 리셋 {0})": [
+    "(Usage limit resets {0})",
+    "（用量限额重置时间：{0}）",
+    "（利用上限のリセット：{0}）"
+  ],
+  ", 이미지 밖으로 잘림": [
+    ", clipped at the image edge",
+    "，超出图像边界已裁剪",
+    "、画像外にはみ出した部分は切り取り"
+  ],
+  ".archilayer 작업 파일도 여기에 놓아 열 수 있습니다.": [
+    "You can also drop an .archilayer project file here to open it.",
+    "也可将 .archilayer 项目文件拖放到此处打开。",
+    ".archilayer 作業ファイルもここにドロップして開けます。"
+  ],
+  "17mm 초광각": ["17 mm ultra-wide", "17 mm 超广角", "17mm 超広角"],
+  "1장": ["1 image", "1 张", "1枚"],
+  "1장 · AI 호출 없이 처리": ["1 image · No AI request", "1 张 · 不调用 AI", "1枚・AI呼び出しなし"],
+  "1점 투시": ["One-point perspective", "一点透视", "一点透視"],
+  "24mm 광각": ["24 mm wide angle", "24 mm 广角", "24mm 広角"],
+  "2장": ["2 images", "2 张", "2 枚"],
+  "2점 투시": ["Two-point perspective", "两点透视", "二点透視"],
+  "2점 투시 보정": ["Two-point correction", "两点透视校正", "二点透視補正"],
+  "2점 투시. 시점이 가팔라 지금은 보정을 적용하지 않습니다.": [
+    "Two-point perspective. The angle is too steep for correction.",
+    "两点透视。当前视角过陡，未应用校正。",
+    "二点透視。角度が急なため、現在は補正していません。"
+  ],
+  "2점 투시: 세로선을 평행하게 맞춥니다.{0}": [
+    "Two-point perspective keeps vertical lines parallel.{0}",
+    "两点透视会使垂直线保持平行。{0}",
+    "二点透視で縦線を平行にそろえます。{0}"
+  ],
+  "2층": ["2nd floor", "二层", "2階"],
+  "2층 높이": ["Second-floor height", "二层高度", "2階の高さ"],
+  "3D 매스로 구도 잡기": [
+    "Frame a scene with 3D massing",
+    "用 3D 体块构图",
+    "3D マスで構図を決める"
+  ],
+  "3D 모델": ["3D model", "3D 模型", "3D モデル"],
+  "3D 모델 → 이미지": ["3D model → Image", "3D 模型 → 图像", "3D モデル → 画像"],
+  "3D 모델 → 이미지 — ArchiMaker": [
+    "3D model → Image — ArchiMaker",
+    "3D 模型 → 图像 — ArchiMaker",
+    "3D モデル → 画像 — ArchiMaker"
+  ],
+  "3D 모델 불러오기": ["Import 3D model", "导入 3D 模型", "3Dモデルを読み込む"],
+  "3D 모델(GLB·glTF·OBJ)을 불러오거나 기본 매스를 놓고 원하는 앵글을 잡으면, 그 구도 그대로 실사 이미지를 만듭니다.": [
+    "Import a 3D model (GLB, glTF, OBJ) or place basic masses. Choose an angle to create a realistic image with the same composition.",
+    "导入 3D 模型（GLB、glTF、OBJ）或放置基本体块，调整视角后按该构图生成写实图像。",
+    "3D モデル（GLB・glTF・OBJ）を読み込むか基本マスを配置し、アングルを決めると、その構図で写実画像を生成します。"
+  ],
+  "3D 모델로": ["To 3D model", "转到 3D 模型", "3D モデルへ"],
+  "3D 모델로 사진 만들기": [
+    "Create a photo from a 3D model",
+    "从 3D 模型生成照片",
+    "3D モデルから写真を作成"
+  ],
+  "3D 모델을 불러와 앵글을 잡고 그 구도 그대로 실사 이미지 생성": [
+    "Import a 3D model, set the angle and render a realistic image with the same framing",
+    "导入 3D 模型，调整视角并按原构图生成写实图像",
+    "3D モデルを読み込み、アングルを決めてその構図で写実的な画像を生成"
+  ],
+  "3D 뷰어가 닫혔습니다.": [
+    "3D viewer closed.",
+    "3D 查看器已关闭。",
+    "3D ビューアーが閉じられました。"
+  ],
+  "3D 뷰포트와 결과": ["3D viewport and result", "3D 视口与结果", "3D ビューポートと結果"],
+  "3D 스튜디오": ["3D Studio", "3D 工作室", "3D スタジオ"],
+  "3D 엔진을 불러오는 중…": ["Loading 3D engine…", "正在加载 3D 引擎…", "3D エンジンを読み込み中…"],
+  "3D 엔진을 불러오지 못했습니다.": [
+    "Couldn’t load the 3D engine.",
+    "无法加载 3D 引擎。",
+    "3Dエンジンを読み込めませんでした。"
+  ],
+  "3D 장면 뷰포트": ["3D scene viewport", "3D 场景视口", "3D シーンのビューポート"],
+  "3D 파일은 최대 128개까지 선택할 수 있습니다.": [
+    "Select up to 128 3D files.",
+    "最多可选择 128 个 3D 文件。",
+    "3Dファイルは最大128個まで選択できます。"
+  ],
+  "3D 화면을 시작하지 못했습니다. 이 PC에서 WebGL을 쓸 수 없습니다.": [
+    "Couldn’t start the 3D view. WebGL is unavailable on this PC.",
+    "无法启动 3D 视图。本机无法使用 WebGL。",
+    "3D ビューを開始できませんでした。この PC では WebGL を使用できません。"
+  ],
+  "3D: 선택 맞춤 · 삭제": [
+    "3D: Frame selection · Delete",
+    "3D：聚焦所选对象 · 删除",
+    "3D：選択対象に合わせる・削除"
+  ],
+  "3D: 이동 · 회전 · 크기": [
+    "3D: move · rotate · scale",
+    "3D：移动 · 旋转 · 缩放",
+    "3D：移動・回転・拡縮"
+  ],
+  "3점 투시": ["Three-point perspective", "三点透视", "三点透視"],
+  "4K 변환 중": ["Upscaling to 4K", "正在提升至 4K", "4K に拡大中"],
+  "4K 업스케일 취소": ["Cancel 4K upscaling", "取消 4K 放大", "4K アップスケールをキャンセル"],
+  "4K 업스케일은 Gemini API 연결에서 Nano Banana 3를 선택했을 때만 쓸 수 있습니다.": [
+    "4K upscaling requires Nano Banana 3 via the Gemini API.",
+    "仅在通过 Gemini API 选择 Nano Banana 3 时可提升至 4K。",
+    "4K アップスケールは Gemini API 接続で Nano Banana 3 を選択した場合のみ使用できます。"
+  ],
+  "4K 업스케일을 완료하지 못했습니다.": [
+    "Couldn’t finish 4K upscaling.",
+    "无法完成 4K 放大。",
+    "4Kアップスケールを完了できませんでした。"
+  ],
+  "4K 업스케일을 취소했습니다.": [
+    "4K upscaling canceled.",
+    "已取消 4K 超分辨率处理。",
+    "4K アップスケールをキャンセルしました。"
+  ],
+  "4장": ["4 images", "4 张", "4枚"],
+  "85mm 망원": ["85mm telephoto", "85mm 长焦", "85mm 望遠"],
+  "AI 결과": ["AI result", "AI 结果", "AI の結果"],
+  "AI 결과의 화면 비율이 원본과 달라 원본 크기에 맞춰 합성했습니다. 경계가 어긋나 보이면 '마스크 밖 원본 유지'를 끄고 다시 실행해 보세요.": [
+    "The AI result had a different aspect ratio and was resized to fit the original. If edges look misaligned, turn off “Preserve outside mask” and try again.",
+    "AI 输出比例与原图不同，已缩放至原图大小进行合成。如边缘错位，请关闭“保留蒙版外的原图”后重试。",
+    "AI の出力と元画像の縦横比が異なるため、元のサイズに合わせて合成しました。境界がずれる場合は「マスク外の元画像を保持」をオフにして再実行してください。"
+  ],
+  "AI 결과의 화면 비율이 원본과 달라 원본 크기에 맞춰 합성했습니다. 경계가 어긋나 보이면 다시 실행해 보세요.": [
+    "The AI result had a different aspect ratio, so it was composited at the original size. Retry if edges look misaligned.",
+    "AI 结果与原图宽高比不同，已按原图尺寸合成。如边缘错位，请重试。",
+    "AI の結果は縦横比が異なるため、元画像のサイズに合わせて合成しました。境界がずれた場合は再実行してください。"
+  ],
+  "AI 공급자": ["AI provider", "AI 提供商", "AI プロバイダー"],
+  "AI 공급자 선택": ["Choose AI provider", "选择 AI 服务商", "AI プロバイダーを選択"],
+  "AI 공급자에게 전송": ["Sent to AI provider", "发送至 AI 提供商", "AI プロバイダーに送信"],
+  "AI 구독 연결·모델, 화면 테마, 단축키": [
+    "AI subscriptions and models, theme and shortcuts",
+    "AI 订阅连接与模型、主题和快捷键",
+    "AI サブスクリプションの連携とモデル、テーマ、ショートカット"
+  ],
+  "AI 기능은 ArchiMaker 데스크톱 앱에서 동작합니다": [
+    "AI features are available in the ArchiMaker desktop app",
+    "AI 功能需在 ArchiMaker 桌面应用中使用",
+    "AI 機能は ArchiMaker デスクトップアプリで利用できます"
+  ],
+  "AI 뎁스 맵": ["AI depth map", "AI 深度图", "AI 深度マップ"],
+  "AI 뎁스 추출": ["Extract AI depth", "AI 深度提取", "AI で深度を抽出"],
+  "AI 뎁스 추출이 필요합니다": [
+    "AI depth extraction required",
+    "需先用 AI 提取深度",
+    "AI による深度抽出が必要です"
+  ],
+  "AI 뎁스를 먼저 추출하세요": [
+    "Extract AI depth first",
+    "请先用 AI 提取深度",
+    "先に AI で深度を抽出してください"
+  ],
+  "AI 설정을 이 세션에만 저장했습니다.": [
+    "AI settings saved for this session only.",
+    "AI 设置仅保存在当前会话中。",
+    "AI 設定はこのセッションにのみ保存されました。"
+  ],
+  "AI 실사": ["AI photorealism", "AI 写实", "AI 写実化"],
+  "AI 실사 결과를 갤러리에 보관했습니다.": [
+    "Saved the photorealistic AI result to the gallery.",
+    "已将 AI 写实结果保存到图库。",
+    "AI による写実的な結果をギャラリーに保存しました。"
+  ],
+  "AI 실사 리라이팅": ["AI photorealistic relighting", "AI 写实重光照", "AIリアル再照明"],
+  "AI 실사 리라이팅 · {0}": [
+    "AI photorealistic relighting · {0}",
+    "AI 写实重光照 · {0}",
+    "AIリアル再照明・{0}"
+  ],
+  "AI 실사 리라이팅 중": [
+    "AI photorealistic relighting in progress",
+    "正在进行 AI 写实重打光",
+    "AI で写実的に再照明中"
+  ],
+  "AI 실사 이미지를 받지 못했습니다.": [
+    "No photorealistic image received from AI.",
+    "未收到 AI 写实图像。",
+    "AI から写実画像を取得できませんでした。"
+  ],
+  "AI 실사 환경 적용": [
+    "Apply photorealistic AI environment",
+    "应用 AI 写实环境",
+    "AI で写実的な環境を適用"
+  ],
+  "AI 없이도 기본값(눈높이 선 가운데, 1.6 m)으로 바로 배치할 수 있습니다. 캔버스의 눈높이 선을 끌어 건물의 수평선이 모이는 높이에 맞추세요.": [
+    "Place objects without AI using the defaults (centered horizon, 1.6 m). Drag the eye-level line to where the building’s horizontal lines converge.",
+    "无需 AI 即可使用默认值（视平线居中，视点高 1.6 米）放置对象。拖动画布上的视平线，对齐建筑水平线汇聚处。",
+    "AI なしでも既定値（目線は中央、高さ 1.6 m）で配置できます。キャンバスの目線をドラッグし、建物の水平線が収束する高さに合わせてください。"
+  ],
+  "AI 연결": ["AI connection", "AI 连接", "AI 接続"],
+  "AI 연결 시작하기 (API 키 또는 구독 CLI)": [
+    "Connect AI (API key or subscription CLI)",
+    "连接 AI（API 密钥或订阅版 CLI）",
+    "AI に接続（API キーまたはサブスクリプションの CLI）"
+  ],
+  "AI 연결을 확인하세요.": [
+    "Check your AI connection.",
+    "请检查 AI 连接。",
+    "AI への接続を確認してください。"
+  ],
+  "AI 윤곽은 대략적입니다. 추가한 뒤 '영역 여유'와 브러시·지우개로 다듬으세요.": [
+    "AI outlines are approximate. After adding them, refine them with padding, the brush and the eraser.",
+    "AI 轮廓仅为估算。添加后请调整边距，并用画笔和橡皮擦细化。",
+    "AI の輪郭は目安です。追加後、余白・ブラシ・消しゴムで調整してください。"
+  ],
+  "AI 입력 ·": ["AI input ·", "AI 输入 ·", "AI 入力 ·"],
+  "AI 정밀 분해": ["Precise AI separation", "AI 精细拆分", "AI 精密分解"],
+  "AI가 뎁스를 추정하는 중…": ["AI is estimating depth…", "AI 正在估算深度…", "AIが深度を推定中…"],
+  "AI가 사진의 소실점과 사람·문 크기로 눈높이를 읽습니다": [
+    "AI estimates eye level from vanishing points and the size of people and doors",
+    "AI 根据消失点及人物和门的大小估算视平线",
+    "写真の消失点と人・ドアの大きさからAIが目線の高さを推定"
+  ],
+  "AI가 상세한 영문 프롬프트로 다시 씁니다": [
+    "AI rewrites this as a detailed English prompt",
+    "AI 将其改写为详细的英文提示词",
+    "AIが詳しい英語プロンプトに書き換えます"
+  ],
+  "AI가 원근(앞뒤 거리)을 추정합니다. 매스·공간감은 유지하고 표면은 새로 디자인할 때.": [
+    "AI estimates depth. Redesign surfaces while keeping the overall mass and sense of space.",
+    "AI 估算远近关系。适合保留建筑体量和空间感，重新设计表面。",
+    "AIが奥行きを推定します。ボリュームと空間の広がりを保って表面を再設計できます。"
+  ],
+  "AI로 지평선·눈높이 찾기": [
+    "Find horizon & eye level with AI",
+    "用 AI 识别地平线和视平线",
+    "AIで地平線と目線の高さを検出"
+  ],
+  "API 계정의 사용 한도나 결제 등급을 확인하세요.": [
+    "Check the usage limit or billing tier of your API account.",
+    "请检查 API 账号的用量上限或计费等级。",
+    "API アカウントの使用上限または料金プランを確認してください。"
+  ],
+  "API 서버와 통신할 수 없습니다. 네트워크와 프록시 설정을 확인하세요.": [
+    "Can’t reach the API server. Check your network and proxy settings.",
+    "无法连接到 API 服务器，请检查网络和代理设置。",
+    "API サーバーと通信できません。ネットワークとプロキシの設定を確認してください。"
+  ],
+  "API 요청을 완료할 수 없습니다.": [
+    "Could not complete the API request.",
+    "无法完成 API 请求。",
+    "API リクエストを完了できません。"
+  ],
+  "API 요청의 입력과 모델 설정을 확인하세요.": [
+    "Check the API request inputs and model settings.",
+    "请检查 API 请求的输入和模型设置。",
+    "API リクエストの入力とモデル設定を確認してください。"
+  ],
+  "API 응답 대기 시간이 지났습니다.": [
+    "API response timed out.",
+    "API 响应超时。",
+    "API の応答がタイムアウトしました。"
+  ],
+  "API 응답 크기가 128MB를 초과했습니다.": [
+    "API response exceeded 128 MB.",
+    "API 响应超过 128 MB。",
+    "API の応答が 128MB を超えました。"
+  ],
+  "API 작업을 완료할 수 없습니다.": [
+    "Can’t complete API task.",
+    "无法完成 API 任务。",
+    "API の処理を完了できません。"
+  ],
+  "API 키": ["API key", "API 密钥", "APIキー"],
+  "API 키 보관함은 Windows에서 사용할 수 있습니다.": [
+    "The API key vault is available on Windows.",
+    "API 密钥保管库可在 Windows 上使用。",
+    "APIキー保管庫はWindowsで利用できます。"
+  ],
+  "API 키 설정": ["API key settings", "API 密钥设置", "API キー設定"],
+  "API 키 연결": ["API key connected", "API 密钥已连接", "API キー接続済み"],
+  "API 키 저장됨 · API 사용량에 따라 과금됩니다.": [
+    "API key saved. Charges depend on API usage.",
+    "API 密钥已保存。按 API 用量计费。",
+    "API キーを保存しました。API の使用量に応じて課金されます。"
+  ],
+  "API 키 필요": ["API key required", "需要 API 密钥", "API キーが必要"],
+  "API 키가 유효하지 않습니다.": ["Invalid API key.", "API 密钥无效。", "APIキーが無効です。"],
+  "API 키는 이 Windows 계정으로 암호화해 보관하며 화면에는 끝자리만 표시합니다. 구독 로그인은 공급자의 공식 CLI가 관리합니다.": [
+    "API keys are encrypted for this Windows account. Only the last characters are shown. The provider’s official CLI handles subscription sign-in.",
+    "API 密钥由此 Windows 账户加密保存，界面仅显示末几位。订阅登录由提供商的官方 CLI 管理。",
+    "APIキーはこのWindowsアカウントで暗号化して保存し、末尾だけを表示します。サブスクリプションのログインは各社の公式CLIが管理します。"
+  ],
+  "API 키로 모델 목록을 조회했습니다.": [
+    "Model list retrieved using the API key.",
+    "已使用 API 密钥获取模型列表。",
+    "API キーでモデル一覧を取得しました。"
+  ],
+  "API 키를 삭제하지 못했습니다.": [
+    "Couldn’t delete API key.",
+    "无法删除 API 密钥。",
+    "API キーを削除できませんでした。"
+  ],
+  "API 키를 저장하거나 구독 CLI를 설치하세요.": [
+    "Save an API key or install the subscription CLI.",
+    "请保存 API 密钥或安装订阅版 CLI。",
+    "API キーを保存するか、サブスクリプション用 CLI をインストールしてください。"
+  ],
+  "API 키를 저장하지 못했습니다. 키를 다시 입력해 주세요.": [
+    "Couldn’t save the API key. Enter it again.",
+    "无法保存 API 密钥。请重新输入。",
+    "APIキーを保存できませんでした。再入力してください。"
+  ],
+  "API 키를 저장하지 못했습니다. 키와 앱 저장소를 확인하세요.": [
+    "Couldn’t save API key. Check the key and app storage.",
+    "无法保存 API 密钥。请检查密钥和应用存储。",
+    "API キーを保存できませんでした。キーとアプリの保存領域を確認してください。"
+  ],
+  "API 키의 형식을 확인하세요.": [
+    "Check the API key format.",
+    "请检查 API 密钥格式。",
+    "API キーの形式を確認してください。"
+  ],
+  "API가 이미지 작업을 완료하지 않았습니다.": [
+    "The API didn’t finish the image task.",
+    "API 未完成图像任务。",
+    "APIが画像処理を完了しませんでした。"
+  ],
+  "API가 이미지를 반환하지 않았습니다.": [
+    "The API didn’t return an image.",
+    "API 未返回图片。",
+    "API から画像が返されませんでした。"
+  ],
+  "Antigravity CLI 실행 파일 선택": [
+    "Select Antigravity CLI executable",
+    "选择 Antigravity CLI 可执行文件",
+    "Antigravity CLI の実行ファイルを選択"
+  ],
+  "Antigravity CLI를 설치하거나 설정에서 경로를 확인하세요.": [
+    "Install Antigravity CLI or check its path in Settings.",
+    "请安装 Antigravity CLI，或在设置中检查其路径。",
+    "Antigravity CLI をインストールするか、設定でパスを確認してください。"
+  ],
+  "Antigravity 로그인 창 열기": [
+    "Open Antigravity sign-in",
+    "打开 Antigravity 登录窗口",
+    "Antigravityのログイン画面を開く"
+  ],
+  "Antigravity 로그인이 필요합니다.": [
+    "Sign in to Antigravity.",
+    "请登录 Antigravity。",
+    "Antigravity へのログインが必要です。"
+  ],
+  "Antigravity 창을 열지 못했습니다.": [
+    "Couldn’t open the Antigravity window.",
+    "无法打开 Antigravity 窗口。",
+    "Antigravity ウィンドウを開けませんでした。"
+  ],
+  "Antigravity의 모델 목록을 확인할 수 없습니다. 연결을 확인하세요.": [
+    "Can’t retrieve the Antigravity model list. Check your connection.",
+    "无法获取 Antigravity 模型列表。请检查连接。",
+    "Antigravityのモデル一覧を取得できません。接続を確認してください。"
+  ],
+  "ArchiMaker — 건축 설계 AI 스튜디오": [
+    "ArchiMaker — AI Studio for Architectural Design",
+    "ArchiMaker — 建筑设计 AI 工作室",
+    "ArchiMaker — 建築設計AIスタジオ"
+  ],
+  "ArchiMaker 데스크톱 앱에서 실행해야 AI 기능을 쓸 수 있습니다.": [
+    "Open the ArchiMaker desktop app to use AI features.",
+    "请在 ArchiMaker 桌面应用中使用 AI 功能。",
+    "AI機能を使うにはArchiMakerデスクトップアプリで開いてください。"
+  ],
+  "ArchiMaker 홈": ["ArchiMaker Home", "ArchiMaker 主页", "ArchiMaker ホーム"],
+  "CLI 미설치": ["CLI not installed", "未安装 CLI", "CLI 未インストール"],
+  "CLI 실행 파일": ["CLI executable", "CLI 可执行文件", "CLI 実行ファイル"],
+  "Canny 엣지": ["Canny edges", "Canny 边缘", "Canny エッジ"],
+  "Canny·라인아트·뎁스·스케치로 형태를 고정한 채 렌더링": [
+    "Render with Canny, line art, depth or a sketch to preserve the shape",
+    "通过 Canny、线稿、深度图或草图保持原有形体并渲染",
+    "Canny・線画・深度・スケッチで形状を保ってレンダリング"
+  ],
+  "ChatGPT 구독": ["ChatGPT subscription", "ChatGPT 订阅", "ChatGPTサブスクリプション"],
+  "ChatGPT 구독 사용 한도를 초과했습니다.": [
+    "ChatGPT plan usage limit exceeded.",
+    "已超出 ChatGPT 订阅用量上限。",
+    "ChatGPTプランの使用上限を超えました。"
+  ],
+  "ChatGPT 구독 사용량 — {0}": [
+    "ChatGPT plan usage — {0}",
+    "ChatGPT 订阅用量 — {0}",
+    "ChatGPTプランの使用量 — {0}"
+  ],
+  "ChatGPT 구독의 이미지 생성 한도를 초과했습니다.": [
+    "You’ve reached the image generation limit for your ChatGPT plan.",
+    "已达到 ChatGPT 订阅的图像生成上限。",
+    "ChatGPT プランの画像生成上限に達しました。"
+  ],
+  "ChatGPT 로그인이 필요합니다.": [
+    "Sign in to ChatGPT.",
+    "请登录 ChatGPT。",
+    "ChatGPT へのログインが必要です。"
+  ],
+  "ChatGPT 진행 모델": ["ChatGPT agent model", "ChatGPT 代理模型", "ChatGPT エージェントモデル"],
+  "ChatGPT로 로그인": ["Sign in with ChatGPT", "使用 ChatGPT 登录", "ChatGPTでログイン"],
+  "Codex CLI 실행 파일 선택": [
+    "Select Codex CLI executable",
+    "选择 Codex CLI 可执行文件",
+    "Codex CLIの実行ファイルを選択"
+  ],
+  "Codex CLI를 찾을 수 없습니다. Codex를 설치하거나 설정에서 실행 파일을 선택하세요.": [
+    "Codex CLI not found. Install Codex or choose the executable in Settings.",
+    "找不到 Codex CLI。请安装 Codex 或在设置中选择可执行文件。",
+    "Codex CLI が見つかりません。Codex をインストールするか、設定で実行ファイルを選択してください。"
+  ],
+  "Codex 상태 이벤트 구독 실패": [
+    "Couldn’t subscribe to Codex status events",
+    "无法订阅 Codex 状态事件",
+    "Codex の状態通知を登録できませんでした"
+  ],
+  "Codex 앱을 설치하거나 Node.js와 npm을 설치한 뒤 PowerShell에서 아래 명령을 실행하세요.": [
+    "Install the Codex app, or install Node.js and npm and run the command below in PowerShell.",
+    "安装 Codex 应用，或安装 Node.js 和 npm 后在 PowerShell 中运行以下命令。",
+    "Codex アプリをインストールするか、Node.js と npm をインストールして PowerShell で以下のコマンドを実行してください。"
+  ],
+  "Codex 연결이 종료되었습니다. 다시 시도하세요.": [
+    "Codex disconnected. Try again.",
+    "Codex 连接已断开。请重试。",
+    "Codexの接続が切れました。再試行してください。"
+  ],
+  "Codex 요청 또는 응답이 처리 한도를 초과했습니다.": [
+    "The Codex request or response exceeded the processing limit.",
+    "Codex 请求或响应超出处理上限。",
+    "Codex のリクエストまたは応答が処理上限を超えました。"
+  ],
+  "Codex 요청을 처리 중입니다.": [
+    "Processing Codex request.",
+    "正在处理 Codex 请求。",
+    "Codex のリクエストを処理中です。"
+  ],
+  "Codex 응답 시간이 초과되어 연결을 종료했습니다.": [
+    "Codex timed out. Connection closed.",
+    "Codex 响应超时，连接已关闭。",
+    "Codex の応答がタイムアウトしたため、接続を閉じました。"
+  ],
+  "Codex 응답 형식을 확인할 수 없습니다. CLI 버전을 확인하세요.": [
+    "Unrecognized Codex response format. Check your CLI version.",
+    "无法识别 Codex 响应格式。请检查 CLI 版本。",
+    "Codex の応答形式を認識できません。CLI のバージョンを確認してください。"
+  ],
+  "Codex 이미지 생성에 실패했습니다.": [
+    "Codex image generation failed.",
+    "Codex 图像生成失败。",
+    "Codex での画像生成に失敗しました。"
+  ],
+  "Codex 작업이 실패했습니다.": [
+    "Codex task failed.",
+    "Codex 任务失败。",
+    "Codex の処理に失敗しました。"
+  ],
+  "Codex 초기화 대기 시간이 초과되었습니다.": [
+    "Codex initialization timed out.",
+    "Codex 初始化超时。",
+    "Codex の初期化がタイムアウトしました。"
+  ],
+  "Codex가 요청을 처리하지 못했습니다. 로그인과 CLI 버전을 확인하세요.": [
+    "Codex couldn’t process the request. Check your sign-in status and CLI version.",
+    "Codex 无法处理请求。请检查登录状态和 CLI 版本。",
+    "Codexがリクエストを処理できませんでした。ログイン状態とCLIのバージョンを確認してください。"
+  ],
+  "Codex를 시작하지 못했습니다. 실행 파일과 Windows 실행 권한을 확인하세요.": [
+    "Couldn’t start Codex. Check the executable and Windows permissions.",
+    "无法启动 Codex。请检查可执行文件和 Windows 运行权限。",
+    "Codex を起動できませんでした。実行ファイルと Windows の実行権限を確認してください。"
+  ],
+  "GLB 데이터가 잘렸습니다.": [
+    "GLB data is truncated.",
+    "GLB 数据不完整。",
+    "GLB データが途中で切れています。"
+  ],
+  "GLB·glTF·OBJ 모델 파일이 없습니다. 모델 파일을 함께 선택하세요.": [
+    "No GLB, glTF or OBJ file found. Include the model file in your selection.",
+    "未找到 GLB、glTF 或 OBJ 文件。请一并选择模型文件。",
+    "GLB・glTF・OBJ ファイルがありません。モデルファイルも一緒に選択してください。"
+  ],
+  "GPT Image 2 (이전 세대)": [
+    "GPT Image 2 (previous generation)",
+    "GPT Image 2（上一代）",
+    "GPT Image 2（前世代）"
+  ],
+  "GPT Image 2.6 Flare (최신·고속)": [
+    "GPT Image 2.6 Flare (latest, fast)",
+    "GPT Image 2.6 Flare（最新、高速）",
+    "GPT Image 2.6 Flare（最新・高速）"
+  ],
+  "GPT Image 2.6 Sunburst (최신·고정밀)": [
+    "GPT Image 2.6 Sunburst (latest · high precision)",
+    "GPT Image 2.6 Sunburst（最新 · 高精度）",
+    "GPT Image 2.6 Sunburst（最新・高精度）"
+  ],
+  "GPT-5.4 mini (이전 경량)": [
+    "GPT-5.4 mini (previous lightweight)",
+    "GPT-5.4 mini（上代轻量）",
+    "GPT-5.4 mini（旧軽量モデル）"
+  ],
+  "GPT-6 Luna (경량·저비용)": [
+    "GPT-6 Luna (lightweight, low cost)",
+    "GPT-6 Luna（轻量、低成本）",
+    "GPT-6 Luna（軽量・低コスト）"
+  ],
+  "GPT-6.1 Terra (권장 · 시각 분석·고속)": [
+    "GPT-6.1 Terra (recommended · fast visual analysis)",
+    "GPT-6.1 Terra（推荐 · 快速视觉分析）",
+    "GPT-6.1 Terra（推奨・高速画像分析）"
+  ],
+  "GPT-6.2 Astra (최고 추론 플래그십)": [
+    "GPT-6.2 Astra (flagship reasoning)",
+    "GPT-6.2 Astra（旗舰推理）",
+    "GPT-6.2 Astra（最上位推論モデル）"
+  ],
+  "GPT-6.2 Sol (균형 플래그십)": [
+    "GPT-6.2 Sol (balanced flagship)",
+    "GPT-6.2 Sol（均衡旗舰）",
+    "GPT-6.2 Sol（バランス型最上位）"
+  ],
+  "Gemini 2.5 Flash Image (구세대)": [
+    "Gemini 2.5 Flash Image (older generation)",
+    "Gemini 2.5 Flash Image（旧版）",
+    "Gemini 2.5 Flash Image（旧世代）"
+  ],
+  "Gemini 3.5 Flash-Lite (초경량)": [
+    "Gemini 3.5 Flash-Lite (ultralight)",
+    "Gemini 3.5 Flash-Lite（超轻量）",
+    "Gemini 3.5 Flash-Lite（超軽量）"
+  ],
+  "Gemini 3.8 Flash (효율형)": [
+    "Gemini 3.8 Flash (efficient)",
+    "Gemini 3.8 Flash（高效）",
+    "Gemini 3.8 Flash（効率重視）"
+  ],
+  "Gemini 4 Carbon (최상위 플래그십)": [
+    "Gemini 4 Carbon (top flagship)",
+    "Gemini 4 Carbon（顶级旗舰）",
+    "Gemini 4 Carbon（最上位モデル）"
+  ],
+  "Gemini 4 Hydrogen (최신·권장)": [
+    "Gemini 4 Hydrogen (latest, recommended)",
+    "Gemini 4 Hydrogen（最新、推荐）",
+    "Gemini 4 Hydrogen（最新・推奨）"
+  ],
+  "Gemini 4 Neon (고지능·빠른 완결)": [
+    "Gemini 4 Neon (high intelligence · fast results)",
+    "Gemini 4 Neon（高智能 · 快速完成）",
+    "Gemini 4 Neon（高性能・高速処理）"
+  ],
+  "Gemini 구독": ["Gemini subscription", "Gemini 订阅", "Gemini サブスクリプション"],
+  "Gemini 진행 모델": ["Gemini agent model", "Gemini 代理模型", "Gemini エージェントモデル"],
+  "Google AI 이용약관": ["Google AI Terms of Service", "Google AI 服务条款", "Google AI 利用規約"],
+  "IndexedDB 트랜잭션 중단": [
+    "IndexedDB transaction aborted",
+    "IndexedDB 事务已中止",
+    "IndexedDB トランザクションが中断されました"
+  ],
+  "IndexedDB를 열 수 없습니다.": [
+    "Can’t open IndexedDB.",
+    "无法打开 IndexedDB。",
+    "IndexedDB を開けません。"
+  ],
+  "JSON 내보내기": ["Export JSON", "导出 JSON", "JSON を書き出す"],
+  "JSON 불러오기": ["Import JSON", "导入 JSON", "JSONを読み込む"],
+  "MTL 텍스처를 이미지 파일로 함께 선택하세요.": [
+    "Include the MTL texture image files in your selection.",
+    "请一并选择 MTL 纹理图像文件。",
+    "MTLテクスチャの画像ファイルも選択してください。"
+  ],
+  "Nano Banana 2 Lite (초고속·저비용)": [
+    "Nano Banana 2 Lite (ultrafast, low cost)",
+    "Nano Banana 2 Lite（极速、低成本）",
+    "Nano Banana 2 Lite（超高速・低コスト）"
+  ],
+  "Nano Banana 2.1 (이전 기본)": [
+    "Nano Banana 2.1 (previous default)",
+    "Nano Banana 2.1（原默认模型）",
+    "Nano Banana 2.1（以前の既定モデル）"
+  ],
+  "Nano Banana 3 (최신·권장 · 정밀 마스크·4K · 유료 등급 키)": [
+    "Nano Banana 3 (latest · recommended · precise masks · 4K · paid-tier key)",
+    "Nano Banana 3（最新 · 推荐 · 精细蒙版 · 4K · 付费层级密钥）",
+    "Nano Banana 3（最新・推奨・精密マスク・4K・有料枠のキー）"
+  ],
+  "Nano Banana 3로 4K 업스케일해 갤러리에 보관하고 파일로 저장": [
+    "Upscale to 4K with Nano Banana 3 and save to the gallery and a file",
+    "使用 Nano Banana 3 放大到 4K，保存至图库并另存为文件",
+    "Nano Banana 3 で 4K に拡大し、ギャラリーとファイルに保存"
+  ],
+  "Nano Banana Pro (고정밀 추론)": [
+    "Nano Banana Pro (high-precision reasoning)",
+    "Nano Banana Pro（高精度推理）",
+    "Nano Banana Pro（高精度推論）"
+  ],
+  "OpenAI 개인정보 처리방침": [
+    "OpenAI privacy policy",
+    "OpenAI 隐私政策",
+    "OpenAIプライバシーポリシー"
+  ],
+  "OpenAI 서버가 혼잡합니다. 잠시 후 다시 시도하세요.": [
+    "OpenAI servers are busy. Try again shortly.",
+    "OpenAI 服务器繁忙，请稍后重试。",
+    "OpenAI のサーバーが混み合っています。しばらくしてから再度お試しください。"
+  ],
+  "PC 파일 선택": ["Choose file on PC", "从电脑选择文件", "PCからファイルを選択"],
+  "PC 파일에서 교체": ["Replace with file from PC", "用电脑文件替换", "PCのファイルで置き換え"],
+  "PC 파일에서 선택": ["Choose a file on this PC", "从电脑选择文件", "この PC のファイルを選択"],
+  "PC 파일에서 스타일 참조 추가": [
+    "Add a style reference from this PC",
+    "从本机添加风格参考图",
+    "この PC からスタイル参照画像を追加"
+  ],
+  "PNG, JPEG, WebP 파일만 사용할 수 있습니다.": [
+    "Only PNG, JPEG and WebP files are supported.",
+    "仅支持 PNG、JPEG 和 WebP 文件。",
+    "PNG、JPEG、WebP ファイルのみ使用できます。"
+  ],
+  "PNG, JPEG, WebP, PSD 파일만 저장할 수 있습니다.": [
+    "Only PNG, JPEG, WebP and PSD files can be saved.",
+    "仅可保存 PNG、JPEG、WebP 和 PSD 文件。",
+    "保存できるのは PNG、JPEG、WebP、PSD ファイルのみです。"
+  ],
+  "PNG/JPEG/WebP 이미지가 손상되었거나 지원하지 않는 형식입니다.": [
+    "The PNG, JPEG or WebP image is damaged or unsupported.",
+    "PNG、JPEG 或 WebP 图片已损坏，或格式不受支持。",
+    "PNG、JPEG、WebP 画像が破損しているか、未対応の形式です。"
+  ],
+  "PSD 저장": ["Save PSD", "保存 PSD", "PSDを保存"],
+  "PSD 크기가 올바르지 않습니다.": [
+    "Invalid PSD dimensions.",
+    "PSD 尺寸无效。",
+    "PSD のサイズが不正です。"
+  ],
+  "PSD 파일은 최대 256 MiB입니다.": [
+    "PSD files must be 256 MiB or smaller.",
+    "PSD 文件不能超过 256 MiB。",
+    "PSDファイルの上限は256 MiBです。"
+  ],
+  "PSD로 저장": ["Save as PSD", "保存为 PSD", "PSD で保存"],
+  "PSD에는 개별 레이어와 환경을 적용한 병합 미리보기를 담습니다. 환경 효과를 그대로 유지하려면 합성 PNG를 저장하세요.": [
+    "The PSD includes individual layers and a merged preview with environment effects. Save a composite PNG to preserve the effects exactly.",
+    "PSD 包含独立图层和应用了环境效果的合并预览。如需原样保留环境效果，请保存合成 PNG。",
+    "PSD には各レイヤーと環境効果を適用した統合プレビューが含まれます。環境効果をそのまま残すには合成 PNG を保存してください。"
+  ],
+  "Photoshop 문서": ["Photoshop document", "Photoshop 文档", "Photoshop ドキュメント"],
+  "Windows 계정으로 암호화": [
+    "Encrypted with your Windows account",
+    "使用 Windows 账号加密",
+    "Windows アカウントで暗号化"
+  ],
+  "Windows 실행 파일": ["Windows executable", "Windows 可执行文件", "Windows 実行ファイル"],
+  "[숨김]": ["[Hidden]", "[已隐藏]", "[非表示]"],
+  "archimaker-레이어-{0}.png": [
+    "archimaker-layer-{0}.png",
+    "archimaker-图层-{0}.png",
+    "archimaker-レイヤー-{0}.png"
+  ],
+  "archimaker-레이어.psd": [
+    "archimaker-layers.psd",
+    "archimaker-图层.psd",
+    "archimaker-レイヤー.psd"
+  ],
+  "archimaker-리라이팅.{0}": [
+    "archimaker-relighting.{0}",
+    "archimaker-重新布光.{0}",
+    "archimaker-再照明.{0}"
+  ],
+  "archimaker-합성.png": [
+    "archimaker-composite.png",
+    "archimaker-合成图.png",
+    "archimaker-合成.png"
+  ],
+  "dark theme 어둡게": ["dark theme dim", "dark theme 深色", "dark theme 暗く"],
+  "light theme 밝게": ["light theme bright", "浅色主题 明亮", "ライトテーマ 明るい"],
+  "system theme auto 자동": ["system theme auto", "系统主题 自动", "システムテーマ 自動"],
+  "{0} API 키": ["{0} API key", "{0} API 密钥", "{0} API キー"],
+  "{0} API 키를 삭제할까요?": [
+    "Delete the {0} API key?",
+    "删除 {0} API 密钥吗？",
+    "{0} の API キーを削除しますか？"
+  ],
+  "{0} {1}% 사용{2}": ["{0} {1}% used{2}", "{0} 已用 {1}%{2}", "{0} {1}% 使用{2}"],
+  "{0} · 4K 업스케일": ["{0} · 4K upscale", "{0} · 4K 放大", "{0}・4K アップスケール"],
+  "{0} · {1} 갤러리에서 열기": [
+    "{0} · Open {1} in gallery",
+    "{0} · 在图库中打开{1}",
+    "{0}・ギャラリーで{1}を開く"
+  ],
+  "{0} · 원본 비율에 맞춰 조정했습니다. 위치를 확인하세요.": [
+    "{0} · Adjusted to the original aspect ratio. Check the position.",
+    "{0} · 已按原图宽高比调整，请检查位置。",
+    "{0}・元の縦横比に調整しました。位置を確認してください。"
+  ],
+  "{0} — ←/→로 날짜 이동": [
+    "{0} — Use ←/→ to change dates",
+    "{0} — 按 ←/→ 切换日期",
+    "{0} — ←/→で日付を移動"
+  ],
+  "{0} 단독 보기": ["Show only {0}", "仅显示{0}", "{0}のみ表示"],
+  "{0} 레이어 보기": ["Show {0} layer", "显示{0}图层", "{0}レイヤーを表示"],
+  "{0} 맵": ["{0} map", "{0}图", "{0}マップ"],
+  "{0} 목록에서 삭제": ["Remove {0} from list", "从列表中移除{0}", "一覧から{0}を削除"],
+  "{0} 복제": ["{0} copy", "{0} 副本", "{0} のコピー"],
+  "{0} 분리 실패 · {1}": [
+    "Couldn’t separate {0} · {1}",
+    "{0} 拆分失败 · {1}",
+    "{0} の分離に失敗・{1}"
+  ],
+  "{0} 분석·텍스트 모델": [
+    "{0} analysis & text model",
+    "{0} 分析与文本模型",
+    "{0}の分析・テキストモデル"
+  ],
+  "{0} 분해 ({1}레이어)": [
+    "{0} separation ({1} layers)",
+    "{0} 拆分（{1} 个图层）",
+    "{0}の分解（{1} レイヤー）"
+  ],
+  "{0} 사본": ["Copy of {0}", "{0} 的副本", "{0} のコピー"],
+  "{0} 사용": ["Use {0}", "使用 {0}", "{0}を使用"],
+  "{0} 삭제": ["Delete {0}", "删除{0}", "{0}を削除"],
+  "{0} 설정": ["{0} settings", "{0}设置", "{0}の設定"],
+  "{0} 연결 방식": ["{0} connection method", "{0} 连接方式", "{0} の接続方法"],
+  "{0} 이동": ["Move {0}", "移动{0}", "{0}を移動"],
+  "{0} 이름": ["{0} name", "{0}名称", "{0}の名前"],
+  "{0} 이미지 모델": ["{0} image model", "{0} 图像模型", "{0} 画像モデル"],
+  "{0} 작업 실패 — {1}": ["{0} failed — {1}", "{0}失败 — {1}", "{0}に失敗しました — {1}"],
+  "{0} 작업 취소를 요청했습니다.": [
+    "Requested cancellation of {0}.",
+    "已请求取消{0}任务。",
+    "{0}のキャンセルを依頼しました。"
+  ],
+  "{0} 작업 파일 저장": ["Save {0} project file", "保存 {0} 项目文件", "{0}の作業ファイルを保存"],
+  "{0} 작업으로 돌아가기": ["Back to {0}", "返回{0}", "{0}の作業に戻る"],
+  "{0} 작업이 완료되었습니다.": ["{0} complete.", "{0}已完成。", "{0}が完了しました。"],
+  "{0} 추가": ["Add {0}", "添加{0}", "{0}を追加"],
+  "{0} 켜기": ["Enable {0}", "开启{0}", "{0}をオンにする"],
+  "{0} 프로젝트 삭제": ["Delete project {0}", "删除项目 {0}", "プロジェクト「{0}」を削除"],
+  "{0} 프리셋 삭제": ["Delete preset {0}", "删除预设 {0}", "プリセット「{0}」を削除"],
+  "{0}, 확신도 {1}": ["{0}, confidence {1}", "{0}，置信度 {1}", "{0}、信頼度 {1}"],
+  "{0}/{1}개": ["{0}/{1}", "{0}/{1} 个", "{0}/{1}枚"],
+  "{0}{1}. 화살표로 이동, Delete로 삭제": [
+    "{0}{1}. Use arrows to move and Delete to remove",
+    "{0}{1}。用方向键移动，按 Delete 删除",
+    "{0}{1}。矢印キーで移動、Deleteで削除"
+  ],
+  "{0}×{1} · {2} 배치 중": [
+    "{0}×{1} · Placing {2}",
+    "{0}×{1} · 正在放置{2}",
+    "{0}×{1}・{2}を配置中"
+  ],
+  "{0}×{1}로 키워 갤러리에 보관했습니다.": [
+    "Upscaled to {0}×{1} and saved to the gallery.",
+    "已放大至 {0}×{1} 并存入图库。",
+    "{0}×{1}に拡大し、ギャラリーに保存しました。"
+  ],
+  "{0}×{1}로 키웠지만 갤러리에 보관하지 못했습니다. 파일로 저장하세요.": [
+    "Upscaled to {0}×{1}, but could not save to the gallery. Save to a file.",
+    "已放大到 {0}×{1}，但无法保存至图库。请另存为文件。",
+    "{0}×{1}に拡大しましたが、ギャラリーに保存できませんでした。ファイルに保存してください。"
+  ],
+  "{0}개": ["{0} items", "{0} 个", "{0}件"],
+  "{0}건": ["{0} total", "{0} 项", "{0}件"],
+  "{0}로 전송 · {1}": ["Send to {0} · {1}", "发送到 {0} · {1}", "{0} に送る・{1}"],
+  "{0}번 {1} · {2}": ["No. {0} {1} · {2}", "第 {0} 个 {1} · {2}", "{0} 番 {1} · {2}"],
+  "{0}번 메모": ["Note for item {0}", "第 {0} 项备注", "{0}番のメモ"],
+  "{0}번 삭제": ["Delete item {0}", "删除第 {0} 项", "{0}番を削除"],
+  "{0}번 선택: {1} · {2}": [
+    "Selected #{0}: {1} · {2}",
+    "已选中第 {0} 个：{1} · {2}",
+    "{0}番を選択：{1}・{2}"
+  ],
+  "{0}번 종류": ["Item {0} type", "第 {0} 项的类型", "{0}番の種類"],
+  "{0}번째 이미지의 보정에 실패해 원본을 유지했습니다.": [
+    "Couldn’t correct image {0}. Kept the original.",
+    "第 {0} 张图像校正失败，已保留原图。",
+    "{0}枚目の補正に失敗したため、元画像を保持しました。"
+  ],
+  "{0}번째 이미지의 수직선을 안전하게 보정할 수 없어 원본을 유지했습니다.": [
+    "Couldn’t safely straighten verticals in image {0}. Kept the original.",
+    "无法安全校正第 {0} 张图像的垂直线，已保留原图。",
+    "{0} 枚目の画像を安全に垂直補正できなかったため、元画像を維持しました。"
+  ],
+  "{0}분 전": ["{0} min ago", "{0} 分钟前", "{0} 分前"],
+  "{0}분 한도": ["{0}-minute limit", "{0} 分钟限额", "{0}分の上限"],
+  "{0}시간 전": ["{0}h ago", "{0} 小时前", "{0}時間前"],
+  "{0}시간 한도": ["{0}-hour limit", "{0} 小时限额", "{0}時間の上限"],
+  "{0}에 다시 사용할 수 있습니다.": [
+    "Available again at {0}.",
+    "{0} 后可再次使用。",
+    "{0}から再び使用できます。"
+  ],
+  "{0}을 분석합니다. 생성용 프롬프트는 영문·국문 둘 다 만듭니다.": [
+    "Analyze {0} and create prompts in both English and Korean.",
+    "分析{0}，生成英文和韩文提示词。",
+    "{0}を分析し、英語と韓国語の生成用プロンプトを作成します。"
+  ],
+  "{0}일 전": ["{0} days ago", "{0} 天前", "{0}日前"],
+  "{0}일 한도": ["{0}-day limit", "{0} 天限额", "{0}日間の上限"],
+  "{0}장": ["{0} images", "{0} 张", "{0}枚"],
+  "{0}장 · 전체의 {1}%": [
+    "{0} images · {1}% of total",
+    "{0} 张 · 占总数的 {1}%",
+    "{0} 枚 · 全体の {1}%"
+  ],
+  "{0}장 · 최신순": ["{0} images · Newest first", "{0} 张 · 最新优先", "{0}枚・新しい順"],
+  "{0}장 렌더했습니다.": [
+    "Rendered {0} image(s).",
+    "已渲染 {0} 张图像。",
+    "{0}枚レンダリングしました。"
+  ],
+  "{0}장 만들었습니다.": ["Created {0} images.", "已生成 {0} 张图像。", "{0}枚生成しました。"],
+  "{0}장 생성했습니다.": ["Generated {0} image(s).", "已生成 {0} 张图像。", "{0}枚生成しました。"],
+  "{0}장 선택{1}": ["{0} selected{1}", "已选 {0} 张{1}", "{0} 枚を選択{1}"],
+  "{0}장 요청": ["Requested {0} images", "已请求 {0} 张图像", "{0} 枚をリクエスト"],
+  "{0}장 중 {1}장은 실패했습니다 — {2}": [
+    "Of {0} images, {1} failed — {2}",
+    "共 {0} 张，其中 {1} 张失败 — {2}",
+    "{0}枚中{1}枚失敗しました — {2}"
+  ],
+  "{0}장{1}{2} · 이 PC에 보관": [
+    "{0} images{1}{2} · On this PC",
+    "{0} 张{1}{2} · 保存在本机",
+    "{0} 枚{1}{2} · この PC に保存"
+  ],
+  "{0}주 한도": ["{0}-week limit", "{0} 周限额", "{0}週間の上限"],
+  "· {0} 리셋": ["· Resets {0}", "· {0}重置", "・{0}にリセット"],
+  "· 모델 {0}개 확인": ["· {0} models found", "· 已找到 {0} 个模型", "・モデル{0}件を確認"],
+  "· 분석 리포트 {0}건": ["· Analysis reports: {0}", "· 分析报告 {0} 份", "・分析レポート {0}件"],
+  "· 선택": ["· Selected", "· 已选", "・選択中"],
+  "· 손상된 항목 {0}개 제외": [
+    "· Skipped {0} corrupted items",
+    "· 已跳过 {0} 个损坏项",
+    "・破損した{0}件を除外"
+  ],
+  "· 스타일 참조로": ["· As style reference", "· 用作风格参考", "・スタイル参照として"],
+  "· 잘림": ["· Cropped", "· 已裁切", "· 切り抜き"],
+  "· 정밀 마스크": ["· Precision mask", "· 精确蒙版", "・精密マスク"],
+  "· 최대 {0}장": ["· Up to {0} images", "· 最多 {0} 张", "・最大{0}枚"],
+  "· 프로젝트 {0}개": ["· Projects: {0}", "· 项目 {0} 个", "・プロジェクト{0}件"],
+  "‘{0}’ 객체와 장면 안에서 조정한 위치·크기가 삭제됩니다.": [
+    "The object “{0}” and its position and size adjustments in the scene will be deleted.",
+    "将删除对象“{0}”及其在场景中调整的位置和大小。",
+    "オブジェクト「{0}」と、シーン内で調整した位置・サイズが削除されます。"
+  ],
+  "‘시스템 설정’은 Windows의 앱 모드(라이트/다크)를 따라갑니다.": [
+    "System follows the Windows app mode (light or dark).",
+    "“跟随系统”采用 Windows 的应用模式（浅色或深色）。",
+    "「システム設定」はWindowsのアプリモード（ライト／ダーク）に従います。"
+  ],
+  "’에 맞는 항목이 없습니다": ["’ has no matches", "’ 没有匹配项", "’ に一致する項目がありません"],
+  "↑ 정면": ["↑ Front", "↑ 正面", "↑ 正面"],
+  "↑ 화면 위": ["↑ Above view", "↑ 画面上方", "↑ 画面の上"],
+  "↓ 화면 아래": ["↓ Below frame", "↓ 画面下方", "↓ 画面下"],
+  "가 설치되어 있지 않습니다.": [
+    " is not installed.",
+    "尚未安装。",
+    "がインストールされていません。"
+  ],
+  "가까움": ["Near", "近", "近く"],
+  "가려진 배경을 복원하고 프랍을 투명 레이어로 분리합니다. 레이어마다 이미지 생성이 필요할 수 있습니다.": [
+    "Restore the hidden background and isolate props on transparent layers. Each layer may require an image generation.",
+    "修复被遮挡的背景，并将道具分离到透明图层。每层可能需要生成一次图像。",
+    "隠れた背景を復元し、小物を透明レイヤーに分離します。レイヤーごとに画像生成が必要になる場合があります。"
+  ],
+  "가운데": ["Center", "居中", "中央"],
+  "가을": ["Autumn", "秋季", "秋"],
+  "가을 단풍": ["Fall foliage", "秋叶", "紅葉"],
+  "가이드 저장": ["Save guide", "保存引导图", "ガイドを保存"],
+  "가이드 크기는 양의 정수여야 합니다.": [
+    "Guide dimensions must be positive integers.",
+    "参考图尺寸必须是正整数。",
+    "ガイドのサイズは正の整数にしてください。"
+  ],
+  "가이드 해상도는 양의 정수여야 합니다.": [
+    "Guide resolution must be a positive integer.",
+    "参考图分辨率必须为正整数。",
+    "ガイドの解像度には正の整数を指定してください。"
+  ],
+  "가이드를 저장하지 못했습니다.": [
+    "Could not save the guide.",
+    "无法保存参考图。",
+    "ガイドを保存できませんでした。"
+  ],
+  "가장 긴 변이 {0}이라 mm 단위로 보고 1/1000로 줄였습니다.": [
+    "The longest side was {0}, so the model was treated as millimeters and scaled to 1/1000.",
+    "最长边为 {0}，已按毫米单位处理并缩小到 1/1000。",
+    "最長辺が{0}のため、ミリ単位とみなして1/1000に縮小しました。"
+  ],
+  "가장 많이 쓴 도구": ["Most used tool", "最常用工具", "最も使ったツール"],
+  "값만 가져오기": ["Import values only", "仅导入参数", "値だけを取り込む"],
+  "강도": ["Strength", "强度", "強度"],
+  "강한 엣지 임계값": ["Strong edge threshold", "强边缘阈值", "強いエッジのしきい値"],
+  "강화 취소": ["Cancel enhancement", "取消增强", "強化をキャンセル"],
+  "같은 요청이 이미 진행 중입니다.": [
+    "This request is already in progress.",
+    "相同请求正在进行中。",
+    "同じリクエストをすでに実行中です。"
+  ],
+  "같은 효과도 여러 번 추가해 거리별로 조절할 수 있습니다.": [
+    "Add the same effect multiple times to adjust it at different distances.",
+    "可多次添加同一效果，分别调整不同距离的表现。",
+    "同じ効果を複数追加して、距離ごとに調整できます。"
+  ],
+  "개": [" items", "个", "件"],
+  "개 ·": [" layers ·", "个 ·", "枚・"],
+  "개 사용 가능": ["available", "个可用", "個利用可能"],
+  "개 선택": [" selected", "个已选", "件選択"],
+  "개까지 찾습니다. 더 있다면 &lsquo;왼쪽 사람&rsquo;처럼 범위를 좁혀 다시 찾으세요.": [
+    "regions at most. To find more, narrow your search, e.g. “person on the left”.",
+    "个区域。如需查找更多，请缩小范围后重试，如“左边的人”。",
+    "個まで検索できます。さらに探すには「左の人」など範囲を絞って再検索してください。"
+  ],
+  "개까지 편집할 수 있습니다.": [
+    " layers can be edited.",
+    "个图层可编辑。",
+    "枚まで編集できます。"
+  ],
+  "개별 프랍 분리 중": ["Isolating props", "正在逐个分离物件", "小物を個別に分離中"],
+  "개별 프랍 추가 분리": ["Isolate more props", "额外分离单个物件", "小物を追加で個別分離"],
+  "개수": ["Count", "数量", "枚数"],
+  "객체 없음": ["No objects", "暂无对象", "オブジェクトなし"],
+  "갤러리": ["Gallery", "图库", "ギャラリー"],
+  "갤러리 · 수직 보정": [
+    "Gallery · Vertical correction",
+    "图库 · 垂直校正",
+    "ギャラリー・垂直補正"
+  ],
+  "갤러리 — ArchiMaker": ["Gallery — ArchiMaker", "图库 — ArchiMaker", "ギャラリー — ArchiMaker"],
+  "갤러리 백업": ["Gallery backup", "图库备份", "ギャラリーのバックアップ"],
+  "갤러리 백업 JSON 파일을 확인하고 다시 시도하세요.": [
+    "Check the gallery backup JSON file and try again.",
+    "请检查图库备份 JSON 文件后重试。",
+    "ギャラリーのバックアップJSONファイルを確認し、再試行してください。"
+  ],
+  "갤러리 백업 JSON을 읽을 수 없습니다.": [
+    "Can’t read the gallery backup JSON.",
+    "无法读取图库备份 JSON。",
+    "ギャラリーのバックアップ JSON を読み込めません。"
+  ],
+  "갤러리 백업 및 복원": [
+    "Gallery backup & restore",
+    "图库备份与恢复",
+    "ギャラリーのバックアップと復元"
+  ],
+  "갤러리 보관 수량을 불러오지 못했습니다.": [
+    "Couldn’t load the number of items in the gallery.",
+    "无法读取图库中的项目数量。",
+    "ギャラリーの保存件数を取得できませんでした。"
+  ],
+  "갤러리 보관됨": ["Saved to gallery", "已存入图库", "ギャラリーに保存済み"],
+  "갤러리 열기": ["Open gallery", "打开图库", "ギャラリーを開く"],
+  "갤러리 이미지를 스타일 참조에 추가했습니다.": [
+    "Gallery image added as a style reference.",
+    "已将图库图像添加为风格参考。",
+    "ギャラリーの画像をスタイル参照に追加しました。"
+  ],
+  "갤러리 저장 공간이 부족합니다.": [
+    "Not enough gallery storage.",
+    "图库存储空间不足。",
+    "ギャラリーの空き容量が不足しています。"
+  ],
+  "갤러리 저장소 보호": [
+    "Protect gallery storage",
+    "保护图库存储空间",
+    "ギャラリーの保存領域を保護"
+  ],
+  "갤러리 저장소에 쓸 수 없습니다.": [
+    "Can’t write to gallery storage.",
+    "无法写入图库存储空间。",
+    "ギャラリーの保存領域に書き込めません。"
+  ],
+  "갤러리 저장에 실패했습니다. {0} 앱을 닫기 전에 파일로 저장하세요.": [
+    "Could not save to the gallery. {0} Save to a file before closing the app.",
+    "保存到图库失败。{0}请在关闭应用前另存为文件。",
+    "ギャラリーに保存できませんでした。{0}アプリを閉じる前にファイルに保存してください。"
+  ],
+  "갤러리 프로젝트 저장": [
+    "Save project to gallery",
+    "将项目保存到图库",
+    "ギャラリーにプロジェクトを保存"
+  ],
+  "갤러리를 불러오는 중…": ["Loading gallery…", "正在加载图库…", "ギャラリーを読み込み中…"],
+  "갤러리를 불러오지 못했습니다. 저장소 접근을 확인한 뒤 다시 시도하세요.": [
+    "Couldn’t load the gallery. Check storage access and try again.",
+    "无法加载图库。请检查存储访问权限后重试。",
+    "ギャラリーを読み込めませんでした。ストレージのアクセス権を確認して再試行してください。"
+  ],
+  "갤러리를 읽지 못했습니다.": [
+    "Couldn’t load the gallery.",
+    "无法读取图库。",
+    "ギャラリーを読み込めませんでした。"
+  ],
+  "갤러리를 읽지 못했습니다. 다시 시도하세요.": [
+    "Couldn’t load the gallery. Try again.",
+    "无法读取图库。请重试。",
+    "ギャラリーを読み込めませんでした。もう一度お試しください。"
+  ],
+  "갤러리에 뎁스 맵을 저장하지 못했습니다.": [
+    "Couldn’t save depth map to the gallery.",
+    "无法将深度图保存到图库。",
+    "深度マップをギャラリーに保存できませんでした。"
+  ],
+  "갤러리에 보관": ["Save to gallery", "保存到图库", "ギャラリーに保存"],
+  "갤러리에 저장하지 못한 결과": [
+    "Results not saved to gallery",
+    "未能存入图库的结果",
+    "ギャラリーに保存できなかった結果"
+  ],
+  "갤러리에 저장할 이미지 정보가 올바르지 않습니다.": [
+    "Invalid image data for the gallery.",
+    "要保存到图库的图像信息无效。",
+    "ギャラリーに保存する画像情報が不正です。"
+  ],
+  "갤러리에서 영구히 삭제되며 되돌릴 수 없습니다. 필요하면 먼저 파일로 저장하세요.": [
+    "This permanently removes the item from the gallery and cannot be undone. Save it to a file first if needed.",
+    "将从图库永久删除，无法撤销。如有需要，请先另存为文件。",
+    "ギャラリーから完全に削除され、元に戻せません。必要なら先にファイルに保存してください。"
+  ],
+  "갤러리에서 원본 결과를 찾을 수 없습니다.": [
+    "Original result not found in the gallery.",
+    "图库中找不到原始结果。",
+    "ギャラリーに元の結果が見つかりません。"
+  ],
+  "갤러리에서 원본 이미지를 찾을 수 없습니다.": [
+    "Original image not found in the gallery.",
+    "图库中找不到原图。",
+    "ギャラリーに元画像がありません。"
+  ],
+  "갤러리에서 참조 이미지를 찾을 수 없습니다.": [
+    "Couldn’t find the reference image in the gallery.",
+    "在图库中找不到参考图。",
+    "ギャラリーに参照画像が見つかりません。"
+  ],
+  "갤러리에서 해당 이미지를 찾을 수 없습니다.": [
+    "Image not found in the gallery.",
+    "图库中找不到该图像。",
+    "ギャラリーに該当する画像がありません。"
+  ],
+  "거리": ["Distance", "距离", "距離"],
+  "거리·프레이밍": ["Distance & framing", "距离与取景", "距離・フレーミング"],
+  "거의 소진": ["Almost depleted", "即将用尽", "残りわずか"],
+  "건": [" items", "项", "件"],
+  "건물": ["Building", "建筑", "建物"],
+  "건물 박스와 지평선을 구도 가이드 이미지로 함께 전달합니다. 격자는 미리보기에만 표시됩니다.": [
+    "Send a composition guide with the building box and horizon. The grid only appears in the preview.",
+    "发送包含建筑包围盒和地平线的构图参考图。网格仅在预览中显示。",
+    "建物の枠と地平線を構図ガイド画像として送ります。グリッドはプレビューにのみ表示されます。"
+  ],
+  "건물 유형": ["Building type", "建筑类型", "建物の種類"],
+  "건물 전체": ["Entire building", "建筑全貌", "建物全体"],
+  "건축 모형": ["Scale model", "建筑模型", "建築模型"],
+  "건축 이미지 레이어 분해": [
+    "Separate architectural image into layers",
+    "建筑图像图层拆分",
+    "建築画像をレイヤーに分解"
+  ],
+  "건축 이미지 분석": ["Architectural image analysis", "建筑图像分析", "建築画像の分析"],
+  "건축적 특징": ["Architectural features", "建筑特征", "建築の特徴"],
+  "검사 중…": ["Checking…", "检查中…", "確認中…"],
+  "검색 및 필터 초기화": [
+    "Reset search and filters",
+    "重置搜索和筛选",
+    "検索とフィルターをリセット"
+  ],
+  "겨울 설경": ["Winter snow", "冬日雪景", "冬の雪景色"],
+  "겨울(눈)": ["Winter (snow)", "冬季（雪）", "冬（雪）"],
+  "결과": ["Result", "结果", "結果"],
+  "결과 {0}": ["Result {0}", "结果 {0}", "結果 {0}"],
+  "결과 {0} 크게 보기": ["Enlarge result {0}", "放大查看结果 {0}", "結果 {0} を拡大"],
+  "결과 {0} 파일로 저장": [
+    "Save result {0} to file",
+    "将结果 {0} 保存为文件",
+    "結果 {0} をファイルに保存"
+  ],
+  "결과 보기 방식": ["Results layout", "结果显示方式", "結果の表示方法"],
+  "결과 언어": ["Output language", "输出语言", "出力言語"],
+  "결과를 새 원본으로 설정했습니다.": [
+    "Result set as the new source.",
+    "已将结果设为新原图。",
+    "結果を新しい元画像に設定しました。"
+  ],
+  "결과만": ["Result only", "仅结果", "結果のみ"],
+  "경로를 구분할 수 없는 파일입니다: {0}": [
+    "Ambiguous file path: {0}",
+    "无法区分文件路径：{0}",
+    "ファイルのパスを区別できません：{0}"
+  ],
+  "경사지에 자리한 2층 단독주택. 노출콘크리트와 목재 루버, 남향 대형 창, 거실 앞 데크와 얕은 수공간.": [
+    "A two-story house on a slope with exposed concrete, wood louvers, large south-facing windows, a deck and a shallow reflecting pool outside the living room.",
+    "坡地上的两层独栋住宅，清水混凝土与木百叶，朝南的大窗，客厅前设有露台和浅水景。",
+    "傾斜地に建つ2階建ての戸建住宅。打放しコンクリートと木製ルーバー、南向きの大きな窓、リビングの前にデッキと浅い水盤。"
+  ],
+  "계절·날씨": ["Season & weather", "季节与天气", "季節・天気"],
+  "계정": ["Account", "账号", "アカウント"],
+  "계정 기본 모델": ["Account default model", "账号默认模型", "アカウントの既定モデル"],
+  "고른 종류가 다음 클릭에 놓입니다. 끌어서 옮기면 크기가 다시 맞춰집니다. 최대 {0}개.": [
+    "Click to place the selected type. Drag to move it and adjust its scale automatically. Up to {0} items.",
+    "下次点击时放置所选类型，拖动时自动调整大小。最多 {0} 个。",
+    "次のクリックで選択した種類を配置します。ドラッグで移動すると大きさも自動調整されます。最大{0}個。"
+  ],
+  "고정": ["Lock", "锁定", "固定"],
+  "고지를 불러오는 중…": ["Loading notices…", "正在加载声明…", "通知を読み込み中…"],
+  "고층 복합": ["Mixed-use high-rise", "高层综合体", "高層複合施設"],
+  "고품질": ["High", "高画质", "高画質"],
+  "고해상도 이미지의 보정 메모리 한도를 초과했습니다.": [
+    "High-resolution image correction exceeded the memory limit.",
+    "高分辨率图像校正超出内存限制。",
+    "高解像度画像の補正がメモリ上限を超えました。"
+  ],
+  "골든아워": ["Golden hour", "黄金时刻", "ゴールデンアワー"],
+  "골든아워 노을": ["Golden hour sunset", "黄金时刻的晚霞", "黄金色の夕焼け"],
+  "공급자 서버를 일시적으로 사용할 수 없습니다.": [
+    "Provider server temporarily unavailable.",
+    "提供商服务器暂时不可用。",
+    "プロバイダーのサーバーは一時的に利用できません。"
+  ],
+  "공급자 선택을 읽을 수 없어 현재 세션에서 선택합니다.": [
+    "Could not load your provider choice. Selection applies to this session only.",
+    "无法读取服务商偏好，本次选择仅在当前会话有效。",
+    "プロバイダー設定を読み込めません。今回の選択はこのセッションでのみ有効です。"
+  ],
+  "공급자 선택을 현재 세션에서만 유지합니다.": [
+    "Provider selection will only last for this session.",
+    "仅在本次会话中保留所选提供商。",
+    "プロバイダーの選択は今回のセッションでのみ保持されます。"
+  ],
+  "공급자 정책": ["Provider policies", "提供商政策", "プロバイダーのポリシー"],
+  "공급자가 올바른 레이어 이미지를 반환하지 않았습니다.": [
+    "The provider didn’t return a valid layer image.",
+    "提供商未返回有效的图层图片。",
+    "プロバイダーから有効なレイヤー画像が返されませんでした。"
+  ],
+  "공급자가 요청을 거절했습니다. 모델과 입력 형식을 확인하세요.": [
+    "The provider rejected the request. Check the model and input format.",
+    "提供商拒绝了请求。请检查模型和输入格式。",
+    "提供元がリクエストを拒否しました。モデルと入力形式を確認してください。"
+  ],
+  "공급자가 제공한 모델 이름": [
+    "Model name from your provider",
+    "服务商提供的模型名称",
+    "プロバイダー指定のモデル名"
+  ],
+  "공급자가 한 요청에 이미지 한 장을 반환하지 않았습니다.": [
+    "The provider didn’t return exactly one image for the request.",
+    "提供商未按每次请求返回一张图像。",
+    "プロバイダーが1回のリクエストに対し画像を1枚だけ返す条件を満たしていません。"
+  ],
+  "공급자의 응답 형식을 확인할 수 없습니다.": [
+    "Could not verify the provider’s response format.",
+    "无法验证服务商的响应格式。",
+    "プロバイダーの応答形式を確認できません。"
+  ],
+  "공급자의 작업 중단을 확인하지 못했습니다. 작업이 계속 실행 중일 수 있습니다.": [
+    "Couldn’t confirm the provider stopped the task. It may still be running.",
+    "无法确认提供商是否已停止任务。任务可能仍在运行。",
+    "提供元での作業停止を確認できませんでした。まだ実行中の可能性があります。"
+  ],
+  "공동주택": ["Multi-family housing", "集合住宅", "集合住宅"],
+  "공백이나 제어 문자가 없는 API 키를 입력하세요.": [
+    "Enter an API key without spaces or control characters.",
+    "请输入不含空格或控制字符的 API 密钥。",
+    "空白や制御文字を含まない API キーを入力してください。"
+  ],
+  "공식 API 키 발급 페이지": [
+    "Official API key page",
+    "官方 API 密钥申请页面",
+    "API キーの公式発行ページ"
+  ],
+  "공식 설치 안내 열기": [
+    "Open official installation guide",
+    "打开官方安装指南",
+    "公式インストールガイドを開く"
+  ],
+  "공식 설치 안내를 확인하고 Windows PowerShell에서 아래 명령을 실행하세요.": [
+    "Review the official setup guide, then run this command in Windows PowerShell.",
+    "请参阅官方安装指南，然后在 Windows PowerShell 中运行以下命令。",
+    "公式のインストール手順を確認し、Windows PowerShell で次のコマンドを実行してください。"
+  ],
+  "관목": ["Shrub", "灌木", "低木"],
+  "광원": ["Light source", "光源", "光源"],
+  "광원 {0}": ["Light {0}", "光源 {0}", "光源 {0}"],
+  "광원 배치": ["Place lights", "布置光源", "光源を配置"],
+  "광원 색상": ["Light color", "光源颜色", "光源の色"],
+  "광원 세기": ["Light intensity", "光源强度", "光源の強さ"],
+  "교체할 새 키 입력": [
+    "Enter a new key to replace the current one",
+    "输入新密钥以替换当前密钥",
+    "差し替える新しいキーを入力"
+  ],
+  "구도": ["Composition", "构图", "構図"],
+  "구도 가이드 이미지가 필요합니다.": [
+    "A framing guide image is required.",
+    "需要构图引导图。",
+    "構図ガイド画像が必要です。"
+  ],
+  "구도 가이드 첨부": ["Attach composition guide", "附加构图参考图", "構図ガイドを添付"],
+  "구도 값을 가져올 작업물 선택": [
+    "Choose an image to extract framing",
+    "选择要提取构图的作品",
+    "構図を取り込む作品を選択"
+  ],
+  "구도 참조 미리보기": ["Framing reference preview", "构图参考预览", "構図参照のプレビュー"],
+  "구도 참조 이미지가 필요합니다.": [
+    "A framing reference image is required.",
+    "需要构图参考图。",
+    "構図の参照画像が必要です。"
+  ],
+  "구도 참조로 첨부할 작업물 선택": [
+    "Select a work to attach as a composition reference",
+    "选择作品作为构图参考附件",
+    "構図の参考として添付する作品を選択"
+  ],
+  "구도 추출 취소": ["Cancel composition extraction", "取消提取构图", "構図の抽出をキャンセル"],
+  "구도를 확정하기 어려워 기존 카메라 설정을 유지했습니다.": [
+    "Couldn’t determine the composition. Kept the current camera settings.",
+    "无法确定构图，已保留当前相机设置。",
+    "構図を特定できなかったため、現在のカメラ設定を維持しました。"
+  ],
+  "구도와 형태는 그대로 두고 시간대·계절·재질·표현 방식을 바꾸거나, 카메라·구도를 지정해 시점을 이동합니다.": [
+    "Keep the composition and form while changing time, season, materials or style, or set the camera and composition for a new viewpoint.",
+    "保留构图和形状，更改时段、季节、材质或表现方式，也可指定相机和构图来切换视角。",
+    "構図と形状を保って時間帯・季節・素材・表現を変えたり、カメラと構図を指定して視点を移動したりできます。"
+  ],
+  "구독 CLI": ["Subscription CLI", "订阅版 CLI", "サブスクリプション用 CLI"],
+  "구독 CLI (고급/선택) · Antigravity": [
+    "Subscription CLI (advanced, optional) · Antigravity",
+    "订阅 CLI（高级，可选）· Antigravity",
+    "契約中の CLI（詳細・任意）・Antigravity"
+  ],
+  "구독 CLI (고급/선택) · Codex": [
+    "Subscription CLI (advanced, optional) · Codex",
+    "订阅版 CLI（高级，可选）· Codex",
+    "サブスク版CLI（詳細・任意）・Codex"
+  ],
+  "구독 CLI 연결됨": ["Subscription CLI connected", "订阅版 CLI 已连接", "サブスク版CLI接続済み"],
+  "구독 CLI로 분석은 가능하지만 이미지 생성은 지원되지 않습니다.": [
+    "The subscription CLI supports analysis but not image generation.",
+    "订阅版 CLI 支持分析，但不支持生成图像。",
+    "サブスクリプションの CLI では分析できますが、画像生成はできません。"
+  ],
+  "구독 CLI에서는 Codex 내장 이미지 도구가 이미지를 그립니다. 이 모델은 요청을 전달하고 분석·프롬프트 강화를 담당합니다. 모델과 추론 강도에 따라 분석 정확도와 대기 시간이 달라질 수 있습니다.": [
+    "In subscription CLI mode, Codex’s built-in image tool draws the image. This model relays requests, analyzes images and enhances prompts. Accuracy and wait times vary by model and reasoning effort.",
+    "在订阅版 CLI 模式下，Codex 内置图像工具负责绘图。此模型负责转发请求、分析图像和优化提示词。模型和推理强度会影响分析精度与等待时间。",
+    "サブスクリプションの CLI では Codex 内蔵の画像ツールが描画します。このモデルはリクエストの転送、分析、プロンプトの強化を担います。分析精度や待ち時間はモデルと推論の強度で変わります。"
+  ],
+  "구독 사용량": ["Subscription usage", "订阅用量", "サブスクリプション使用量"],
+  "구독 사용량을 확인하지 못했습니다.": [
+    "Couldn’t check subscription usage.",
+    "无法查看订阅用量。",
+    "サブスクリプションの使用量を確認できませんでした。"
+  ],
+  "구조 유지하며 렌더": [
+    "Render with structure preserved",
+    "保留结构渲染",
+    "構造を維持してレンダリング"
+  ],
+  "구조 제어": ["Structure", "结构控制", "構造制御"],
+  "구조 제어 렌더": ["Guided render", "结构控制渲染", "構造制御レンダリング"],
+  "구조 제어 렌더 — ArchiMaker": [
+    "Guided render — ArchiMaker",
+    "结构控制渲染 — ArchiMaker",
+    "構造制御レンダリング — ArchiMaker"
+  ],
+  "국문 프롬프트": ["Korean prompt", "韩文提示词", "韓国語プロンプト"],
+  "권장": ["Recommended", "推荐", "推奨"],
+  "궤도 카메라": ["Orbit camera", "环绕相机", "周回カメラ"],
+  "균형": ["Balanced", "均衡", "バランス"],
+  "그래픽 연결이 끊겼습니다. 복구 후 다시 시도하세요.": [
+    "Graphics connection lost. Try again once restored.",
+    "图形连接已断开。恢复后请重试。",
+    "グラフィックスの接続が切れました。復旧後に再試行してください。"
+  ],
+  "그래픽 연결이 끊겼습니다. 복구되면 장면을 다시 표시합니다.": [
+    "Graphics connection lost. The scene will reappear when the connection recovers.",
+    "图形连接已断开，恢复后将重新显示场景。",
+    "グラフィックス接続が切れました。復旧後にシーンを再表示します。"
+  ],
+  "그래픽 장치가 지원하는 이미지 크기를 초과했습니다.": [
+    "Image exceeds the graphics device’s maximum size.",
+    "图像尺寸超出图形设备支持的上限。",
+    "画像がグラフィックスデバイスの対応サイズを超えています。"
+  ],
+  "그릴 수 있는 배치가 없습니다. 눈높이 선 아래로 옮기세요.": [
+    "Nothing can be rendered. Move the items below the eye-level line.",
+    "没有可绘制的配景。请将配景移到视平线下方。",
+    "描画できる添景がありません。目線の下に移動してください。"
+  ],
+  "글·사진·스케치·3D 모델로 건축 이미지를 만들고 고칩니다.": [
+    "Create and edit architectural images with text, photos, sketches and 3D models.",
+    "用文字、照片、草图和 3D 模型创建和编辑建筑图像。",
+    "テキスト・写真・スケッチ・3D モデルから建築画像を作成、編集します。"
+  ],
+  "기록 검사": ["Check history", "检查记录", "履歴を確認"],
+  "기록을 검사하지 못했습니다. 다시 시도하세요.": [
+    "Could not check history. Try again.",
+    "无法检查记录，请重试。",
+    "履歴を確認できませんでした。もう一度お試しください。"
+  ],
+  "기본 매스 추가": ["Add basic mass", "添加基本体块", "基本マスを追加"],
+  "기본 매스나 모델로 앵글을 잡아 실사화한 뒤 시간대·계절을 바꿔 봅니다.": [
+    "Frame a simple mass or model, render it realistically, then try different times of day and seasons.",
+    "用基础体块或模型确定视角，生成写实效果，再尝试不同时段和季节。",
+    "基本ボリュームやモデルでアングルを決めて写実的に描き、時間帯や季節を変えてみましょう。"
+  ],
+  "기본 브라우저를 열 수 없습니다.": [
+    "Cannot open the default browser.",
+    "无法打开默认浏览器。",
+    "既定のブラウザを開けません。"
+  ],
+  "기본 시점": ["Default view", "默认视角", "標準視点"],
+  "기본 시점 (자유) — 아래에서 방위·높이·렌즈를 지정하세요": [
+    "Default view (free) — Set azimuth, height and lens below",
+    "默认视角（自由）— 在下方设置方位、高度和镜头",
+    "既定の視点（自由）— 下で方位・高さ・レンズを指定"
+  ],
+  "기본값": ["Default", "默认", "既定値"],
+  "기존 창문 안쪽에서 따뜻한 실내 조명이 은은하게 새어 나오도록 해 주세요.": [
+    "Let warm indoor light glow softly through the existing windows.",
+    "让温暖的室内灯光从现有窗户中柔和地透出。",
+    "既存の窓から暖かな室内の光がほのかに漏れるようにしてください。"
+  ],
+  "기타": ["Other", "其他", "その他"],
+  "깊이": ["Depth", "深度", "奥行き"],
+  "깊이 위치": ["Depth position", "深度位置", "奥行き位置"],
+  "꺼짐": ["Off", "关闭", "オフ"],
+  "끔": ["Off", "关闭", "オフ"],
+  "나눌 때 배경도 복원": [
+    "Restore background when splitting",
+    "拆分时同时修复背景",
+    "分解時に背景も復元"
+  ],
+  "나눌 이미지를 올리세요": [
+    "Upload an image to split into layers",
+    "上传要拆分的图像",
+    "分解する画像をアップロード"
+  ],
+  "나무": ["Tree", "树木", "樹木"],
+  "나무 추가": ["Add trees", "添加树木", "樹木を追加"],
+  "나무·조경": ["Trees & landscaping", "树木与景观", "樹木・植栽"],
+  "나무와 조경 식재 전부": [
+    "All trees and landscape plants",
+    "所有树木和景观植物",
+    "すべての樹木と植栽"
+  ],
+  "낙엽": ["Fallen leaves", "落叶", "落ち葉"],
+  "날씨": ["Weather", "天气", "天気"],
+  "날씨 깊이": ["Weather depth", "天气景深", "天候の奥行き"],
+  "날씨 재생 · 실시간 모드에서는 시각도 흐릅니다": [
+    "Animate weather · Time also advances in real-time mode",
+    "播放天气动画 · 实时模式下时间也会推进",
+    "天気を再生・リアルタイムモードでは時刻も進みます"
+  ],
+  "날씨·파티클": ["Weather & particles", "天气与粒子", "天気・パーティクル"],
+  "날짜": ["Date", "日期", "日付"],
+  "낮": ["Daytime", "白天", "昼"],
+  "낮은 시점": ["Low angle", "低视角", "ローアングル"],
+  "낮은 황금빛 햇살과 옅은 연무가 겹치는 저녁입니다.": [
+    "Evening with low golden sunlight and light haze.",
+    "傍晚，低斜的金色阳光与薄雾交织。",
+    "低い角度から差す金色の光に薄もやが重なる夕暮れです。"
+  ],
+  "내 작업물": ["My work", "我的作品", "自分の作品"],
+  "내 작업물에서 선택": ["Choose from my work", "从我的作品中选择", "自分の作品から選択"],
+  "내 프리셋": ["My presets", "我的预设", "マイプリセット"],
+  "내보내기": ["Export", "导出", "書き出し"],
+  "내보낼 이미지 크기가 지원 범위를 벗어났습니다.": [
+    "Export image dimensions are out of range.",
+    "要导出的图像尺寸超出支持范围。",
+    "書き出す画像のサイズが対応範囲外です。"
+  ],
+  "너무 작은 배치 {0}개는 알아보기 어려울 수 있습니다": [
+    "{0} items may be too small to see clearly",
+    "有 {0} 个对象过小，可能看不清",
+    "配置した {0} 点は小さすぎて見分けにくい可能性があります"
+  ],
+  "너무 작음 ({0}px)": ["Too small ({0}px)", "太小（{0}px）", "小さすぎます（{0}px）"],
+  "너비": ["Width", "宽度", "幅"],
+  "넉넉히": ["Generous", "较宽", "広め"],
+  "네온 마젠타": ["Neon magenta", "霓虹品红", "ネオンマゼンタ"],
+  "네온 시안": ["Neon cyan", "霓虹青", "ネオンシアン"],
+  "네온 야경 · 비": ["Neon night · Rain", "霓虹夜景 · 雨", "ネオンの夜景・雨"],
+  "노을": ["Sunset", "晚霞", "夕焼け"],
+  "노을 하늘": ["Sunset sky", "晚霞", "夕焼け空"],
+  "노출콘크리트": ["Exposed concrete", "清水混凝土", "打放しコンクリート"],
+  "노출콘크리트와 따뜻한 목재 루버로 마감한 현대적인 주택, 잔디 마당과 낮은 조경, 늦은 오후 햇살": [
+    "A modern house with exposed concrete and warm wood louvers, a lawn and low plantings in late afternoon sun",
+    "清水混凝土与暖色木百叶装饰的现代住宅，草坪庭院和低矮绿植，午后斜阳",
+    "打ち放しコンクリートと温かみのある木製ルーバーで仕上げた現代住宅。芝生の庭と低い植栽、午後遅くの日差し"
+  ],
+  "높은 시점": ["High angle", "高视点", "高い視点"],
+  "높은 조감, 55° 내려다보기": [
+    "High aerial view, looking down 55°",
+    "高空鸟瞰，俯角 55°",
+    "高い鳥瞰、俯角55°"
+  ],
+  "높이": ["Height", "高度", "高さ"],
+  "높이 {0} m": ["Height {0} m", "高度 {0} 米", "高さ {0} m"],
+  "놓으면 불러옵니다": ["Drop to load", "松开以加载", "ドロップして読み込む"],
+  "놓으면 원본 이미지를 교체합니다": [
+    "Drop to replace the source image",
+    "松开以替换原图",
+    "ドロップして元画像を差し替え"
+  ],
+  "눈": ["Snow", "雪", "雪"],
+  "눈 쌓임": ["Snow cover", "积雪", "積雪"],
+  "눈높이": ["Eye level", "视平线", "アイレベル"],
+  "눈높이 미세 조절": ["Fine-tune eye height", "微调视点高度", "目の高さを微調整"],
+  "눈높이 선 아래 바닥을 클릭해 배치 · 끌어서 이동 · Delete 삭제 · 눈높이 선은 위아래로 끌기. 높이 {0}px보다 작으면 알아보기 어렵습니다.": [
+    "Click below the horizon to place, drag to move, or press Delete to remove. Drag the horizon vertically. Objects under {0}px tall may be hard to see.",
+    "点击视平线下方的地面放置，拖动可移动，按 Delete 删除。可上下拖动视平线。高度小于 {0}px 时可能难以辨认。",
+    "目線より下の地面をクリックして配置、ドラッグで移動、Delete で削除。目線は上下にドラッグできます。高さが{0}px未満だと見分けにくくなります。"
+  ],
+  "눈높이 선 아래 바닥을 클릭해 배치하세요": [
+    "Click the ground below the eye-level line to place an item",
+    "点击视平线下方的地面放置配景",
+    "目線より下の地面をクリックして配置"
+  ],
+  "눈높이 선 위 — 아래로 옮기세요": [
+    "Above eye level — Move down",
+    "高于视平线，请下移",
+    "アイレベル線より上です。下に移動してください"
+  ],
+  "눈높이 선 위에 있는 {0}개는 빼고 그립니다.": [
+    "Skipping {0} items above the eye level line.",
+    "将跳过视平线上方的 {0} 个对象。",
+    "アイレベル線より上の {0} 点は描画しません。"
+  ],
+  "눈높이 선 위치": ["Eye-level line position", "视平线位置", "アイレベル線の位置"],
+  "눈높이 선(지평선) 아래 바닥을 클릭하세요. 그 위는 땅이 아닙니다.": [
+    "Click the ground below the eye-level line (horizon). Anything above it is off the ground.",
+    "请点击视平线（地平线）下方的地面，线上方不是地面。",
+    "目線（地平線）より下の地面をクリックしてください。線より上は地面ではありません。"
+  ],
+  "눈높이 선(지평선) 위치": [
+    "Eye level (horizon) position",
+    "视平线（地平线）位置",
+    "目線（地平線）の位置"
+  ],
+  "다가가기": ["Move closer", "靠近", "近づく"],
+  "다각형": ["Polygon", "多边形", "多角形"],
+  "다각형 사용법": ["Using polygons", "多边形使用方法", "多角形の使い方"],
+  "다른 ArchiMaker 창을 닫고 다시 시도하세요.": [
+    "Close other ArchiMaker windows and try again.",
+    "请关闭其他 ArchiMaker 窗口后重试。",
+    "他の ArchiMaker ウィンドウを閉じてから、もう一度お試しください。"
+  ],
+  "다른 ArchiMaker 창을 닫은 뒤 갤러리를 다시 여세요.": [
+    "Close other ArchiMaker windows and reopen the gallery.",
+    "请关闭其他 ArchiMaker 窗口，然后重新打开图库。",
+    "ほかのArchiMakerウィンドウを閉じてギャラリーを開き直してください。"
+  ],
+  "다른 ArchiMaker 창이 갤러리를 사용하고 있습니다. 다른 창을 닫은 뒤 다시 시도하세요.": [
+    "Another ArchiMaker window is using the gallery. Close it and try again.",
+    "另一个 ArchiMaker 窗口正在使用图库。请关闭该窗口后重试。",
+    "別の ArchiMaker ウィンドウがギャラリーを使用中です。そのウィンドウを閉じて再試行してください。"
+  ],
+  "다른 도구를 고르거나 검색어를 바꿔 보세요.": [
+    "Choose another tool or try a different search.",
+    "请选择其他工具或更换搜索词。",
+    "別のツールを選ぶか、検索語を変えてください。"
+  ],
+  "다른 삭제 작업을 마친 뒤 다시 시도하세요.": [
+    "Wait for the other deletion to finish and try again.",
+    "请等待其他删除操作完成后重试。",
+    "他の削除処理が完了してから、もう一度お試しください。"
+  ],
+  "다른 이름으로 사본 저장": [
+    "Save a copy under a new name",
+    "以新名称保存副本",
+    "別名でコピーを保存"
+  ],
+  "다른 이름으로 저장": ["Save as", "另存为", "名前を付けて保存"],
+  "다른 작업이 완료된 후 다시 시도하세요.": [
+    "Wait for the other task to finish and try again.",
+    "请等待其他任务完成后重试。",
+    "他の処理が完了してから、もう一度お試しください。"
+  ],
+  "다른 창이 갤러리 저장소를 사용하고 있습니다.": [
+    "Another window is using gallery storage.",
+    "另一窗口正在使用图库存储空间。",
+    "別のウィンドウがギャラリーの保存領域を使用中です。"
+  ],
+  "다시 계산": ["Recalculate", "重新计算", "再計算"],
+  "다시 나누기": ["Separate again", "重新拆分", "再分解"],
+  "다시 불러오기": ["Reload", "重新加载", "再読み込み"],
+  "다시 생성": ["Regenerate", "重新生成", "再生成"],
+  "다시 시도": ["Try again", "重试", "再試行"],
+  "다음 이미지": ["Next image", "下一张图像", "次の画像"],
+  "다크": ["Dark", "深色", "ダーク"],
+  "다크 테마": ["Dark theme", "深色主题", "ダークテーマ"],
+  "단기 한도": ["Short-term limit", "短期限额", "短期の上限"],
+  "단독주택": ["Detached house", "独栋住宅", "戸建住宅"],
+  "단면 투시도": ["Section view", "剖透视图", "断面パース"],
+  "단일 이미지 응답 · 개별 분리로 전환": [
+    "One image returned · Switching to separate passes",
+    "仅返回一张图像 · 切换为逐个分离",
+    "1枚のみ受信・個別分離に切り替え"
+  ],
+  "단축키": ["Shortcuts", "快捷键", "ショートカット"],
+  "닫기": ["Close", "关闭", "閉じる"],
+  "닫기 (Esc)": ["Close (Esc)", "关闭 (Esc)", "閉じる (Esc)"],
+  "대비": ["Contrast", "对比度", "コントラスト"],
+  "대지·주변": ["Site & surroundings", "场地与周边", "敷地・周辺"],
+  "더 보기 (": ["Show more (", "查看更多 (", "さらに表示 ("],
+  "데스크톱 앱에서 설정": ["Set up in desktop app", "在桌面应用中设置", "デスクトップアプリで設定"],
+  "데스크톱 앱에서만 연결할 수 있습니다.": [
+    "Connect from the desktop app.",
+    "仅支持在桌面应用中连接。",
+    "デスクトップアプリでのみ接続できます。"
+  ],
+  "뎁스": ["Depth", "深度", "深度"],
+  "뎁스 다시 추출": ["Extract depth again", "重新提取深度", "深度を再抽出"],
+  "뎁스 맵": ["Depth map", "深度图", "深度マップ"],
+  "뎁스 맵을 추출했습니다.": [
+    "Depth map extracted.",
+    "已提取深度图。",
+    "深度マップを抽出しました。"
+  ],
+  "뎁스 추출 취소": ["Cancel depth extraction", "取消深度提取", "深度抽出をキャンセル"],
+  "도구": ["Tools", "工具", "ツール"],
+  "도구 모음, 작업 현황, 최근 작업": [
+    "Tools, job status and recent work",
+    "工具、任务状态和最近的工作",
+    "ツール、作業状況、最近の作業"
+  ],
+  "도구 및 명령 검색": ["Search tools and commands", "搜索工具和命令", "ツールやコマンドを検索"],
+  "도구 이동 · 명령 검색": [
+    "Switch tools or find commands",
+    "切换工具或搜索命令",
+    "ツールを切り替え・コマンドを検索"
+  ],
+  "도구 이름이나 명령을 입력하세요": [
+    "Enter a tool name or command",
+    "输入工具名称或命令",
+    "ツール名またはコマンドを入力"
+  ],
+  "도구로 이동": ["Go to tool", "转到工具", "ツールに移動"],
+  "도구별 사용": ["Usage by tool", "各工具用量", "ツール別の使用状況"],
+  "도구별 필터": ["Filter by tool", "按工具筛选", "ツール別に絞り込む"],
+  "도구에서 만든 결과가 여기에 모입니다.": [
+    "Results from your tools appear here.",
+    "工具生成的结果将显示在这里。",
+    "各ツールの作業結果がここに表示されます。"
+  ],
+  "도로와 광장이 비에 젖어 포장재 질감에 따라 주변 불빛을 자연스럽게 반사하도록 해 주세요.": [
+    "Make the roads and plazas wet with rain, reflecting nearby lights naturally according to the paving texture.",
+    "让道路和广场被雨水打湿，根据铺装材质自然反射周围的灯光。",
+    "道路や広場を雨で濡らし、舗装の質感に応じて周囲の明かりが自然に反射するようにしてください。"
+  ],
+  "도서관·교육": ["Library / Education", "图书馆与教育建筑", "図書館・教育施設"],
+  "도심": ["City center", "市中心", "都心"],
+  "도움말": ["Help", "帮助", "ヘルプ"],
+  "동작 줄이기 설정이 켜져 있어 재생하지 않습니다.": [
+    "Playback is disabled because reduced motion is on.",
+    "已开启减少动态效果，暂停播放。",
+    "視差効果の軽減が有効なため再生しません。"
+  ],
+  "드래그: 방위·높이 · 휠: 거리 · Shift+휠: 렌즈 · 더블클릭: 스냅": [
+    "Drag for azimuth and height · Wheel for distance · Shift+wheel for lens · Double-click to snap",
+    "拖动调整方位和高度 · 滚轮调整距离 · Shift+滚轮调整镜头 · 双击吸附",
+    "ドラッグ：方位・高さ · ホイール：距離 · Shift＋ホイール：レンズ · ダブルクリック：スナップ"
+  ],
+  "드론": ["Drone", "无人机", "ドローン"],
+  "드론 저고도": ["Low drone view", "低空航拍", "低空ドローン"],
+  "드론 저고도, 30° 내려다보기": [
+    "Low drone view, looking down 30°",
+    "低空航拍，俯视 30°",
+    "低空ドローン、30°見下ろし"
+  ],
+  "등": ["and more", "等", "など"],
+  "등록되지 않은 링크입니다.": ["Unregistered link.", "链接未注册。", "未登録のリンクです。"],
+  "디스크 공간이 부족해지면 앱 저장소가 정리되면서 갤러리가 지워질 수 있습니다.": [
+    "When disk space runs low, app storage may be cleared and your gallery deleted.",
+    "磁盘空间不足时，系统可能清理应用存储，导致图库被删除。",
+    "ディスクの空き容量が減ると、アプリのストレージが整理され、ギャラリーが削除されることがあります。"
+  ],
+  "디테일": ["Detail", "细节", "ディテール"],
+  "따뜻한 전구": ["Warm bulb", "暖色灯泡", "電球色"],
+  "또는": ["or", "或", "または"],
+  "라이선스 및 약관": ["Licenses and terms", "许可与条款", "ライセンスと規約"],
+  "라이트": ["Light", "浅色", "ライト"],
+  "라이트 테마": ["Light theme", "浅色主题", "ライトテーマ"],
+  "라인아트": ["Line art", "线稿", "線画"],
+  "레이어": ["Layers", "图层", "レイヤー"],
+  "레이어 AI 변환": ["AI layer transformation", "AI 图层变换", "AIレイヤー変換"],
+  "레이어 · {0}": ["Layer · {0}", "图层 · {0}", "レイヤー・{0}"],
+  "레이어 나누기": ["Separate layers", "拆分图层", "レイヤーを分解"],
+  "레이어 다시 나누기": ["Split layers again", "重新分层", "レイヤーを再分解"],
+  "레이어 경고 {0}건": ["Layer warnings ({0})", "图层警告（{0} 条）", "レイヤーの警告（{0}件）"],
+  "레이어 목록": ["Layer list", "图层列表", "レイヤー一覧"],
+  "레이어 미리보기": ["Layer preview", "图层预览", "レイヤープレビュー"],
+  "레이어 변환 지시": ["Layer transformation instructions", "图层变换指令", "レイヤー変換の指示"],
+  "레이어 분해": ["Layer separation", "图层拆分", "レイヤー分解"],
+  "레이어 분해 ({0}개)": ["Separate layers ({0})", "拆分图层（{0} 个）", "レイヤー分解（{0}枚）"],
+  "레이어 분해 · {0}": ["Layer separation · {0}", "图层拆分 · {0}", "レイヤー分解・{0}"],
+  "레이어 분해 — ArchiMaker": [
+    "Layer separation — ArchiMaker",
+    "图层拆分 — ArchiMaker",
+    "レイヤー分解 — ArchiMaker"
+  ],
+  "레이어 분해 완료": ["Layer separation complete", "图层拆分完成", "レイヤー分解が完了しました"],
+  "레이어 분해 중": ["Separating layers", "正在拆分图层", "レイヤーを分解中"],
+  "레이어 삭제": ["Delete layer", "删除图层", "レイヤーを削除"],
+  "레이어 아래로": ["Move layer down", "下移图层", "レイヤーを下へ"],
+  "레이어 위로": ["Move layer up", "上移图层", "レイヤーを上に移動"],
+  "레이어 이미지를 받지 못했습니다.": [
+    "No layer images received.",
+    "未收到图层图片。",
+    "レイヤー画像を受け取れませんでした。"
+  ],
+  "레이어 이어하기": ["Resume layer editing", "继续编辑图层", "レイヤー編集を再開"],
+  "레이어 정보가 변경되었습니다.": [
+    "Layer information has changed.",
+    "图层信息已更改。",
+    "レイヤー情報が変更されました。"
+  ],
+  "레이어 크기가 문서 크기와 다릅니다.": [
+    "Layer size differs from document size.",
+    "图层尺寸与文档尺寸不一致。",
+    "レイヤーとドキュメントのサイズが異なります。"
+  ],
+  "레이어 편집 임시 복구 정보를 남기지 못했습니다.": [
+    "Couldn’t save temporary recovery data for layer edits.",
+    "无法保存图层编辑的临时恢复数据。",
+    "レイヤー編集の一時復旧データを保存できませんでした。"
+  ],
+  "레이어 편집 임시 복구 정보를 읽지 못했습니다.": [
+    "Could not read temporary layer recovery data.",
+    "无法读取图层编辑临时恢复数据。",
+    "レイヤー編集の一時復元データを読み込めませんでした。"
+  ],
+  "레이어 프로젝트": ["Layer projects", "图层项目", "レイヤープロジェクト"],
+  "레이어 프로젝트 ·": ["Layer projects ·", "图层项目 ·", "レイヤープロジェクト ·"],
+  "레이어 프로젝트 이어하기": [
+    "Resume layer project",
+    "继续图层项目",
+    "レイヤープロジェクトを再開"
+  ],
+  "레이어 프로젝트 저장소 작업이 중단되었습니다.": [
+    "Layer project storage operation interrupted.",
+    "图层项目存储操作已中断。",
+    "レイヤープロジェクトのストレージ操作が中断されました。"
+  ],
+  "레이어 프로젝트를 불러오지 못했습니다. 저장소 접근을 확인하세요.": [
+    "Couldn’t load layer project. Check storage access.",
+    "无法加载图层项目。请检查存储访问权限。",
+    "レイヤープロジェクトを読み込めませんでした。保存先へのアクセスを確認してください。"
+  ],
+  "레이어 프로젝트를 삭제하지 못했습니다.": [
+    "Could not delete the layer project.",
+    "无法删除图层项目。",
+    "レイヤープロジェクトを削除できませんでした。"
+  ],
+  "레이어 프로젝트를 삭제할까요?": [
+    "Delete this layer project?",
+    "删除此图层项目？",
+    "このレイヤープロジェクトを削除しますか？"
+  ],
+  "레이어 프로젝트를 삭제했습니다.": [
+    "Layer project deleted.",
+    "已删除图层项目。",
+    "レイヤープロジェクトを削除しました。"
+  ],
+  "레이어 프로젝트를 찾을 수 없습니다.": [
+    "Layer project not found.",
+    "未找到图层项目。",
+    "レイヤープロジェクトが見つかりません。"
+  ],
+  "레이어가 너무 많습니다.": ["Too many layers.", "图层过多。", "レイヤーが多すぎます。"],
+  "레이어로 나눌 이미지를 올리세요": [
+    "Upload an image to separate into layers",
+    "上传要拆分图层的图像",
+    "レイヤーに分解する画像をアップロード"
+  ],
+  "레이어로 분해": ["Split into layers", "拆分为图层", "レイヤーに分解"],
+  "레이어를 다시 나눌까요?": [
+    "Separate layers again?",
+    "重新拆分图层吗？",
+    "レイヤーをもう一度分解しますか？"
+  ],
+  "레이어를 삭제할까요?": ["Delete this layer?", "删除此图层？", "このレイヤーを削除しますか？"],
+  "레이어를 저장하지 못했습니다.": [
+    "Could not save layers.",
+    "无法保存图层。",
+    "レイヤーを保存できませんでした。"
+  ],
+  "레이어를 찾지 못했습니다. 다시 시도하세요.": [
+    "No layers found. Try again.",
+    "未找到图层，请重试。",
+    "レイヤーが見つかりません。もう一度お試しください。"
+  ],
+  "레퍼런스 재해석": ["Reinterpret reference", "重新演绎参考图", "参照画像を再解釈"],
+  "렌더 지시": ["Render instructions", "渲染指令", "レンダリング指示"],
+  "렌더 지시를 입력하세요": [
+    "Enter rendering instructions",
+    "输入渲染要求",
+    "レンダリングの指示を入力"
+  ],
+  "렌더를 하늘·배경·건물·조경·사람/차 레이어로 나눠 PSD로 저장": [
+    "Split a render into sky, background, building, landscaping and people/vehicle layers, then save as PSD",
+    "将渲染图拆分为天空、背景、建筑、景观和人物/车辆图层，并保存为 PSD",
+    "レンダー画像を空・背景・建物・植栽・人物／車両のレイヤーに分けてPSDで保存"
+  ],
+  "렌즈": ["Lens", "镜头", "レンズ"],
+  "로그인": ["Sign in", "登录", "ログイン"],
+  "로그인 필요": ["Sign-in required", "需要登录", "要ログイン"],
+  "로그인·사용량 정보를 다시 읽습니다": [
+    "Reload sign-in and usage details",
+    "刷新登录和用量信息",
+    "ログイン情報と使用量を再読み込み"
+  ],
+  "로그인됨 · 모델": ["Signed in · Model", "已登录 · 模型", "ログイン済み・モデル"],
+  "로그인을 시작하지 못했습니다.": [
+    "Could not start sign-in.",
+    "无法开始登录。",
+    "ログインを開始できませんでした。"
+  ],
+  "로컬 실행 파일을 선택하세요.": [
+    "Select a local executable.",
+    "请选择本地可执行文件。",
+    "ローカルの実行ファイルを選択してください。"
+  ],
+  "로컬 처리 (전송 없음)": [
+    "Local processing (no upload)",
+    "本地处理（不上传）",
+    "ローカル処理（送信なし）"
+  ],
+  "리딩라인": ["Leading lines", "引导线", "視線誘導線"],
+  "리포트 열기": ["Open report", "打开报告", "レポートを開く"],
+  "마감을 은은한 색 차이와 얇은 줄눈이 있는 클래식한 붉은 적벽돌 조적으로 바꿔 주세요.": [
+    "Change the finish to classic red brickwork with subtle color variation and thin mortar joints.",
+    "将饰面改为经典红砖砌体，砖色略有变化，灰缝细窄。",
+    "仕上げを、色にわずかな濃淡があり目地の細い、クラシックな赤レンガ積みに変更してください。"
+  ],
+  "마스크": ["Mask", "蒙版", "マスク"],
+  "마스크 가이드는 마스킹 편집에서만 사용할 수 있습니다.": [
+    "Mask guides are only available in mask editing.",
+    "仅可在蒙版编辑中使用蒙版引导图。",
+    "マスクガイドはマスク編集でのみ使用できます。"
+  ],
+  "마스크 가이드와 원본 이미지의 크기가 다릅니다.": [
+    "The mask guide and original image have different dimensions.",
+    "蒙版引导图与原图尺寸不一致。",
+    "マスクガイドと元画像のサイズが異なります。"
+  ],
+  "마스크 도구": ["Mask tools", "蒙版工具", "マスクツール"],
+  "마스크 모두 지우기": ["Clear entire mask", "清除全部蒙版", "マスクをすべて消去"],
+  "마스크 밖 원본 유지": ["Preserve outside mask", "保留蒙版外的原图", "マスク外の元画像を保持"],
+  "마스크 반전": ["Invert mask", "反转蒙版", "マスクを反転"],
+  "마스크 크기가 올바르지 않습니다.": [
+    "Invalid mask size.",
+    "蒙版尺寸无效。",
+    "マスクのサイズが無効です。"
+  ],
+  "마스크 편집과 결과": ["Mask editing and result", "蒙版编辑与结果", "マスク編集と結果"],
+  "마스크 픽셀 수가 올바르지 않습니다.": [
+    "Invalid mask pixel count.",
+    "蒙版像素数无效。",
+    "マスクのピクセル数が不正です。"
+  ],
+  "마스크: 브러시 · 지우개 · 사각형": [
+    "Mask: Brush · Eraser · Rectangle",
+    "蒙版：画笔 · 橡皮擦 · 矩形",
+    "マスク：ブラシ・消しゴム・長方形"
+  ],
+  "마스크: 브러시 크기": ["Mask: brush size", "蒙版：画笔大小", "マスク：ブラシサイズ"],
+  "마스크: 실행 취소": ["Mask: Undo", "蒙版：撤销", "マスク：元に戻す"],
+  "마스크는 원본 이미지와 같은 크기의 PNG여야 합니다.": [
+    "The mask must be a PNG with the same dimensions as the original.",
+    "蒙版必须是与原图尺寸一致的 PNG。",
+    "マスクは元画像と同じサイズの PNG にしてください。"
+  ],
+  "마스크에 추가": ["Add to mask", "添加至蒙版", "マスクに追加"],
+  "마스크에서 빼기": ["Subtract from mask", "从蒙版中减去", "マスクから除外"],
+  "마스크와 원본 이미지의 크기가 다릅니다.": [
+    "The mask and source image dimensions don’t match.",
+    "蒙版和原图尺寸不一致。",
+    "マスクと元画像のサイズが一致しません。"
+  ],
+  "마스킹": ["Masking", "蒙版", "マスク"],
+  "마스킹 편집": ["Mask editing", "蒙版编辑", "マスク編集"],
+  "마스킹 편집 — ArchiMaker": [
+    "Mask editing — ArchiMaker",
+    "蒙版编辑 — ArchiMaker",
+    "マスク編集 — ArchiMaker"
+  ],
+  "마지막 작업": ["Last job", "上次任务", "前回の作業"],
+  "말로 영역 찾기": ["Find regions by description", "用文字查找区域", "言葉で領域を検索"],
+  "맑은 낮": ["Sunny day", "晴天", "晴れた昼"],
+  "맑은 밤하늘": ["Clear night sky", "晴朗夜空", "澄んだ夜空"],
+  "맑은 한낮": ["Sunny noon", "晴朗正午", "晴れた正午"],
+  "맞춤": ["Fit", "适应", "フィット"],
+  "매스·형태": ["Massing & form", "体量与形态", "ボリューム・形状"],
+  "매팅": ["Matting", "抠图", "マッティング"],
+  "맵 저장": ["Save map", "保存控制图", "マップを保存"],
+  "맵을 파일로 저장하지 못했습니다.": [
+    "Couldn’t save the map to a file.",
+    "无法将贴图保存为文件。",
+    "マップをファイルに保存できませんでした。"
+  ],
+  "먼저 AI 뎁스를 추출하세요.": [
+    "Extract AI depth first.",
+    "请先用 AI 提取深度。",
+    "先にAIで深度を抽出してください。"
+  ],
+  "먼저 API 키를 저장하세요.": [
+    "Save the API key first.",
+    "请先保存 API 密钥。",
+    "先に API キーを保存してください。"
+  ],
+  "먼저 이미지에서 바꿀 영역을 칠하세요.": [
+    "First, paint over the area you want to change.",
+    "请先涂抹图片中要修改的区域。",
+    "まず画像の変更したい範囲を塗ってください。"
+  ],
+  "멀리": ["Far", "远", "遠く"],
+  "메모(선택) 예) 빨간 코트를 입은 여성": [
+    "Optional note, e.g. woman in a red coat",
+    "备注（可选），如身穿红色大衣的女士",
+    "メモ（任意）例）赤いコートを着た女性"
+  ],
+  "메모도 함께 지워집니다.": [
+    "Notes will also be deleted.",
+    "备注也将一并删除。",
+    "メモも削除されます。"
+  ],
+  "메인 건물": ["Main building", "主体建筑", "主棟"],
+  "명령": ["Commands", "命令", "コマンド"],
+  "명령 팔레트": ["Command palette", "命令面板", "コマンドパレット"],
+  "모더니즘": ["Modernism", "现代主义", "モダニズム"],
+  "모델": ["Model", "模型", "モデル"],
+  "모델 면에서 참조하는 정점이 유효하지 않습니다.": [
+    "A model face references an invalid vertex.",
+    "模型面引用了无效顶点。",
+    "モデルの面が参照する頂点が無効です。"
+  ],
+  "모델 목록을 불러오지 못했습니다.": [
+    "Couldn’t load the model list.",
+    "无法加载模型列表。",
+    "モデル一覧を読み込めませんでした。"
+  ],
+  "모델 버퍼 크기가 범위를 벗어났습니다.": [
+    "Model buffer size is out of range.",
+    "模型缓冲区大小超出范围。",
+    "モデルのバッファサイズが範囲外です。"
+  ],
+  "모델 버퍼를 파일로 함께 선택하세요.": [
+    "Select the model buffer file too.",
+    "请一并选择模型缓冲区文件。",
+    "モデルのバッファーファイルも選択してください。"
+  ],
+  "모델 속성 형식이 유효하지 않습니다.": [
+    "Invalid model attribute format.",
+    "模型属性格式无效。",
+    "モデル属性の形式が正しくありません。"
+  ],
+  "모델 응답 형식이 올바르지 않습니다. 다시 시도하세요.": [
+    "Invalid model response format. Please try again.",
+    "模型响应格式无效。请重试。",
+    "モデルの応答形式が無効です。再試行してください。"
+  ],
+  "모델 응답이 완전한 JSON 형식이 아닙니다.": [
+    "The model didn’t return complete JSON.",
+    "模型未返回完整的 JSON。",
+    "モデルの応答が完全なJSON形式ではありません。"
+  ],
+  "모델 이름 직접 입력": ["Enter model name manually", "手动输入模型名称", "モデル名を手入力"],
+  "모델 적용": ["Apply model", "应用模型", "モデルを適用"],
+  "모델 정점 수가 유효하지 않습니다.": [
+    "Invalid model vertex count.",
+    "模型顶点数无效。",
+    "モデルの頂点数が不正です。"
+  ],
+  "모델 좌표가 유효하지 않습니다.": [
+    "Invalid model coordinates.",
+    "模型坐标无效。",
+    "モデルの座標が不正です。"
+  ],
+  "모델 크기를 변환할 수 없습니다.": [
+    "Can’t convert the model dimensions.",
+    "无法转换模型尺寸。",
+    "モデルのサイズを変換できません。"
+  ],
+  "모델에 유효한 크기의 형상이 없습니다.": [
+    "No geometry with valid dimensions found in the model.",
+    "模型中没有尺寸有效的几何体。",
+    "モデルに有効なサイズの形状がありません。"
+  ],
+  "모델에 전달된 프롬프트": [
+    "Prompt sent to the model",
+    "发送给模型的提示词",
+    "モデルに送信したプロンプト"
+  ],
+  "모델에 필요한 텍스처 버퍼를 찾지 못했습니다.": [
+    "Required model texture buffer not found.",
+    "找不到模型所需的纹理缓冲区。",
+    "モデルに必要なテクスチャバッファーが見つかりません。"
+  ],
+  "모델에 필요한 파일 {0}개({1}{2})를 찾지 못했습니다. 모델과 같은 폴더의 파일을 함께 선택하세요.": [
+    "Missing {0} model files ({1}{2}). Include the files in the same folder as the model.",
+    "缺少模型所需的 {0} 个文件（{1}{2}）。请一并选择与模型同目录的文件。",
+    "モデルに必要なファイルが{0}個（{1}{2}）見つかりません。モデルと同じフォルダーのファイルも選択してください。"
+  ],
+  "모델에 필요한 파일을 찾지 못했습니다: {0}": [
+    "Required model file not found: {0}",
+    "找不到模型所需文件：{0}",
+    "モデルに必要なファイルが見つかりません：{0}"
+  ],
+  "모델을 불러오지 못했습니다.": [
+    "Couldn’t load the model.",
+    "无法加载模型。",
+    "モデルを読み込めませんでした。"
+  ],
+  "모델을 읽지 못했습니다: {0}": [
+    "Couldn’t read model: {0}",
+    "无法读取模型：{0}",
+    "モデルを読み込めませんでした：{0}"
+  ],
+  "모델을 장면에 추가하는 중…": [
+    "Adding model to scene…",
+    "正在将模型添加到场景…",
+    "シーンにモデルを追加中…"
+  ],
+  "모델의 속성 데이터가 너무 큽니다.": [
+    "Model attribute data is too large.",
+    "模型属性数据过大。",
+    "モデルの属性データが大きすぎます。"
+  ],
+  "모델의 정점 또는 면 수가 너무 많습니다.": [
+    "The model has too many vertices or faces.",
+    "模型的顶点或面数过多。",
+    "モデルの頂点数または面数が多すぎます。"
+  ],
+  "모델이 빈 응답을 반환했습니다.": [
+    "The model returned an empty response.",
+    "模型返回了空响应。",
+    "モデルの応答が空でした。"
+  ],
+  "모델이 이미지를 그리는 중": [
+    "Model is generating an image",
+    "模型正在生成图像",
+    "モデルが画像を生成中"
+  ],
+  "모두 보기": ["Show all", "全部显示", "すべて表示"],
+  "모두 선택": ["Select all", "全选", "すべて選択"],
+  "모두 지우기": ["Clear all", "全部清除", "すべて消去"],
+  "모두 해제": ["Deselect all", "取消全选", "すべて選択解除"],
+  "모든 기록을 읽을 수 있습니다.": [
+    "All records are readable.",
+    "所有记录均可读取。",
+    "すべての履歴を読み込めます。"
+  ],
+  "모션 블러": ["Motion blur", "动态模糊", "モーションブラー"],
+  "목록 지우기": ["Clear list", "清空列表", "一覧をクリア"],
+  "목록에서 선택": ["Choose from list", "从列表选择", "一覧から選択"],
+  "목록을 비워 두면 나누기 전에 자동으로 탐색합니다.": [
+    "Leave the list empty to detect items automatically before separation.",
+    "列表留空时，将在拆分前自动识别物件。",
+    "リストを空にすると、分解前に自動検出します。"
+  ],
+  "목재 루버": ["Timber louvers", "木百叶", "木製ルーバー"],
+  "GNU GPL v3.0 (GPL-3.0-only) · 무보증(AS IS) 제공 · OpenAI·Google 비공식 앱": [
+    "GNU GPL v3.0 (GPL-3.0-only) · Provided as is without warranty · Unofficial app unaffiliated with OpenAI or Google",
+    "GNU GPL v3.0 (GPL-3.0-only) · 按原样提供，不作担保 · 非 OpenAI 或 Google 官方应用",
+    "GNU GPL v3.0 (GPL-3.0-only)・現状有姿で提供、保証なし・OpenAI および Google の非公式アプリ"
+  ],
+  "물러나기": ["Pull back", "拉远", "引く"],
+  "물체를 지우거나 바꿀 때는 그림자·반사까지 다시 그리도록 영역 여유를 넓히세요. Gemini API의 Nano Banana 3와 OpenAI API의 GPT Image에는 칠한 영역을 정밀 마스크로 함께 보냅니다(Nano Banana 3는 짧은 변 512px 이상). 그 밖에는 빨간 표시 이미지로 전달합니다.": [
+    "When removing or replacing objects, increase padding to redraw shadows and reflections too. Nano Banana 3 on the Gemini API and GPT Image on the OpenAI API receive a precise mask of the painted area. Nano Banana 3 requires a short side of at least 512 px. Other modes use a red overlay.",
+    "移除或替换物体时，请扩大边距以重绘阴影和倒影。Gemini API 的 Nano Banana 3 和 OpenAI API 的 GPT Image 会收到涂抹区域的精确蒙版（Nano Banana 3 要求短边至少 512 像素）。其他模式发送红色标记图。",
+    "物体の削除や置換では余白を広げて影や反射も描き直してください。Gemini API の Nano Banana 3 と OpenAI API の GPT Image には塗った範囲を精密マスクで送ります（Nano Banana 3 は短辺512px以上）。他のモードでは赤で示した画像を送ります。"
+  ],
+  "미니멀리즘": ["Minimalism", "极简主义", "ミニマリズム"],
+  "미리보기 없음": ["No preview", "无预览", "プレビューなし"],
+  "미술관·문화": ["Museum & culture", "美术馆与文化设施", "美術館・文化施設"],
+  "미저장 결과": ["Unsaved results", "未保存的结果", "未保存の結果"],
+  "바꾸고 싶은 부분만 브러시로 칠하고 지시하면 그 영역만 다시 그립니다. 제거·교체·추가 모두 가능합니다.": [
+    "Brush over the area you want to change and describe the edit. Only that area is redrawn. Remove, replace or add objects.",
+    "用画笔涂抹要修改的部分并输入指令，仅重绘该区域。可移除、替换或添加物体。",
+    "変更したい部分をブラシで塗って指示すると、そこだけを描き直します。削除・置換・追加ができます。"
+  ],
+  "바꿀 영역을 칠하세요": [
+    "Paint the area to change",
+    "涂抹要修改的区域",
+    "変更する範囲を塗ってください"
+  ],
+  "바닥": ["Floor", "地面", "床"],
+  "바닥 {0}곳 표시": ["Mark {0} ground points", "标记 {0} 处地面点位", "地面に{0}か所印を付ける"],
+  "바닥면(도로·보도·광장·잔디)": [
+    "Ground (roads, sidewalks, plazas, lawns)",
+    "地面（道路、人行道、广场、草坪）",
+    "地面（道路・歩道・広場・芝生）"
+  ],
+  "바닥에 놓기": ["Place on ground", "放到地面", "地面に配置"],
+  "바닥을 클릭하면 그 자리 원근에 맞는 크기로 사람·나무·차를 그려 넣기": [
+    "Click the ground to add people, trees and vehicles at the right scale",
+    "点击地面，按透视比例添加人物、树木和车辆",
+    "地面をクリックして遠近感に合う大きさで人物・樹木・車を配置"
+  ],
+  "바닥을 클릭하면 그 자리의 원근에 맞는 크기로 사람·나무·차가 놓입니다. 위치를 맞춘 뒤 한 번에 AI가 그려 넣고, 상자 밖은 원본 그대로 둡니다.": [
+    "Click the ground to place people, trees or cars at the right scale for the perspective. Adjust their positions, then let AI draw them all at once. The image outside the boxes stays unchanged.",
+    "点击地面，按该位置的透视比例放置人物、树木或车辆。调整位置后，AI 会一次绘制全部配景，框外区域保持原样。",
+    "地面をクリックすると、遠近に合わせた大きさで人・木・車を配置できます。位置を調整したら AI がまとめて描き込みます。枠外は元画像のままです。"
+  ],
+  "바람": ["Wind", "风", "風"],
+  "바로 위에서 내려다보기 (탑뷰)": [
+    "Straight down (top view)",
+    "正上方俯视（顶视图）",
+    "真上から見下ろす（トップビュー）"
+  ],
+  "바이오필릭": ["Biophilic", "亲自然", "バイオフィリック"],
+  "박공 주택": ["Gable house", "双坡屋顶住宅", "切妻屋根の家"],
+  "박스 매스": ["Box mass", "盒状体块", "直方体マス"],
+  "반경": ["Radius", "半径", "半径"],
+  "발급받은 API 키 입력": ["Enter your API key", "输入已获取的 API 密钥", "取得したAPIキーを入力"],
+  "밝기": ["Brightness", "亮度", "明るさ"],
+  "밝은 자연광과 가벼운 햇살로 외벽의 질감을 살립니다.": [
+    "Bright daylight and soft sunshine bring out the façade texture.",
+    "明亮的自然光和柔和的阳光凸显外墙质感。",
+    "明るい自然光と柔らかな日差しで外壁の質感を引き立てます。"
+  ],
+  "밤": ["Night", "夜晚", "夜"],
+  "방금 전": ["Just now", "刚刚", "たった今"],
+  "방위": ["Azimuth", "方位", "方位"],
+  "방위 (건물 기준)": ["Direction relative to building", "方位（相对建筑）", "方位（建物基準）"],
+  "방위 {0}°": ["Azimuth {0}°", "方位角 {0}°", "方位角 {0}°"],
+  "배경": ["Background", "背景", "背景"],
+  "배경 (하늘·원경·지면)": [
+    "Background (sky, distance, ground)",
+    "背景（天空、远景、地面）",
+    "背景（空・遠景・地面）"
+  ],
+  "배경 다시 복원": ["Restore background again", "重新修复背景", "背景を再復元"],
+  "배경 복원": ["Restore background", "修复背景", "背景を復元"],
+  "배경 복원 결과를 받지 못했습니다.": [
+    "No restored background received.",
+    "未收到背景修复结果。",
+    "背景の復元結果を受信できませんでした。"
+  ],
+  "배경 복원 중": ["Restoring background", "正在修复背景", "背景を復元中"],
+  "배경 위 0%": ["Above background 0%", "背景上方 0%", "背景の上 0%"],
+  "배경 이름": ["Background name", "背景名称", "背景名"],
+  "배경 하늘을 석양이 구름 가장자리를 금빛으로 물들이는 극적인 골든아워 풍경으로 바꿔 주세요.": [
+    "Replace the sky with a dramatic golden-hour sunset that lights the cloud edges in gold.",
+    "将背景天空换成富有戏剧性的黄昏景色，让夕阳为云朵镶上金边。",
+    "背景の空を、夕日が雲の縁を金色に染めるドラマチックなゴールデンアワーの風景に変えてください。"
+  ],
+  "배경(복원)": ["Restored background", "背景（已修复）", "背景（復元）"],
+  "배경·소품": ["Background & props", "背景与道具", "背景・小物"],
+  "배경과 프랍 목록을 읽지 못했습니다. 다시 탐색하거나 직접 추가하세요.": [
+    "Could not read the background and prop list. Scan again or add them manually.",
+    "无法读取背景和物件列表。请重新检测或手动添加。",
+    "背景と小物の一覧を読み込めません。再検出するか手動で追加してください。"
+  ],
+  "배경과 프랍의 이름을 입력하세요": [
+    "Enter names for the background and props",
+    "请输入背景和道具的名称",
+    "背景と小物の名前を入力"
+  ],
+  "배경을 깊고 맑은 밤하늘과 도시의 불빛이 은은하게 보이는 원경으로 바꿔 주세요.": [
+    "Replace the background with a deep, clear night sky and distant, softly glowing city lights.",
+    "将背景替换为深邃晴朗的夜空，远处可见柔和的城市灯光。",
+    "背景を深く澄んだ夜空と、街の明かりがほのかに見える遠景に変えてください。"
+  ],
+  "배면": ["Rear", "背面", "背面"],
+  "배면 우 45°": ["Rear right 45°", "右后方 45°", "右後方45°"],
+  "배면 좌 45°": ["Rear left 45°", "左后方 45°", "背面左45°"],
+  "배치": ["Place", "放置", "配置"],
+  "배치 {0}개를 모두 지울까요?": [
+    "Remove all {0} placements?",
+    "清除全部 {0} 个配景？",
+    "配置した{0}点をすべて消去しますか？"
+  ],
+  "배치 방법": ["How to place items", "放置方法", "配置方法"],
+  "배치할 것": ["Items to place", "配景类型", "配置するもの"],
+  "배치할 이미지": ["Image for placement", "用于放置的图片", "配置する画像"],
+  "배치할 이미지를 올리세요": [
+    "Upload an image to add entourage",
+    "上传要添加配景的图像",
+    "添景を配置する画像をアップロード"
+  ],
+  "배치할 종류": ["Object type", "放置类型", "配置する種類"],
+  "백업 다운로드 요청 · {0}장{1}": [
+    "Backup download requested · {0} images{1}",
+    "已请求下载备份 · {0} 张{1}",
+    "バックアップのダウンロードをリクエストしました・{0}枚{1}"
+  ],
+  "백업 복원": ["Restore backup", "恢复备份", "バックアップを復元"],
+  "백업 준비 중…": ["Preparing backup…", "正在准备备份…", "バックアップを準備中…"],
+  "버전": ["Version", "版本", "バージョン"],
+  "번들 고지 파일을 열 수 없습니다.": [
+    "Can’t open the bundled notices file.",
+    "无法打开随附的声明文件。",
+    "同梱の通知ファイルを開けません。"
+  ],
+  "벽돌": ["Brick", "砖", "レンガ"],
+  "변환": ["Transform", "变换", "変換"],
+  "변환 되돌리기": ["Undo transform", "撤销变换", "変換を元に戻す"],
+  "변환 옵션을 하나 이상 선택하거나 지시문을 입력하세요.": [
+    "Choose at least one transformation or enter instructions.",
+    "请至少选择一项转换选项，或输入指令。",
+    "変換オプションを1つ以上選ぶか、指示を入力してください。"
+  ],
+  "변환을 완료했습니다.": ["Transformation complete.", "转换完成。", "変換が完了しました。"],
+  "변환하기": ["Transform", "变换", "変換する"],
+  "변환할 이미지를 올리세요": [
+    "Upload an image to transform",
+    "上传要转换的图片",
+    "変換する画像をアップロード"
+  ],
+  "보관": ["Library", "资料库", "ライブラリ"],
+  "보기": ["View", "视图", "表示"],
+  "보기 방식 (AI 입력과 동일)": [
+    "Display mode (same as AI input)",
+    "显示模式（与 AI 输入一致）",
+    "表示モード（AI への入力と同じ）"
+  ],
+  "보내기": ["Send", "发送", "送る"],
+  "보이는 레이어": ["Visible layers", "可见图层", "表示中のレイヤー"],
+  "보이는 레이어 합성": ["Merge visible layers", "合并可见图层", "表示レイヤーを合成"],
+  "보이는 중 · 눌러서 숨기기": [
+    "Visible · Click to hide",
+    "可见 · 点击隐藏",
+    "表示中 · クリックで非表示"
+  ],
+  "보정 중": ["Correcting", "正在校正", "補正中"],
+  "보정 초기화": ["Reset adjustments", "重置调整", "補正をリセット"],
+  "보통": ["Normal", "普通", "標準"],
+  "보행자": ["Pedestrian", "行人", "歩行者"],
+  "복사": ["Copy", "复制", "コピー"],
+  "복사할 수 없습니다. 표시된 명령을 선택해 복사하세요.": [
+    "Can’t copy automatically. Select and copy the command shown.",
+    "无法自动复制。请选中并复制显示的命令。",
+    "コピーできません。表示されたコマンドを選択してコピーしてください。"
+  ],
+  "복사했습니다.": ["Copied.", "已复制。", "コピーしました。"],
+  "복원 배경에 투명 영역이 있습니다. 다시 분해하세요.": [
+    "The restored background has transparent areas. Separate layers again.",
+    "修复的背景中存在透明区域。请重新拆分图层。",
+    "復元した背景に透明部分があります。もう一度レイヤーを分解してください。"
+  ],
+  "복원 완료 · 추가 {0}장 · 중복 {1}장 · 읽을 수 없는 항목 {2}개": [
+    "Restore complete · {0} added · {1} duplicates · {2} unreadable",
+    "恢复完成 · 新增 {0} 张 · 重复 {1} 张 · {2} 项无法读取",
+    "復元完了 · 追加 {0} 枚 · 重複 {1} 枚 · 読み込み不可 {2} 件"
+  ],
+  "복원 이미지를 원본 비율에 맞췄습니다.": [
+    "Restored image resized to the original aspect ratio.",
+    "已将修复的图像调整为原图比例。",
+    "復元画像を元の縦横比に合わせました。"
+  ],
+  "복원 중…": ["Restoring…", "正在恢复…", "復元中…"],
+  "복제": ["Duplicate", "创建副本", "複製"],
+  "봄": ["Spring", "春季", "春"],
+  "부드러운 선화로 변환합니다. 스케치 느낌 원본이나 디테일이 많은 사진에.": [
+    "Creates smooth line art. Best for sketches and detailed photos.",
+    "转换为柔和线稿，适合草图和细节丰富的照片。",
+    "滑らかな線画に変換します。スケッチ風の原画や細部の多い写真に適しています。"
+  ],
+  "북유럽": ["Scandinavian", "北欧风", "北欧風"],
+  "분석": ["Analyze", "分析", "分析"],
+  "분석 기록 작업이 중단되었습니다.": [
+    "Analysis history operation interrupted.",
+    "分析记录操作中断。",
+    "分析履歴の処理が中断されました。"
+  ],
+  "분석 기록을 불러오는 중…": [
+    "Loading analysis history…",
+    "正在加载分析记录…",
+    "分析履歴を読み込み中…"
+  ],
+  "분석 기록을 불러오지 못했습니다. 저장소 접근을 확인하세요.": [
+    "Could not load analysis history. Check storage access.",
+    "无法加载分析记录。请检查存储访问权限。",
+    "分析履歴を読み込めませんでした。ストレージへのアクセスを確認してください。"
+  ],
+  "분석 기록을 찾을 수 없거나 기록이 손상되었습니다.": [
+    "Analysis record is missing or corrupted.",
+    "分析记录不存在或已损坏。",
+    "分析履歴が見つからないか、破損しています。"
+  ],
+  "분석 대상": ["Analysis target", "分析对象", "分析対象"],
+  "분석 대상과 리포트": ["Source and report", "分析对象与报告", "分析対象とレポート"],
+  "분석 리포트": ["Analysis report", "分析报告", "分析レポート"],
+  "분석 리포트 ·": ["Analysis reports ·", "分析报告 ·", "分析レポート ·"],
+  "분석 리포트 삭제": ["Delete analysis report", "删除分析报告", "分析レポートを削除"],
+  "분석 리포트를 갤러리에 저장했습니다.": [
+    "Analysis report saved to the gallery.",
+    "分析报告已保存到图库。",
+    "分析レポートをギャラリーに保存しました。"
+  ],
+  "분석 리포트를 불러오는 중…": [
+    "Loading analysis report…",
+    "正在加载分析报告…",
+    "分析レポートを読み込み中…"
+  ],
+  "분석 리포트를 삭제하지 못했습니다.": [
+    "Couldn’t delete the analysis report.",
+    "无法删除分析报告。",
+    "分析レポートを削除できませんでした。"
+  ],
+  "분석 리포트를 삭제할까요?": [
+    "Delete this analysis report?",
+    "删除此分析报告？",
+    "この分析レポートを削除しますか？"
+  ],
+  "분석 리포트를 삭제했습니다.": [
+    "Analysis report deleted.",
+    "已删除分析报告。",
+    "分析レポートを削除しました。"
+  ],
+  "분석 리포트와 원본 이미지를 불러오지 못했습니다.": [
+    "Couldn’t load the analysis report and source image.",
+    "无法加载分析报告和原图。",
+    "分析レポートと元画像を読み込めませんでした。"
+  ],
+  "분석은 완료했지만 갤러리에 저장하지 못했습니다. 필요한 프롬프트를 복사해 두세요.": [
+    "Analysis complete, but the result could not be saved to the gallery. Copy any prompts you need.",
+    "分析已完成，但未能保存到图库。请复制需要的提示词。",
+    "分析は完了しましたが、ギャラリーに保存できませんでした。必要なプロンプトをコピーしてください。"
+  ],
+  "분석을 마치면 리포트와 원본 이미지가 이 PC에 저장됩니다.": [
+    "The report and original image are saved to this PC after analysis.",
+    "分析完成后，报告和原图将保存在此电脑上。",
+    "分析が終わると、レポートと元画像がこのPCに保存されます。"
+  ],
+  "분석하기": ["Analyze", "开始分析", "分析する"],
+  "분석할 건축 이미지를 올리세요": [
+    "Upload an architectural image to analyze",
+    "请上传要分析的建筑图像",
+    "分析する建築画像をアップロード"
+  ],
+  "분석할 이미지": ["Image to analyze", "待分析图像", "分析する画像"],
+  "분석할 이미지를 올리세요": [
+    "Upload an image to analyze",
+    "上传要分析的图片",
+    "分析する画像をアップロード"
+  ],
+  "분해 방식": ["Separation method", "拆分方式", "分解方法"],
+  "분해 작업 전체 저장": ["Save full layer project", "保存完整分层项目", "分解作業全体を保存"],
+  "분해 작업 파일": ["Layer project file", "图层拆分项目文件", "レイヤー分解ファイル"],
+  "분해 작업 파일 (.archilayer) 불러오기": [
+    "Open layer project (.archilayer)",
+    "打开分层项目文件 (.archilayer)",
+    "分解作業ファイルを開く (.archilayer)"
+  ],
+  "분해 작업을 자동 저장했습니다. 갤러리에서 다시 열어 날씨·조명을 편집할 수 있습니다.": [
+    "Layer project autosaved. Reopen it in the gallery to edit weather and lighting.",
+    "图层拆分项目已自动保存。可在图库中重新打开并编辑天气和光照。",
+    "分解作業を自動保存しました。ギャラリーから開き直して天気や照明を編集できます。"
+  ],
+  "분해 작업을 저장하지 못했습니다.": [
+    "Couldn’t save the layer project.",
+    "无法保存图层拆分项目。",
+    "レイヤー分解の作業を保存できませんでした。"
+  ],
+  "분해한 레이어가 없습니다.": [
+    "No separated layers.",
+    "没有已拆分的图层。",
+    "分解済みのレイヤーはありません。"
+  ],
+  "불투명도": ["Opacity", "不透明度", "不透明度"],
+  "붙여넣기": ["Paste", "粘贴", "貼り付け"],
+  "뷰": ["View", "视图", "ビュー"],
+  "뷰어: 이전 · 다음 · 닫기": [
+    "Viewer: Previous · Next · Close",
+    "查看器：上一张 · 下一张 · 关闭",
+    "ビューアー：前へ・次へ・閉じる"
+  ],
+  "뷰포트 도구": ["Viewport tools", "视口工具", "ビューポートツール"],
+  "브라우저 미리보기": ["Browser preview", "浏览器预览", "ブラウザープレビュー"],
+  "브라우저 미리보기에서는 연결 상태를 확인할 수 없습니다. 데스크톱 앱에서 여세요.": [
+    "Connection status is unavailable in browser preview. Open the desktop app.",
+    "浏览器预览无法检查连接状态。请打开桌面应用。",
+    "ブラウザーのプレビューでは接続状態を確認できません。デスクトップアプリで開いてください。"
+  ],
+  "브라우저 미리보기입니다. AI 기능은 ArchiMaker 데스크톱 앱에서 동작합니다.": [
+    "Browser preview. AI features are available in the ArchiMaker desktop app.",
+    "当前为浏览器预览。AI 功能需在 ArchiMaker 桌面应用中使用。",
+    "ブラウザプレビューです。AI 機能は ArchiMaker デスクトップアプリで利用できます。"
+  ],
+  "브라우저를 열지 못했습니다.": [
+    "Could not open browser.",
+    "无法打开浏览器。",
+    "ブラウザを開けませんでした。"
+  ],
+  "브라우저를 열지 못했습니다. Windows의 기본 브라우저 설정을 확인하세요.": [
+    "Couldn’t open the browser. Check the default browser in Windows settings.",
+    "无法打开浏览器。请检查 Windows 默认浏览器设置。",
+    "ブラウザーを開けませんでした。Windowsの既定のブラウザー設定を確認してください。"
+  ],
+  "브라우저에서 ChatGPT 로그인을 완료하세요. 완료되면 자동으로 갱신됩니다.": [
+    "Finish signing in to ChatGPT in your browser. The status will update automatically.",
+    "请在浏览器中完成 ChatGPT 登录。完成后状态将自动更新。",
+    "ブラウザーで ChatGPT へのログインを完了してください。完了後、自動的に更新されます。"
+  ],
+  "브라우저에서 로그인하면 자동으로 연결됩니다.": [
+    "Sign in through your browser to connect automatically.",
+    "在浏览器中登录后将自动连接。",
+    "ブラウザでログインすると自動で接続されます。"
+  ],
+  "브러시": ["Brush", "画笔", "ブラシ"],
+  "브러시 마스크": ["Brush mask", "画笔蒙版", "ブラシマスク"],
+  "브러시로 칠한 영역만 다시 그리기 — 제거·교체·추가": [
+    "Redraw only the brushed area to remove, replace or add objects",
+    "只重绘涂抹区域，可移除、替换或添加对象",
+    "ブラシで塗った範囲だけを描き直して削除・置換・追加"
+  ],
+  "브루탈리즘": ["Brutalism", "粗野主义", "ブルータリズム"],
+  "블루아워": ["Blue hour", "蓝调时刻", "ブルーアワー"],
+  "블루아워 황혼": ["Blue hour twilight", "蓝调暮色", "青い薄暮"],
+  "비": ["Rain", "雨天", "雨"],
+  "비 내리는 밤, 짙은 그림자와 번지는 간판 불빛을 살립니다.": [
+    "A rainy night with deep shadows and the soft glow of signs.",
+    "雨夜，突出浓重的阴影与晕开的招牌灯光。",
+    "雨の夜、深い影とにじむ看板の光を引き立てます。"
+  ],
+  "비 오는 흐린 낮": ["Overcast, rainy day", "阴雨天", "雨の降る曇り空"],
+  "비 젖은 지면": ["Rain-soaked ground", "雨后湿润的地面", "雨に濡れた地面"],
+  "비네트": ["Vignette", "暗角", "ビネット"],
+  "비율": ["Scale", "比例", "倍率"],
+  "빗물에 젖은 아스팔트 반사와 따뜻한 실내 카페 조명 강조 (선택)": [
+    "Emphasize reflections on rain-soaked asphalt and warm café lighting inside (optional)",
+    "突出雨后湿润沥青路面的反光和咖啡馆内的暖光（可选）",
+    "雨に濡れたアスファルトの反射とカフェの暖かな室内照明を強調（任意）"
+  ],
+  "빠르게": ["Fast", "快速", "高速"],
+  "빠른 윤곽": ["Quick outline", "快速轮廓", "簡易輪郭"],
+  "사각형": ["Rectangle", "矩形", "長方形"],
+  "사각형 영역 직접 입력": [
+    "Enter rectangle bounds manually",
+    "手动输入矩形范围",
+    "長方形の範囲を直接入力"
+  ],
+  "사각형 입력": ["Rectangle input", "矩形输入", "矩形入力"],
+  "사각형 적용": ["Apply rectangle", "应用矩形", "長方形を適用"],
+  "사람": ["People", "人物", "人物"],
+  "사람 2–3명": ["2–3 people", "2–3 人", "2～3人"],
+  "사람 걷기": ["Walking person", "行人", "歩く人"],
+  "사람 서 있기": ["Standing person", "站立的人", "立っている人"],
+  "사람·차량": ["People & vehicles", "人物与车辆", "人物・車両"],
+  "사람·차량·소품": ["People, vehicles & props", "人物、车辆与道具", "人物・車両・小物"],
+  "사람·활기": ["People & activity", "人群与活力", "人・にぎわい"],
+  "사람과 차량 뒤의 배경을 복원합니다. 이미지 생성을 한 번 사용합니다.": [
+    "Restore the background behind people and vehicles. Uses one image generation.",
+    "修复人物和车辆后方的背景。会消耗一次图像生成额度。",
+    "人物や車両の背後の背景を復元します。画像生成を1回使用します。"
+  ],
+  "사람과 차량 전부": ["All people and vehicles", "所有人物和车辆", "すべての人と車両"],
+  "사본 저장": ["Save a copy", "保存副本", "コピーを保存"],
+  "사실적": ["Realistic", "写实", "写実的"],
+  "사용 가능": ["Available", "可用", "利用可能"],
+  "라이선스(GPL-3.0) 및 오픈소스 고지": [
+    "License (GPL-3.0) and open-source notices",
+    "许可证（GPL-3.0）和开源声明",
+    "ライセンス（GPL-3.0）とオープンソース表記"
+  ],
+  "사용량": ["Usage", "用量", "使用量"],
+  "사진 구도 참조 방식": [
+    "Photo composition reference mode",
+    "照片构图参考方式",
+    "写真の構図の参照方法"
+  ],
+  "사진 구도 참조 첨부됨": [
+    "Photo composition reference attached",
+    "已附加构图参考照片",
+    "写真の構図参照を添付済み"
+  ],
+  "사진 속 건물과 소품을 투명 레이어로 분리해 편집하고, 한글 이름과 위치를 담은 PSD로 저장합니다.": [
+    "Separate buildings and props into editable transparent layers, then save a PSD with Korean layer names and positions.",
+    "将照片中的建筑和物件分离为可编辑的透明图层，并保存为包含韩语图层名及位置信息的 PSD。",
+    "写真の建物や小物を透明レイヤーに分けて編集し、韓国語のレイヤー名と位置を含むPSDで保存します。"
+  ],
+  "사진 속 사람·문·차 크기로 눈높이를 보정했습니다.": [
+    "Eye level adjusted using the size of people, doors and cars in the photo.",
+    "已根据照片中人物、门和车辆的大小校正视平线。",
+    "写真内の人物・ドア・車の大きさで目線の高さを補正しました。"
+  ],
+  "사진 열기": ["Open photo", "打开照片", "写真を開く"],
+  "사진·렌더·스케치·도면을 올리면 양식, 재료, 구도를 분석하고 비슷한 이미지를 만들 프롬프트를 추출합니다.": [
+    "Upload a photo, render, sketch or drawing to analyze style, materials and composition and get a prompt for a similar image.",
+    "上传照片、渲染图、草图或图纸，分析风格、材料和构图，并提取可生成类似图像的提示词。",
+    "写真・レンダー画像・スケッチ・図面をアップロードすると、様式・素材・構図を分析し、似た画像を作るプロンプトを抽出します。"
+  ],
+  "사진에서 뚜렷한 선 방향을 찾지 못했습니다. 원본 사진이나 카메라 가이드를 선택하세요.": [
+    "No clear line directions found in the photo. Choose the original photo or camera guide.",
+    "照片中没有清晰的线条方向。请选择原始照片或相机参考图。",
+    "写真から明確な線の方向を検出できませんでした。元の写真またはカメラガイドを選択してください。"
+  ],
+  "사진을 구도 참조로 첨부": [
+    "Attach photo as framing reference",
+    "附加照片作为构图参考",
+    "写真を構図の参考として添付"
+  ],
+  "사진을 불러오지 못했습니다.": [
+    "Couldn’t load the photo.",
+    "无法加载照片。",
+    "写真を読み込めませんでした。"
+  ],
+  "삭제": ["Delete", "删除", "削除"],
+  "삭제 (Delete)": ["Delete (Delete)", "删除（Delete）", "削除（Delete）"],
+  "삭제하지 못했습니다.": ["Couldn’t delete.", "删除失败。", "削除できませんでした。"],
+  "삭제했습니다.": ["Deleted.", "已删除。", "削除しました。"],
+  "삼분할": ["Rule of thirds", "三分法", "三分割"],
+  "상태를 확인하지 못했습니다. 설정에서 다시 확인하세요.": [
+    "Couldn’t check the status. Try again in Settings.",
+    "无法检查状态。请在设置中重试。",
+    "状態を確認できませんでした。設定で再度確認してください。"
+  ],
+  "새 결과가 나오면 현재 레이어와 편집 내용이 교체됩니다.": [
+    "New results will replace your current layers and edits.",
+    "新结果将替换当前图层和编辑内容。",
+    "新しい結果で現在のレイヤーと編集内容が置き換わります。"
+  ],
+  "새 레이어 원본으로 열기": [
+    "Use as a new source for layers",
+    "用作新分层原图",
+    "新しいレイヤーの元画像として開く"
+  ],
+  "새 레이어 원본으로 열까요?": [
+    "Open as a new source for layers?",
+    "作为新的图层源图像打开吗？",
+    "新しいレイヤー用の元画像として開きますか？"
+  ],
+  "새 레이어 작업": ["New layer project", "新建图层项目", "新規レイヤー作業"],
+  "새 알림 {0}": ["New notifications: {0}", "新通知 {0}", "新着通知 {0}"],
+  "새 이미지 분석": ["Analyze new image", "分析新图像", "新しい画像を分析"],
+  "새 작업 알림": ["New task notification", "新任务通知", "新着タスク通知"],
+  "새 프랍 이름": ["New prop name", "新道具名称", "新しい小物の名前"],
+  "새 프로젝트 이름": ["New project name", "新项目名称", "新しいプロジェクト名"],
+  "새로 생성": ["Generate new", "重新生成", "新規生成"],
+  "새로고침": ["Refresh", "刷新", "更新"],
+  "새벽": ["Dawn", "黎明", "夜明け"],
+  "새벽 안개": ["Dawn mist", "晨雾", "朝もや"],
+  "새벽빛과 낮게 흐르는 안개가 멀리 있는 건물의 윤곽을 부드럽게 합니다.": [
+    "Dawn light and low mist soften the outlines of distant buildings.",
+    "晨光和低垂的薄雾柔化了远处建筑的轮廓。",
+    "夜明けの光と地をはう霧が、遠くの建物の輪郭を和らげます。"
+  ],
+  "색감": ["Color", "色调", "色合い"],
+  "색감 보정": ["Color correction", "色彩校正", "色補正"],
+  "색감·분위기": ["Color & mood", "色调与氛围", "色調・雰囲気"],
+  "색온도": ["Color temperature", "色温", "色温度"],
+  "색채": ["Colors", "色彩", "色彩"],
+  "생성": ["Generate", "生成", "生成"],
+  "생성 결과": ["Generated images", "生成结果", "生成結果"],
+  "생성 기록 — 이 PC에 자동 저장": [
+    "Generation history saved on this PC",
+    "生成记录自动保存在本机",
+    "生成履歴をこの PC に自動保存"
+  ],
+  "생성 시각": ["Generated at", "生成时间", "生成日時"],
+  "생성 시간이 초과되었습니다.": [
+    "Generation timed out.",
+    "生成超时。",
+    "生成がタイムアウトしました。"
+  ],
+  "생성 중": ["Generating", "正在生成", "生成中"],
+  "생성 화면 열기": ["Open generator", "打开生成页面", "生成画面を開く"],
+  "석양": ["Sunset", "日落", "夕日"],
+  "석양 주황": ["Sunset orange", "落日橙", "夕焼け色"],
+  "선 진하기": ["Line weight", "线条浓度", "線の濃さ"],
+  "선명도": ["Sharpness", "清晰度", "シャープネス"],
+  "선택": ["Optional", "可选", "任意"],
+  "선택 객체 조작": ["Transform selection", "操作所选对象", "選択オブジェクトの操作"],
+  "선택 레이어 AI 변환": [
+    "AI transform selected layer",
+    "用 AI 变换所选图层",
+    "選択レイヤーを AI で変換"
+  ],
+  "선택 레이어 PNG": ["Selected layer as PNG", "所选图层 PNG", "選択レイヤーを PNG で保存"],
+  "선택 레이어 변환 중": [
+    "Transforming selected layer",
+    "正在变换所选图层",
+    "選択レイヤーを変換中"
+  ],
+  "선택 레이어 이름": ["Selected layer name", "所选图层名称", "選択レイヤー名"],
+  "선택 레이어를 갤러리에 보관했습니다.": [
+    "Selected layer saved to the gallery.",
+    "已将所选图层保存到图库。",
+    "選択したレイヤーをギャラリーに保存しました。"
+  ],
+  "선택 레이어만 갤러리에 보관": [
+    "Save selected layer only to gallery",
+    "仅将所选图层保存到图库",
+    "選択レイヤーのみギャラリーに保存"
+  ],
+  "선택 레이어의 위치와 불투명도를 유지합니다. 마지막 변환은 한 번 되돌릴 수 있습니다.": [
+    "Keeps the selected layer’s position and opacity. You can undo the last transformation once.",
+    "保留所选图层的位置和不透明度。可撤销最近一次变换。",
+    "選択したレイヤーの位置と不透明度を維持します。直前の変換を1回だけ元に戻せます。"
+  ],
+  "선택 시 호환되는 투시·시점으로 자동 전환됩니다": [
+    "Automatically switches to a compatible perspective and viewpoint",
+    "选择后自动切换为兼容的透视和视角",
+    "選択すると対応する透視方式と視点に自動で切り替わります"
+  ],
+  "선택 영역 윤곽": ["Selection outline", "选区轮廓", "選択範囲の輪郭"],
+  "선택한 3D 파일의 합계는 128MB 이하여야 합니다.": [
+    "Selected 3D files must total 128 MB or less.",
+    "所选 3D 文件总大小不得超过 128 MB。",
+    "選択した 3D ファイルの合計は 128MB 以下にしてください。"
+  ],
+  "선택한 API 모델을 찾을 수 없습니다.": [
+    "Selected API model not found.",
+    "找不到所选 API 模型。",
+    "選択した API モデルが見つかりません。"
+  ],
+  "선택한 Codex 모델에서 이미지 입력을 지원하지 않습니다.": [
+    "The selected Codex model doesn’t support image input.",
+    "所选 Codex 模型不支持图像输入。",
+    "選択したCodexモデルは画像入力に対応していません。"
+  ],
+  "선택한 Codex 모델을 쓸 수 없습니다. 설정에서 자동 선택 또는 다른 모델을 선택하세요.": [
+    "Selected Codex model unavailable. Choose Auto or another model in Settings.",
+    "所选 Codex 模型不可用。请在设置中选择自动或其他模型。",
+    "選択した Codex モデルは使用できません。設定で自動選択か別のモデルを選んでください。"
+  ],
+  "선택한 Gemini 모델을 쓸 수 없습니다. 설정에서 자동 선택 또는 다른 모델을 선택하세요.": [
+    "The selected Gemini model is unavailable. Choose Auto or a different model in Settings.",
+    "所选 Gemini 模型不可用。请在设置中选择自动选择或其他模型。",
+    "選択した Gemini モデルは利用できません。設定で自動選択または別のモデルを選んでください。"
+  ],
+  "선택한 객체(없으면 전체)를 화면에 맞춤 (F)": [
+    "Fit selection to view, or fit all if nothing is selected (F)",
+    "缩放至所选对象，未选择时显示全部 (F)",
+    "選択物を画面に合わせる（未選択なら全体）(F)"
+  ],
+  "선택한 객체를 삭제할까요?": [
+    "Delete the selected object?",
+    "删除所选对象吗？",
+    "選択したオブジェクトを削除しますか？"
+  ],
+  "선택한 이미지 모델에 원본 합성과 현재 환경 미리보기를 함께 보냅니다. Gemini에서는 나노바나나 3을 선택할 수 있습니다.": [
+    "Send the original composite and current environment preview to the selected image model. For Gemini, you can select Nano Banana 3.",
+    "将原始合成图与当前环境预览一起发送给所选图像模型。使用 Gemini 时可选择 Nano Banana 3。",
+    "元の合成画像と現在の環境プレビューを、選択した画像モデルに送信します。Gemini では Nano Banana 3 を選べます。"
+  ],
+  "선화": ["Line art", "线稿", "線画"],
+  "설계 의도": ["Design intent", "设计意图", "設計意図"],
+  "설계 의도를 글로 적으면 투시도·조감도·스케치로 시각화": [
+    "Describe your design to create a perspective, bird’s-eye view or sketch",
+    "输入设计意图，生成透视图、鸟瞰图或草图",
+    "設計意図を入力してパース・鳥瞰図・スケッチを生成"
+  ],
+  "설계 의도를 입력하세요": ["Describe your design intent", "输入设计意图", "設計意図を入力"],
+  "설계 의도를 적고 뷰·카메라·양식·조명을 고르면 투시도, 조감도, 스케치로 시각화합니다.": [
+    "Enter your design intent and choose a view, camera, style and lighting to create a perspective, aerial view or sketch.",
+    "输入设计意图，选择视图、相机、风格和光照，即可生成透视图、鸟瞰图或草图。",
+    "設計意図を入力し、ビュー・カメラ・様式・照明を選ぶと、パースや鳥瞰図、スケッチを生成します。"
+  ],
+  "설계 의도를 적고 생성하세요": [
+    "Describe your design and generate an image",
+    "输入设计意图并生成图像",
+    "設計意図を入力して画像を生成"
+  ],
+  "설명": ["Description", "说明", "説明"],
+  "설정": ["Settings", "设置", "設定"],
+  "설정 — ArchiMaker": ["Settings — ArchiMaker", "设置 — ArchiMaker", "設定 — ArchiMaker"],
+  "설정 — {0} 연결 필요": [
+    "Settings — Connect {0}",
+    "设置 — 需要连接 {0}",
+    "設定 — {0} への接続が必要です"
+  ],
+  "설정 섹션": ["Settings sections", "设置分区", "設定セクション"],
+  "설정 열기": ["Open settings", "打开设置", "設定を開く"],
+  "설정 패널 너비 (끌거나 ←→ 키로 조절)": [
+    "Settings panel width (drag or use ← →)",
+    "设置面板宽度（拖动或使用 ← → 键调整）",
+    "設定パネルの幅（ドラッグまたは ← → キーで調整）"
+  ],
+  "설정 패널 접기": ["Collapse settings panel", "收起设置面板", "設定パネルを折りたたむ"],
+  "설정 패널 크기를 읽지 못해 기본값을 씁니다.": [
+    "Couldn’t read the settings panel size. Using the default.",
+    "无法读取设置面板尺寸，已采用默认值。",
+    "設定パネルのサイズを読み取れないため、既定値を使います。"
+  ],
+  "설정 패널 크기를 저장하지 못했습니다.": [
+    "Couldn’t save settings panel size.",
+    "无法保存设置面板尺寸。",
+    "設定パネルのサイズを保存できませんでした。"
+  ],
+  "설정 패널 펼치기": ["Expand settings panel", "展开设置面板", "設定パネルを開く"],
+  "설정 폴더를 열지 못했습니다.": [
+    "Couldn’t open settings folder.",
+    "无法打开设置文件夹。",
+    "設定フォルダーを開けませんでした。"
+  ],
+  "설정 폴더를 찾을 수 없습니다.": [
+    "Settings folder not found.",
+    "找不到设置文件夹。",
+    "設定フォルダーが見つかりません。"
+  ],
+  "설정에서 AI 연결을 마치면 쓸 수 있습니다": [
+    "Connect AI in Settings to use this feature",
+    "请先在设置中连接 AI",
+    "設定で AI に接続すると使用できます"
+  ],
+  "설정에서 API 키를 등록하세요.": [
+    "Add your API key in Settings.",
+    "请在设置中添加 API 密钥。",
+    "設定で API キーを登録してください。"
+  ],
+  "설정에서 API 키를 저장하세요.": [
+    "Save your API key in Settings.",
+    "请在设置中保存 API 密钥。",
+    "設定で API キーを保存してください。"
+  ],
+  "설정에서 구독 계정에 로그인하세요.": [
+    "Sign in to your subscription account in Settings.",
+    "请在设置中登录订阅账号。",
+    "設定でご契約中のアカウントにログインしてください。"
+  ],
+  "설정에서 이 공급자의 API 키를 등록하세요.": [
+    "Add this provider’s API key in Settings.",
+    "请在设置中添加此提供商的 API 密钥。",
+    "設定でこのプロバイダーの API キーを登録してください。"
+  ],
+  "설정을 저장하지 못했습니다. 앱을 닫을 때까지만 적용됩니다.": [
+    "Couldn’t save settings. They’ll apply until you close the app.",
+    "无法保存设置。设置仅在关闭应用前有效。",
+    "設定を保存できませんでした。アプリを閉じるまで有効です。"
+  ],
+  "설정의 파일 선택 창에서 이 CLI를 선택하세요.": [
+    "Select this CLI in the file picker in Settings.",
+    "请在设置的文件选择窗口中选择此 CLI。",
+    "設定のファイル選択画面でこの CLI を選んでください。"
+  ],
+  "설치 명령 복사": ["Copy install command", "复制安装命令", "インストールコマンドをコピー"],
+  "설치 명령을 복사했습니다.": [
+    "Install command copied.",
+    "已复制安装命令。",
+    "インストールコマンドをコピーしました。"
+  ],
+  "설치 안내": ["Installation guide", "安装指南", "インストール手順"],
+  "설치가 끝나면 새로고침하세요.": [
+    "Refresh after installation.",
+    "安装完成后请刷新。",
+    "インストール後に更新してください。"
+  ],
+  "설치된 CLI 실행 파일의 절대 경로를 선택하세요.": [
+    "Select the absolute path to the installed CLI executable.",
+    "请选择已安装的 CLI 可执行文件的绝对路径。",
+    "インストール済みの CLI 実行ファイルの絶対パスを選択してください。"
+  ],
+  "세기": ["Intensity", "强度", "強さ"],
+  "손 스케치·매스 모형의 형태를 고정해 렌더하고, 아쉬운 부분만 다시 그립니다.": [
+    "Render a hand sketch or massing model while preserving its shape, then redraw only what needs work.",
+    "保留手绘草图或体块模型的形态进行渲染，再局部重绘需要调整的部分。",
+    "手描きスケッチやボリューム模型の形を保ってレンダリングし、気になる箇所だけを描き直します。"
+  ],
+  "수목": ["Trees", "树木", "樹木"],
+  "수목과 조경의 수형을 유지하며 잎을 붉은색과 주황색이 풍성하게 어우러진 가을 단풍으로 바꿔 주세요.": [
+    "Keep the shapes of trees and landscaping, and give the leaves rich autumn shades of red and orange.",
+    "保持树木和景观植物的外形，将树叶改为红橙交织、色彩浓郁的秋叶。",
+    "樹木や植栽の形を保ち、葉を赤とオレンジが豊かに混じり合う紅葉に変えてください。"
+  ],
+  "수정": [" Edit", "修改", "編集"],
+  "수직 보정": ["Vertical correction", "垂直校正", "垂直補正"],
+  "수직 보정만 선택하면 AI 호출 없이 1장을 보정합니다. 가장자리가 일부 잘릴 수 있습니다.": [
+    "Vertical correction alone processes one image without AI. Some edges may be cropped.",
+    "仅选择垂直校正时，无需调用 AI 即可校正一张图片。边缘可能会被部分裁剪。",
+    "垂直補正のみの場合は AI を使わずに1枚補正します。端が一部切り取られることがあります。"
+  ],
+  "수직 보정만 선택한 작업은 이 PC에서 처리합니다. 갤러리는 앱 내부 저장소에, 내보낸 이미지와 백업 파일은 사용자가 선택한 위치에 보관됩니다. 구독 CLI는 자체 대화·산출물도 저장할 수 있습니다.": [
+    "Vertical correction alone runs on this PC. The gallery uses app storage. Exports and backups go to your chosen location. The subscription CLI may also save its own chats and files.",
+    "仅进行垂直校正时由本机处理。图库保存在应用内部，导出的图像和备份保存在指定位置。订阅版 CLI 也可能自行保存对话和生成文件。",
+    "垂直補正のみの場合はこの PC で処理します。ギャラリーはアプリ内に、書き出した画像とバックアップは指定先に保存します。サブスクリプション用 CLI が会話や成果物を別途保存する場合もあります。"
+  ],
+  "수직선": ["Verticals", "垂直线", "垂直線"],
+  "수직선 측정용 픽셀 수가 올바르지 않습니다.": [
+    "Invalid pixel count for measuring verticals.",
+    "测量垂直线的像素数无效。",
+    "垂直線測定用の画素数が無効です。"
+  ],
+  "수채화": ["Watercolor", "水彩", "水彩"],
+  "숨김 · 눌러서 보이기": ["Hidden · Click to show", "已隐藏 · 点击显示", "非表示・クリックで表示"],
+  "스케치": ["Sketch", "草图", "スケッチ"],
+  "스케치 가이드": ["Sketch guide", "草图参考", "スケッチガイド"],
+  "스케치·매스": ["Sketch / Massing", "草图·体块", "スケッチ・マス模型"],
+  "스케치를 실사 렌더로": [
+    "Sketch to realistic render",
+    "草图转写实效果图",
+    "スケッチから写実的なパースへ"
+  ],
+  "스케치를 실사로": ["Sketch to photorealism", "草图转写实图", "スケッチを実写風に"],
+  "스케치에서 렌더까지, 한 화면에서": [
+    "From sketch to render in one place",
+    "从草图到渲染，在同一界面完成",
+    "スケッチからレンダリングまで、ひとつの画面で"
+  ],
+  "스타일 참조 이미지": ["Style reference images", "风格参考图", "スタイル参照画像"],
+  "스타일 참조 추가": ["Add style reference", "添加风格参考", "スタイル参照を追加"],
+  "스팟(업라이트)": ["Spot (uplight)", "射灯（向上）", "スポット（上向き）"],
+  "승용차": ["Car", "轿车", "乗用車"],
+  "시각": ["Time", "时刻", "時刻"],
+  "시간대": ["Time of day", "时段", "時間帯"],
+  "시간대·계절": ["Time & season", "时段与季节", "時間帯・季節"],
+  "시간대·계절·재질·표현 방식을 프리셋으로 변경": [
+    "Change the time, season, materials and style with presets",
+    "使用预设更改时段、季节、材质和表现风格",
+    "プリセットで時間帯、季節、素材、表現を変更"
+  ],
+  "시스템": ["System", "系统", "システム"],
+  "시스템 설정": ["System default", "跟随系统", "システム設定"],
+  "시스템 언어": ["System language", "系统语言", "システム言語"],
+  "시스템 테마 따르기": ["Use system theme", "跟随系统主题", "システムテーマに従う"],
+  "시작": ["Start", "开始", "開始"],
+  "시점 높이": ["View height", "视点高度", "視点の高さ"],
+  "시점 이동": ["Change viewpoint", "移动视点", "視点移動"],
+  "시점 이동은 단독 사용이 더 안정적입니다.": [
+    "Changing viewpoint works best on its own.",
+    "单独调整视角更稳定。",
+    "視点移動は単独で使うほうが安定します。"
+  ],
+  "시점·구도": ["Viewpoint & framing", "视角与构图", "視点・構図"],
+  "신뢰할 수 있는 OpenAI 로그인 주소를 받지 못했습니다.": [
+    "Didn’t receive a trusted OpenAI sign-in URL.",
+    "未收到可信的 OpenAI 登录网址。",
+    "信頼できる OpenAI ログイン URL を取得できませんでした。"
+  ],
+  "신중하게": ["Thorough", "深入", "じっくり"],
+  "실내 조명 점등": ["Turn on interior lights", "打开室内灯光", "室内照明を点灯"],
+  "실내 투시도": ["Interior", "室内透视图", "内観パース"],
+  "실루엣": ["Silhouette", "剪影", "シルエット"],
+  "실사 렌더": ["Photorealistic render", "写实渲染", "写実的なレンダリング"],
+  "실시간": ["Live", "实时", "リアルタイム"],
+  "실시간 모드에서 재생하면 1초마다 장면의 시각이 1분씩 흐릅니다.": [
+    "In real-time mode, each second of playback advances the scene clock by one minute.",
+    "实时模式下，每播放 1 秒，场景时间前进 1 分钟。",
+    "リアルタイムモードで再生すると、1秒ごとにシーンの時刻が1分進みます。"
+  ],
+  "실제 높이": ["Actual height", "实际高度", "実際の高さ"],
+  "실패": ["Failed", "失败", "失敗"],
+  "실행": ["Run", "运行", "実行"],
+  "실행 취소 (Ctrl+Z)": ["Undo (Ctrl+Z)", "撤销 (Ctrl+Z)", "元に戻す (Ctrl+Z)"],
+  "실행 취소 · Ctrl+Z": ["Undo · Ctrl+Z", "撤销 · Ctrl+Z", "元に戻す・Ctrl+Z"],
+  "실행 파일 경로를 저장할 수 없습니다.": [
+    "Can’t save the executable path.",
+    "无法保存可执行文件路径。",
+    "実行ファイルのパスを保存できません。"
+  ],
+  "실행 파일 선택 (.exe)": [
+    "Select executable (.exe)",
+    "选择可执行文件 (.exe)",
+    "実行ファイルを選択 (.exe)"
+  ],
+  "실행 파일을 선택하지 못했습니다.": [
+    "Couldn’t select the executable.",
+    "无法选择可执行文件。",
+    "実行ファイルを選択できませんでした。"
+  ],
+  "심야": ["Late night", "深夜", "深夜"],
+  "썸네일 보통 크기": ["Medium thumbnails", "中等缩略图", "サムネイル（中）"],
+  "썸네일 크게": ["Larger thumbnails", "放大缩略图", "サムネイルを拡大"],
+  "썸네일 크기": ["Thumbnail size", "缩略图大小", "サムネイルサイズ"],
+  "아래로": ["Move down", "下移", "下へ"],
+  "아이": ["Child", "儿童", "子ども"],
+  "아이레벨": ["Eye level", "平视", "アイレベル"],
+  "아이레벨(1.6m), 정면": [
+    "Eye level (1.6 m), front",
+    "平视（1.6 米），正面",
+    "目線の高さ（1.6m）、正面"
+  ],
+  "아이레벨(1.6m), 정면 오른쪽 45°": [
+    "Eye level (1.6 m), front right 45°",
+    "平视（1.6 米），右前方 45°",
+    "アイレベル（1.6m）、右前方45°"
+  ],
+  "아이레벨(1.6m), 정면 왼쪽 45°": [
+    "Eye level (1.6 m), front left 45°",
+    "平视（1.6 米），左前方 45°",
+    "目線の高さ（1.6m）、左前方45°"
+  ],
+  "아이소메트릭": ["Isometric", "等轴测图", "アイソメトリック"],
+  "아직 기록이 없습니다": ["No history yet", "暂无记录", "履歴はまだありません"],
+  "아직 배치한 것이 없습니다.": [
+    "Nothing placed yet.",
+    "尚未放置对象。",
+    "まだ何も配置されていません。"
+  ],
+  "아직 저장된 이미지가 없습니다": [
+    "No saved images yet",
+    "还没有保存的图像",
+    "保存した画像はまだありません"
+  ],
+  "아직 저장된 작업물이 없습니다": [
+    "No saved work yet",
+    "暂未保存任何作品",
+    "保存済みの作品はまだありません"
+  ],
+  "아침": ["Morning", "早晨", "朝"],
+  "안개": ["Fog", "雾", "霧"],
+  "안전한 작업 폴더를 만들 수 없습니다. 디스크 공간과 권한을 확인하세요.": [
+    "Can’t create a secure workspace. Check disk space and permissions.",
+    "无法创建安全工作文件夹。请检查磁盘空间和权限。",
+    "安全な作業フォルダーを作成できません。ディスクの空き容量と権限を確認してください。"
+  ],
+  "알 수 없는 CLI입니다.": ["Unknown CLI.", "未知的 CLI。", "不明な CLI です。"],
+  "알 수 없는 오류": ["Unknown error", "未知错误", "不明なエラー"],
+  "알 수 없는 오류가 발생했습니다.": [
+    "An unknown error occurred.",
+    "发生未知错误。",
+    "不明なエラーが発生しました。"
+  ],
+  "알림": ["Notifications", "通知", "通知"],
+  "알림 닫기": ["Dismiss notification", "关闭通知", "通知を閉じる"],
+  "앙각": ["Low angle", "仰视", "あおり"],
+  "앱": ["App", "应用", "アプリ"],
+  "앱 내 갤러리 작업물에서 교체": [
+    "Replace with a work from the app gallery",
+    "从应用图库中选择作品替换",
+    "アプリのギャラリーにある作品に差し替える"
+  ],
+  "앱 수직 보정 (AI 호출 없음)": [
+    "Local vertical correction (no AI)",
+    "本地垂直校正（不调用 AI）",
+    "アプリ内垂直補正（AI 呼び出しなし）"
+  ],
+  "앱 전용": ["Desktop only", "仅限桌面版", "アプリ専用"],
+  "앱 캐시 폴더를 찾을 수 없습니다.": [
+    "App cache folder not found.",
+    "找不到应用缓存文件夹。",
+    "アプリのキャッシュフォルダーが見つかりません。"
+  ],
+  "앱을 닫기 전에 파일로 저장하세요. 다른 도구로 이동해도 이번 세션의 갤러리에서 저장할 수 있습니다.": [
+    "Save to a file before closing the app. Even after switching tools, you can save from this session’s gallery.",
+    "关闭应用前请保存为文件。切换工具后，仍可从本次会话的图库中保存。",
+    "アプリを閉じる前にファイルに保存してください。ツールを切り替えても、今回のセッション中はギャラリーから保存できます。"
+  ],
+  "야간 불빛": ["Night lights", "夜间灯光", "夜の明かり"],
+  "야경": ["Night view", "夜景", "夜景"],
+  "약한 엣지 임계값": ["Weak edge threshold", "弱边缘阈值", "弱エッジのしきい値"],
+  "양식": ["Style", "风格", "様式"],
+  "양식 분석": ["Style analysis", "风格分析", "様式分析"],
+  "양식·재료·구도를 분석하고 재생성용 프롬프트 추출": [
+    "Analyze style, materials and composition to extract a prompt for regeneration",
+    "分析风格、材料和构图，提取重新生成所需的提示词",
+    "様式・素材・構図を分析し、再生成用のプロンプトを抽出"
+  ],
+  "어제": ["Yesterday", "昨天", "昨日"],
+  "언어": ["Language", "语言", "言語"],
+  "언어 설정을 저장할 수 없어 이번 세션에만 적용됩니다.": [
+    "Language could not be saved. It will apply for this session only.",
+    "无法保存语言设置，仅在本次会话中生效。",
+    "言語設定を保存できないため、今回のセッションのみ適用します。"
+  ],
+  "엄격": ["Strict", "严格", "厳密"],
+  "엄격: 3D 형태·창 위치까지 그대로 / 자유: 구도만 따르고 디자인은 AI가 다듬음": [
+    "Strict keeps the 3D form and window positions. Free keeps the composition and lets AI refine the design.",
+    "严格模式保留 3D 形状和窗户位置。自由模式仅沿用构图，由 AI 优化设计。",
+    "厳密では3D形状や窓の位置も維持します。自由では構図だけを維持し、AIがデザインを調整します。"
+  ],
+  "엄격: 윤곽·개구부까지 그대로 / 균형: 매스·구도 유지 / 자유: 구도만 참고": [
+    "Strict preserves outlines and openings, Balanced keeps massing and composition, Free uses composition as a guide only",
+    "严格保留轮廓和开口，均衡保留体量和构图，自由仅参考构图",
+    "厳密では輪郭と開口部まで維持、バランスではボリュームと構図を維持、自由では構図のみを参照"
+  ],
+  "엔투라지 그려 넣기": ["Render entourage", "绘制配景", "添景を描画"],
+  "엔투라지 배치": ["Place entourage", "布置配景", "添景を配置"],
+  "엔투라지 배치 — ArchiMaker": [
+    "Place entourage — ArchiMaker",
+    "布置配景 — ArchiMaker",
+    "添景の配置 — ArchiMaker"
+  ],
+  "엔투라지 배치와 결과": ["Entourage placement & results", "配景布置与结果", "添景の配置と結果"],
+  "엔투라지: {0}": ["Entourage: {0}", "配景：{0}", "添景：{0}"],
+  "엔투라지를 그려 넣었습니다.": ["Entourage added.", "已绘制配景。", "添景を描き込みました。"],
+  "엔투라지를 넣을 이미지를 올리세요": [
+    "Upload an image to add entourage",
+    "上传要添加配景的图像",
+    "添景を追加する画像をアップロード"
+  ],
+  "여기에 놓으면 모델을 불러옵니다": [
+    "Drop here to load the model",
+    "拖放到此处加载模型",
+    "ここにドロップしてモデルを読み込み"
+  ],
+  "여름": ["Summer", "夏季", "夏"],
+  "여백 강조": ["Negative space", "突出留白", "余白を強調"],
+  "연결 방식": ["Connection method", "连接方式", "接続方法"],
+  "연결 상태 새로고침": ["Refresh connection status", "刷新连接状态", "接続状況を更新"],
+  "연결 상태를 확인하지 못했습니다.": [
+    "Couldn’t check the connection.",
+    "无法检查连接状态。",
+    "接続状態を確認できませんでした。"
+  ],
+  "연결 설정 열기": ["Open connection settings", "打开连接设置", "接続設定を開く"],
+  "연결 설정이 바뀌어 다음 이미지 요청을 중단했습니다. 설정을 확인하고 다시 실행하세요.": [
+    "Connection settings changed. Stopped further image requests. Check settings and run again.",
+    "连接设置已更改，已停止后续图像请求。请检查设置后重新运行。",
+    "接続設定が変わったため、以降の画像リクエストを中止しました。設定を確認して再実行してください。"
+  ],
+  "연결 테스트": ["Test connection", "测试连接", "接続テスト"],
+  "연결 테스트 성공{0}": [
+    "Connection test passed{0}",
+    "连接测试成功{0}",
+    "接続テストに成功しました{0}"
+  ],
+  "연결 테스트 실패. 키의 권한과 사용 가능 상태를 확인하세요.": [
+    "Connection test failed. Check the key’s permissions and availability.",
+    "连接测试失败，请检查密钥权限和可用状态。",
+    "接続テストに失敗しました。キーの権限と利用可否を確認してください。"
+  ],
+  "연결 테스트에 실패했습니다. 네트워크와 키의 권한을 확인하세요.": [
+    "Connection test failed. Check your network and key permissions.",
+    "连接测试失败，请检查网络和密钥权限。",
+    "接続テストに失敗しました。ネットワークとキーの権限を確認してください。"
+  ],
+  "연결 확인 중": ["Checking connection", "正在检查连接", "接続を確認中"],
+  "연결 확인 중…": ["Checking connection…", "正在检查连接…", "接続を確認中…"],
+  "연필 스케치": ["Pencil sketch", "铅笔素描", "鉛筆スケッチ"],
+  "열기": ["Open", "打开", "開く"],
+  "열린 Antigravity 창에서 Google 계정으로 로그인한 뒤, 여기서 새로고침하세요.": [
+    "Sign in with Google in the Antigravity window, then refresh here.",
+    "请在打开的 Antigravity 窗口中登录 Google 账号，然后在此处刷新。",
+    "開いたAntigravityの画面でGoogleアカウントにログインし、ここで更新してください。"
+  ],
+  "영문 프롬프트": ["English prompt", "英文提示词", "英語プロンプト"],
+  "영문 프롬프트 복사": ["Copy English prompt", "复制英文提示词", "英語プロンプトをコピー"],
+  "영문 프롬프트를 복사했습니다.": [
+    "English prompt copied.",
+    "已复制英文提示词。",
+    "英語プロンプトをコピーしました。"
+  ],
+  "영문 프롬프트와 추출된 구도로 생성 화면 열기": [
+    "Open Generate with the English prompt and extracted composition",
+    "使用英文提示词和提取的构图打开生成页面",
+    "英語プロンプトと抽出した構図で生成画面を開く"
+  ],
+  "영어 분석": ["Analysis in English", "英文分析", "英語で分析"],
+  "영역 여유": ["Mask margin", "蒙版扩展", "マスクの余白"],
+  "영역 찾기 응답 형식이 올바르지 않습니다. 다시 시도하세요.": [
+    "Invalid region detection response. Try again.",
+    "区域查找响应格式无效。请重试。",
+    "領域検索の応答形式が正しくありません。再試行してください。"
+  ],
+  "영역 찾기는 분석 연결이 준비되어야 합니다.": [
+    "Connect an analysis model to find regions.",
+    "请先连接分析模型才能查找区域。",
+    "領域の検出には分析モデルへの接続が必要です。"
+  ],
+  "영역을 찾는 중입니다… 끝날 때까지 편집 실행은 잠시 멈춥니다.": [
+    "Finding regions… Editing is paused until the search finishes.",
+    "正在查找区域…完成前将暂停执行编辑。",
+    "領域を検索中…完了まで編集の実行を一時停止します。"
+  ],
+  "예) 1층 상가에 따뜻한 조명과 간판 없는 쇼윈도를 더해줘": [
+    "e.g. Add warm lighting and sign-free display windows to the ground-floor shops",
+    "例如：为一层店铺添加暖色灯光和无招牌的展示橱窗",
+    "例：1階の店舗に暖かな照明と看板のないショーウィンドウを追加して"
+  ],
+  "예) 경사지에 자리한 2층 단독주택. 노출콘크리트와 목재 루버, 남향 대형 창…": [
+    "e.g. A two-story house on a slope. Exposed concrete, wood louvers and large south-facing windows…",
+    "例：坡地上的两层独栋住宅。清水混凝土与木百叶，朝南的大窗…",
+    "例）傾斜地に建つ2階建ての戸建住宅。打放しコンクリートと木製ルーバー、南向きの大きな窓…"
+  ],
+  "예) 노출콘크리트와 따뜻한 목재 루버의 미니멀 주택, 저녁 실내조명이 새어 나오는 장면": [
+    "e.g. A minimalist home with exposed concrete and warm wood louvers, indoor light spilling out at dusk",
+    "例：极简住宅采用清水混凝土和暖色木百叶，傍晚室内灯光透出窗外",
+    "例）打放しコンクリートと温かみのある木製ルーバーのミニマルな住宅。夕暮れに室内の明かりが漏れる風景"
+  ],
+  "예) 노출콘크리트와 목재 루버의 주택, 잔디 마당, 늦은 오후 햇살": [
+    "e.g. A house with exposed concrete, wood louvers and a lawn in the late afternoon sun",
+    "例：采用清水混凝土和木百叶的住宅，草坪庭院，午后斜阳",
+    "例）打放しコンクリートと木製ルーバーの住宅、芝生の庭、夕方の日差し"
+  ],
+  "예) 오른쪽 벤치": ["e.g. bench on the right", "例如：右侧的长椅", "例：右側のベンチ"],
+  "예) 창문 전부, 하늘, 왼쪽 가로수": [
+    "e.g. all windows, sky, tree on the left",
+    "例如：所有窗户、天空、左侧行道树",
+    "例：すべての窓、空、左の街路樹"
+  ],
+  "예) 칠한 부분의 벽을 붉은 벽돌로 바꾸고 덩굴식물을 더해줘": [
+    "E.g. Change the painted wall to red brick and add climbing plants",
+    "例如，将涂抹区域的墙面改为红砖，并添加藤蔓植物",
+    "例：塗った部分の壁を赤レンガに変えて、つる植物を追加して"
+  ],
+  "예시": ["Example", "示例", "例"],
+  "오늘": ["Today", "今天", "今日"],
+  "오래된순": ["Oldest first", "最早优先", "古い順"],
+  "오른쪽": ["Right", "右侧", "右"],
+  "오른쪽으로 45°": ["45° right", "向右 45°", "右に45°"],
+  "오피스": ["Office", "办公楼", "オフィス"],
+  "올린 손 스케치·매스 모형 이미지를 그대로 가이드로 사용합니다.": [
+    "Use the uploaded hand sketch or massing model image directly as a guide.",
+    "直接使用上传的手绘草图或体块模型图作为参考。",
+    "アップロードした手描きスケッチやマス模型の画像をそのままガイドに使います。"
+  ],
+  "옵션 미선택": ["No options selected", "未选择选项", "オプション未選択"],
+  "옵션이나 카메라·구도를 선택하세요": [
+    "Choose options or a camera and composition",
+    "请选择选项或相机与构图",
+    "オプションまたはカメラ・構図を選択してください"
+  ],
+  "완료": ["Done", "完成", "完了"],
+  "외관 투시도": ["Exterior", "外观透视图", "外観パース"],
+  "외벽을 적벽돌로 바꾸고 창문에 따뜻한 불빛 추가": [
+    "Replace the façade with red brick and add warm light to the windows",
+    "将外墙换成红砖，并为窗户添加暖光",
+    "外壁を赤レンガに替えて窓に暖かな明かりを追加"
+  ],
+  "외장에 따뜻한 천연 목재 수직 루버를 일정한 간격으로 적용하고 나뭇결과 음영을 살려 주세요.": [
+    "Apply evenly spaced vertical louvers in warm natural wood to the facade, emphasizing the grain and shadows.",
+    "在外立面均匀布置暖色天然木质竖向百叶，突出木纹和光影。",
+    "外壁に温かみのある天然木の縦ルーバーを等間隔で配置し、木目と陰影を引き立ててください。"
+  ],
+  "왼쪽": ["Left", "左侧", "左"],
+  "왼쪽 위치": ["Left", "左侧位置", "左位置"],
+  "왼쪽으로 45°": ["45° left", "向左 45°", "左へ45°"],
+  "요청 처리": ["Processing request", "正在处理请求", "リクエストを処理中"],
+  "요청 크기가 너무 큽니다.": [
+    "Request too large.",
+    "请求过大。",
+    "リクエストのサイズが大きすぎます。"
+  ],
+  "요청을 취소했습니다.": ["Request canceled.", "请求已取消。", "リクエストをキャンセルしました。"],
+  "요청이 너무 많습니다. 잠시 후 다시 시도하세요.": [
+    "Too many requests. Try again shortly.",
+    "请求过多。请稍后重试。",
+    "リクエストが多すぎます。しばらくしてから再試行してください。"
+  ],
+  "요청한 {0}개 중 모델이 {1}장을 반환했습니다. 레이어 이름과 순서를 확인하세요.": [
+    "Requested {0} images, but the model returned {1}. Check layer names and order.",
+    "请求了 {0} 张图像，模型返回了 {1} 张。请检查图层名称和顺序。",
+    "{0}枚のリクエストに対してモデルは{1}枚返しました。レイヤーの名前と順序を確認してください。"
+  ],
+  "용도": ["Use", "用途", "用途"],
+  "우 45°": ["Right 45°", "右侧 45°", "右45°"],
+  "우드래그 이동": ["Right-drag to pan", "右键拖动平移", "右ドラッグで移動"],
+  "우측면": ["Right side", "右侧面", "右側面"],
+  "원경": ["Distance", "远景", "遠景"],
+  "원경 안개": ["Distant haze", "远景雾", "遠景のかすみ"],
+  "원근 보정 입력이 올바르지 않습니다.": [
+    "Invalid perspective correction input.",
+    "透视校正输入无效。",
+    "遠近補正の入力が正しくありません。"
+  ],
+  "원근과 깊이 분석": ["Analyze perspective and depth", "分析透视和深度", "遠近感と奥行きを分析"],
+  "원본": ["Original", "原图", "元画像"],
+  "원본 그대로": ["Keep original", "保留原样", "元のまま"],
+  "원본 비교": ["Compare with original", "与原图对比", "元画像と比較"],
+  "원본 사진": ["Original photo", "原始照片", "元の写真"],
+  "원본 사진을 첨부하면 참고 사진의 건물 디자인·재질이 함께 묻어날 수 있습니다.": [
+    "Attaching the original photo may also influence the building design and materials.",
+    "附上原始照片后，参考照片中的建筑设计和材质也可能影响结果。",
+    "元の写真を添付すると、参考写真の建物のデザインや素材も反映されることがあります。"
+  ],
+  "원본 이미지": ["Source image", "原图", "元画像"],
+  "원본 이미지를 불러오지 못했습니다.": [
+    "Couldn’t load the source image.",
+    "无法加载原图。",
+    "元画像を読み込めませんでした。"
+  ],
+  "원본 이미지를 올리세요": ["Upload a source image", "上传原图", "元画像をアップロード"],
+  "원본 이미지를 처리하지 못했습니다.": [
+    "Couldn’t process the source image.",
+    "无法处理原图。",
+    "元画像を処理できませんでした。"
+  ],
+  "원본 조명": ["Original lighting", "原始光照", "元の照明"],
+  "원본 크기": ["Original size", "原始尺寸", "元のサイズ"],
+  "원본 크기({0})가 건물로 보기엔 작아 높이 {1}m로 맞췄습니다. '실제 높이'에서 바꿀 수 있습니다.": [
+    "The original size ({0}) seemed small for a building, so the height was set to {1} m. Adjust it under Actual height.",
+    "原始尺寸（{0}）对于建筑过小，已将高度调整为 {1} 米。可在“实际高度”中更改。",
+    "元のサイズ（{0}）が建物として小さいため、高さを{1}mに調整しました。「実際の高さ」で変更できます。"
+  ],
+  "원본 크기로 보기": ["View at original size", "按原始大小查看", "原寸で表示"],
+  "원본 크기에 대한 비율(%)을 입력하세요. 이미지 경계를 넘는 부분은 잘립니다.": [
+    "Enter a percentage of the original size. Anything outside the image will be cropped.",
+    "输入相对于原始尺寸的百分比。超出图片边界的部分将被裁剪。",
+    "元のサイズに対する割合（%）を入力してください。画像の外側は切り取られます。"
+  ],
+  "원본 합성": ["Composite with original", "与原图合成", "元画像と合成"],
+  "원본/결과 비교 위치": [
+    "Before/after slider position",
+    "原图与结果对比位置",
+    "元画像と結果の比較位置"
+  ],
+  "원본·모든 레이어·날씨/조명 설정을 통째로 저장해 언제든 이어서 편집합니다.": [
+    "Save the original, all layers, weather and lighting together and resume editing anytime.",
+    "将原图、全部图层和天气、光照设置一起保存，随时继续编辑。",
+    "元画像・全レイヤー・天気と照明の設定をまとめて保存し、いつでも編集を再開できます。"
+  ],
+  "원본과 모든 레이어, 환경 설정이 영구히 삭제됩니다. 갤러리에 따로 보관한 이미지는 유지됩니다.": [
+    "The source, all layers and environment settings will be deleted permanently. Images saved separately in the gallery will be kept.",
+    "原图、所有图层和环境设置将被永久删除。单独保存在图库中的图片将保留。",
+    "元画像、全レイヤー、環境設定を完全に削除します。ギャラリーに別途保存した画像は残ります。"
+  ],
+  "원본과 변환 결과": ["Original and transformed image", "原图与变换结果", "元画像と変換結果"],
+  "원본에서 구도 추출": [
+    "Extract composition from source",
+    "从原图提取构图",
+    "元画像から構図を抽出"
+  ],
+  "원본에서 윤곽(Canny)·선화·뎁스를 뽑아 형태와 구도를 고정한 채 새로운 재료·분위기로 렌더합니다. 스케치·매스 모형을 실사로 바꿀 때 쓰세요.": [
+    "Extract Canny edges, line art or depth to keep the original form and composition while changing materials and mood. Turn sketches or massing models into realistic renders.",
+    "从原图提取 Canny 边缘、线稿或深度，保留形体和构图，更换材质与氛围。适合将草图或体块模型转为写实效果图。",
+    "元画像から輪郭（Canny）・線画・深度を抽出し、形状と構図を保ちながら素材や雰囲気を変えます。スケッチやマス模型の写実化に適しています。"
+  ],
+  "원본에서 해당 프랍만 추출해 맨 위에 추가합니다. 이미지 생성을 한 번 사용합니다.": [
+    "Extract just this prop from the original and add it on top. Uses one image generation.",
+    "仅从原图提取此物件并添加到顶层。消耗一次图像生成。",
+    "元画像からこの小物だけを抽出して最上部に追加します。画像生成を1回使用します。"
+  ],
+  "원본은 한 장만 사용할 수 있어 첫 번째 이미지를 엽니다.": [
+    "Only one source image is allowed. Opening the first one.",
+    "仅支持一张原图，将打开第一张。",
+    "元画像は1枚のみ指定できるため、最初の画像を開きます。"
+  ],
+  "원본을 불러오는 중…": ["Loading original…", "正在加载原图…", "元画像を読み込み中…"],
+  "원본의 빛과 색을 유지합니다.": [
+    "Keeps the original lighting and colors.",
+    "保留原图的光照和色彩。",
+    "元の光と色を維持します。"
+  ],
+  "원통 매스": ["Cylindrical mass", "圆柱体块", "円柱マス"],
+  "위로": ["Move up", "上移", "上へ"],
+  "위에서 {0}%": ["{0}% from top", "距顶部 {0}%", "上から{0}%"],
+  "위쪽 위치": ["Top position", "顶部位置", "上端の位置"],
+  "위치 초기화": ["Reset position", "重置位置", "位置をリセット"],
+  "유리 커튼월": ["Glass curtain wall", "玻璃幕墙", "ガラスカーテンウォール"],
+  "유효한 GLB 헤더를 찾지 못했습니다.": [
+    "No valid GLB header found.",
+    "未找到有效的 GLB 文件头。",
+    "有効なGLBヘッダーが見つかりませんでした。"
+  ],
+  "윤곽": ["Outline", "轮廓", "輪郭"],
+  "윤곽 강도가 올바르지 않습니다.": [
+    "Invalid outline strength.",
+    "轮廓强度无效。",
+    "輪郭の強さが不正です。"
+  ],
+  "윤곽 분석 중": ["Analyzing outlines", "正在分析轮廓", "輪郭を分析中"],
+  "윤곽 임계값이 올바르지 않습니다.": [
+    "Invalid edge threshold.",
+    "边缘阈值无效。",
+    "輪郭のしきい値が無効です。"
+  ],
+  "윤곽선 (권장)": ["Outline (recommended)", "轮廓（推荐）", "輪郭（推奨）"],
+  "윤곽선 이미지 크기가 올바르지 않습니다.": [
+    "Invalid outline image dimensions.",
+    "轮廓图尺寸无效。",
+    "輪郭画像のサイズが不正です。"
+  ],
+  "윤곽선을 그대로 따라 렌더합니다. 형태·개구부 위치를 정확히 유지할 때.": [
+    "Follow the contours closely to preserve the shape and location of openings.",
+    "沿轮廓渲染，精确保留形体和开口位置。",
+    "輪郭に沿って描画し、形状や開口部の位置を正確に保ちます。"
+  ],
+  "윤곽을 따라 원본 픽셀을 나눕니다. 모든 레이어를 켜면 원본과 같습니다.": [
+    "Splits the original pixels along outlines. Show all layers to see the original image.",
+    "沿轮廓拆分原图像素。显示所有图层时与原图一致。",
+    "輪郭に沿って元の画素を分けます。全レイヤーを表示すると元画像と同じになります。"
+  ],
+  "응답 오류": ["Response error", "响应错误", "応答エラー"],
+  "이 Codex CLI가 필요한 기능을 지원하지 않습니다. CLI를 업데이트하세요.": [
+    "This Codex CLI lacks required features. Update the CLI.",
+    "此 Codex CLI 不支持所需功能。请更新 CLI。",
+    "このCodex CLIは必要な機能に対応していません。CLIを更新してください。"
+  ],
+  "이 Codex CLI에서 외부 도구 차단을 확인하지 못했습니다. CLI 버전을 확인하세요.": [
+    "Couldn’t confirm that this Codex CLI blocks external tools. Check the CLI version.",
+    "无法确认此 Codex CLI 是否已禁用外部工具。请检查 CLI 版本。",
+    "この Codex CLI で外部ツールがブロックされているか確認できませんでした。CLI のバージョンを確認してください。"
+  ],
+  "이 Codex CLI에서 입력 폴더 보호와 구독 공급자를 확인할 수 없습니다. CLI를 업데이트하세요.": [
+    "Can’t verify input folder protection or subscription provider with this Codex CLI. Update the CLI.",
+    "当前 Codex CLI 无法验证输入文件夹保护和订阅提供商。请更新 CLI。",
+    "この Codex CLI では入力フォルダーの保護と契約先を確認できません。CLI を更新してください。"
+  ],
+  "이 PC에 저장한 키를 삭제합니다. 공급자 계정에서 발급한 키는 계속 유지됩니다.": [
+    "This deletes the key saved on this PC. The key issued by the provider remains active.",
+    "将删除保存在此电脑上的密钥。服务商账号签发的密钥仍然有效。",
+    "この PC に保存したキーを削除します。プロバイダーのアカウントで発行したキーは引き続き有効です。"
+  ],
+  "이 PC에서 API 키를 삭제했습니다.": [
+    "API key removed from this PC.",
+    "已从此电脑删除 API 密钥。",
+    "このPCからAPIキーを削除しました。"
+  ],
+  "이 PC에서 처리": ["Processed on this PC", "在此电脑上处理", "この PC で処理"],
+  "이 PC의 갤러리에 보관 중": [
+    "In the gallery on this PC",
+    "已存入此电脑的图库",
+    "このPCのギャラリーに保存済み"
+  ],
+  "이 Windows 사용자 계정의 API 키 저장소에 접근하지 못했습니다.": [
+    "Can’t access API key storage for this Windows user.",
+    "无法访问当前 Windows 用户的 API 密钥存储。",
+    "この Windows ユーザーの API キー保存領域にアクセスできませんでした。"
+  ],
+  "이 결과를 원본으로": ["Use result as source", "将结果用作原图", "この結果を元画像にする"],
+  "이 결과를 원본으로 삼아 같은 원근으로 더 배치": [
+    "Use this result as the source and add more with the same perspective",
+    "以此结果为原图，按相同透视继续添加配景",
+    "この結果を元画像にして同じ遠近感で追加配置"
+  ],
+  "이 결과를 원본으로 삼아 계속 편집": [
+    "Use this result as the source and keep editing",
+    "以此结果为原图继续编辑",
+    "この結果を元画像にして編集を続ける"
+  ],
+  "이 결과에서 이어서 편집": [
+    "Continue editing this result",
+    "继续编辑此结果",
+    "この結果から編集を続ける"
+  ],
+  "이 구도로 사진 만들기": [
+    "Create a photo from this view",
+    "按此构图生成照片",
+    "この構図で写真を作成"
+  ],
+  "이 레이어만 보기": ["Show only this layer", "仅显示此图层", "このレイヤーのみ表示"],
+  "이 리포트와 함께 보관한 원본 이미지가 영구히 삭제됩니다. 다른 갤러리 항목은 유지됩니다.": [
+    "This permanently deletes the original image stored with this report. Other gallery items will be kept.",
+    "与本报告一起保存的原图将被永久删除。图库中其他项目将保留。",
+    "このレポートと一緒に保存した元画像が完全に削除されます。ギャラリーの他の項目は残ります。"
+  ],
+  "이 모델은 요청을 이미지 생성기에 전달하고 분석과 프롬프트 강화를 담당합니다. 계정 기본 모델이면 영역 찾기·장면 분석·레이어 분해·카메라 추출에는 더 빠른 Gemini 4 Hydrogen (Medium)을 씁니다.": [
+    "This model forwards requests to the image generator, analyzes images and enhances prompts. With the account default, the faster Gemini 4 Hydrogen (Medium) handles region detection, scene analysis, layer separation and camera extraction.",
+    "此模型将请求转给图像生成器，负责分析和提示词优化。使用账号默认模型时，区域查找、场景分析、图层拆分和相机参数提取将由更快的 Gemini 4 Hydrogen (Medium) 处理。",
+    "このモデルが画像生成ツールへの依頼、分析、プロンプト強化を行います。アカウントの既定モデルでは、領域検索、シーン分析、レイヤー分解、カメラ抽出に高速な Gemini 4 Hydrogen (Medium) を使用します。"
+  ],
+  "이 설정으로 다시": ["Reuse settings", "复用此设置", "この設定で再生成"],
+  "이 연결에는 ChatGPT 구독 로그인이 필요합니다.": [
+    "Sign in with your ChatGPT subscription to connect.",
+    "此连接需要使用 ChatGPT 订阅账号登录。",
+    "この接続にはChatGPTのサブスクリプションでのログインが必要です。"
+  ],
+  "이 이미지로 계속하기": ["Continue with this image", "使用此图像继续", "この画像で続ける"],
+  "이 이미지를 삭제할까요?": ["Delete this image?", "删除这张图像吗？", "この画像を削除しますか？"],
+  "이 자리에서는 {0}px로 너무 작아 AI가 알아보게 그리기 어렵습니다. 더 아래(가까이)에 두세요.": [
+    "At {0}px, this is too small for AI to render clearly. Place it lower (closer).",
+    "此处仅有 {0}px，AI 难以清晰绘制。请将其放低一些（更靠近镜头）。",
+    "この位置では {0}px と小さく、AI が明瞭に描けません。もう少し下（手前）に配置してください。"
+  ],
+  "이 작업에 사용한 사진 가이드는 레시피에 보관되지 않습니다. 같은 구도로 생성하려면 사진을 다시 첨부하세요.": [
+    "The reference photo isn’t saved in the recipe. Reattach it to reuse this composition.",
+    "配方中未保存参考照片。要使用相同构图，请重新附上照片。",
+    "この作業の参考写真はレシピに保存されません。同じ構図で生成するには写真を再添付してください。"
+  ],
+  "이 작업에 필요한 추론 강도를 선택한 Codex 모델에서 지원하지 않습니다. 설정을 확인하세요.": [
+    "The selected Codex model does not support the reasoning effort required for this task. Check Settings.",
+    "所选 Codex 模型不支持此任务所需的推理强度。请检查设置。",
+    "選択した Codex モデルはこの作業に必要な推論の強度に対応していません。設定を確認してください。"
+  ],
+  "이 프롬프트로 생성": ["Generate with this prompt", "用此提示词生成", "このプロンプトで生成"],
+  "이동": ["Move", "移动", "移動"],
+  "이동 W": ["Move W", "移动 W", "移動 W"],
+  "이동·회전·크기": ["Move · Rotate · Scale", "移动 · 旋转 · 缩放", "移動・回転・拡縮"],
+  "이미 실행 중인 요청입니다.": [
+    "This request is already running.",
+    "该请求已在运行。",
+    "このリクエストはすでに実行中です。"
+  ],
+  "이미지": ["Image", "图片", "画像"],
+  "이미지 · 포토샵 내보내기": ["Export image or PSD", "导出图像或 PSD", "画像・PSD の書き出し"],
+  "이미지 → 텍스트": ["Image → Text", "图像 → 文字", "画像 → テキスト"],
+  "이미지 → 텍스트 — ArchiMaker": [
+    "Image → Text — ArchiMaker",
+    "图片转文字 — ArchiMaker",
+    "画像 → テキスト — ArchiMaker"
+  ],
+  "이미지 기능 미지원": ["Images unsupported", "不支持图像功能", "画像機能は非対応"],
+  "이미지 기능 미확인": ["Image support unverified", "图像功能尚未确认", "画像機能は未確認"],
+  "이미지 더 보기 (": ["More images (", "查看更多图片 (", "画像をさらに表示 ("],
+  "이미지 데이터의 길이가 올바르지 않습니다.": [
+    "Invalid image data length.",
+    "图像数据长度无效。",
+    "画像データの長さが正しくありません。"
+  ],
+  "이미지 밖으로 잘림": [
+    "Clipped at image edge",
+    "超出图像边缘，已裁切",
+    "画像の外にはみ出しています"
+  ],
+  "이미지 변환": ["Image transformation", "图像转换", "画像変換"],
+  "이미지 변환 — ArchiMaker": [
+    "Image transformation — ArchiMaker",
+    "图像变换 — ArchiMaker",
+    "画像変換 — ArchiMaker"
+  ],
+  "이미지 분석": ["Image analysis", "图像分析", "画像分析"],
+  "이미지 분석 · 프롬프트 추출": [
+    "Image analysis & prompt extraction",
+    "图像分析与提示词提取",
+    "画像分析・プロンプト抽出"
+  ],
+  "이미지 생성": ["Generate image", "生成图像", "画像生成"],
+  "이미지 생성 도구": ["Image generation tool", "图像生成工具", "画像生成ツール"],
+  "이미지 수는 1~4장 사이여야 합니다.": [
+    "Select 1 to 4 images.",
+    "图像数量须为 1 至 4 张。",
+    "画像数は1～4枚にしてください。"
+  ],
+  "이미지 유형": ["Image type", "图像类型", "画像の種類"],
+  "이미지 인코딩에 실패했습니다.": [
+    "Could not encode image.",
+    "图像编码失败。",
+    "画像のエンコードに失敗しました。"
+  ],
+  "이미지 인코딩을 확인하세요.": [
+    "Check the image encoding.",
+    "请检查图片编码。",
+    "画像のエンコードを確認してください。"
+  ],
+  "이미지 정보": ["Image info", "图像信息", "画像情報"],
+  "이미지 지원 여부를 확인하지 못했습니다.": [
+    "Could not check image support.",
+    "无法确认是否支持图像功能。",
+    "画像機能の対応状況を確認できませんでした。"
+  ],
+  "이미지 지원 여부와 사용량을 확인하지 못했습니다.": [
+    "Couldn’t verify image support or usage.",
+    "无法确认图像支持情况和用量。",
+    "画像機能の対応状況と使用量を確認できませんでした。"
+  ],
+  "이미지 처리 실패": ["Image processing failed", "图像处理失败", "画像処理に失敗しました"],
+  "이미지 크기가 레이어와 다릅니다.": [
+    "Image and layer dimensions differ.",
+    "图像与图层的尺寸不一致。",
+    "画像とレイヤーのサイズが異なります。"
+  ],
+  "이미지 크기가 올바르지 않습니다.": [
+    "Invalid image dimensions.",
+    "图片尺寸无效。",
+    "画像サイズが無効です。"
+  ],
+  "이미지 픽셀 수가 올바르지 않습니다.": [
+    "Invalid image pixel count.",
+    "图片像素数无效。",
+    "画像の画素数が無効です。"
+  ],
+  "이미지 한 변은 {0}px 이하여야 합니다.": [
+    "Each image dimension must be at most {0} px.",
+    "图像单边不能超过 {0} 像素。",
+    "画像の各辺は{0}px以内にしてください。"
+  ],
+  "이미지 헤더와 실제 크기가 다릅니다.": [
+    "The image header and actual dimensions don’t match.",
+    "图片头信息与实际尺寸不符。",
+    "画像ヘッダーと実際のサイズが一致しません。"
+  ],
+  "이미지가 너무 큽니다. 해상도를 줄인 뒤 다시 시도하세요.": [
+    "Image too large. Reduce its resolution and try again.",
+    "图像过大。请降低分辨率后重试。",
+    "画像が大きすぎます。解像度を下げて再試行してください。"
+  ],
+  "이미지가 생성되지 않았습니다.": [
+    "No image was generated.",
+    "未生成图像。",
+    "画像が生成されませんでした。"
+  ],
+  "이미지는 32 MiB 이하만 지원합니다.": [
+    "Images must be 32 MiB or smaller.",
+    "图像不得超过 32 MiB。",
+    "画像は32 MiB以内にしてください。"
+  ],
+  "이미지는 최대 12장, 합계 128 MiB까지 사용할 수 있습니다.": [
+    "Up to 12 images, 128 MiB total.",
+    "最多 12 张图像，总大小不超过 128 MiB。",
+    "画像は最大12枚、合計128 MiBまでです。"
+  ],
+  "이미지는 한 장당 최대 32 MiB입니다.": [
+    "Each image must be 32 MiB or less.",
+    "每张图像最大为 32 MiB。",
+    "画像は1枚あたり 32 MiB 以下にしてください。"
+  ],
+  "이미지를 끌어다 놓거나 선택하세요": [
+    "Drop an image here or select one",
+    "拖放或选择图像",
+    "画像をドロップするか選択してください"
+  ],
+  "이미지를 만들거나 편집하면 여기에 표시됩니다.": [
+    "Images you create or edit appear here.",
+    "创建或编辑的图像将显示在这里。",
+    "作成・編集した画像がここに表示されます。"
+  ],
+  "이미지를 분석하는 중": ["Analyzing image", "正在分析图像", "画像を分析中"],
+  "이미지를 불러오는 중…": ["Loading image…", "正在加载图片…", "画像を読み込み中…"],
+  "이미지를 불러오지 못했습니다.": [
+    "Couldn’t load the image.",
+    "无法加载图像。",
+    "画像を読み込めませんでした。"
+  ],
+  "이미지를 열 수 없습니다. PNG, JPEG 또는 WebP 파일을 선택하세요.": [
+    "Can’t open image. Choose a PNG, JPEG or WebP file.",
+    "无法打开图像。请选择 PNG、JPEG 或 WebP 文件。",
+    "画像を開けません。PNG、JPEG、WebP のいずれかを選択してください。"
+  ],
+  "이미지를 읽을 수 없습니다. 파일이 손상되었는지 확인하세요.": [
+    "Can’t read image. Check for file corruption.",
+    "无法读取图像。请检查文件是否损坏。",
+    "画像を読み込めません。ファイルが破損していないか確認してください。"
+  ],
+  "이미지를 저장할 수 없습니다. 디스크 공간과 쓰기 권한을 확인하세요.": [
+    "Can’t save the image. Check free disk space and write permissions.",
+    "无法保存图片，请检查磁盘可用空间和写入权限。",
+    "画像を保存できません。ディスクの空き容量と書き込み権限を確認してください。"
+  ],
+  "이미지에서 확정된 카메라 축을 찾지 못했습니다.": [
+    "No camera axes could be reliably identified in this image.",
+    "无法从图像中可靠地确定相机轴。",
+    "画像からカメラの軸を特定できませんでした。"
+  ],
+  "이미지와 설정을 불러오는 중…": [
+    "Loading image and settings…",
+    "正在加载图像和设置…",
+    "画像と設定を読み込み中…"
+  ],
+  "이미지의 수직선을 보정하는 중": [
+    "Correcting verticals in the image",
+    "正在校正图像垂直线",
+    "画像の垂直線を補正中"
+  ],
+  "이번 세션의 생성 초안을 보관할 수 없습니다.": [
+    "Can’t save the generation draft for this session.",
+    "无法保存本次会话的生成草稿。",
+    "今回のセッションの生成用下書きを保存できません。"
+  ],
+  "이번 세션의 생성 초안을 읽을 수 없습니다.": [
+    "Can’t load this session’s generation draft.",
+    "无法读取本次会话的生成草稿。",
+    "このセッションの生成用下書きを読み込めません。"
+  ],
+  "이어서 배치": ["Continue placing", "继续布置", "続けて配置"],
+  "이어서 편집": ["Continue editing", "继续编辑", "編集を続ける"],
+  "이전 7일 대비": ["vs. previous 7 days", "较前 7 天", "前の7日間との比較"],
+  "이전 보기 복원": ["Restore previous view", "恢复之前的视图", "前の表示に戻す"],
+  "이전 이미지": ["Previous image", "上一张图像", "前の画像"],
+  "이전 크기로 복원": ["Restore window", "还原窗口", "元のサイズに戻す"],
+  "이전 화면 확인 중…": ["Checking previous screen…", "正在检查上一界面…", "前の画面を確認中…"],
+  "인더스트리얼": ["Industrial", "工业风", "インダストリアル"],
+  "일본 미니멀": ["Japanese minimalism", "日式极简", "和風ミニマル"],
+  "일시정지": ["Pause", "暂停", "一時停止"],
+  "읽을 수 없는 기록 {0}개를 목록에서 제외했습니다.": [
+    "Skipped {0} unreadable records.",
+    "已从列表中排除 {0} 条无法读取的记录。",
+    "読み込めない履歴 {0} 件を一覧から除外しました。"
+  ],
+  "입력 · 컨트롤 맵": ["Input · Control map", "输入 · 控制图", "入力・制御マップ"],
+  "입력 이미지": ["Input image", "输入图像", "入力画像"],
+  "입력 이미지 교체": ["Replace input image", "替换输入图像", "入力画像を差し替え"],
+  "입력 이미지 형식이 일치하지 않습니다.": [
+    "Input image format mismatch.",
+    "输入图像格式不匹配。",
+    "入力画像の形式が一致しません。"
+  ],
+  "입력 이미지가 필요합니다.": [
+    "An input image is required.",
+    "需要输入图像。",
+    "入力画像が必要です。"
+  ],
+  "입력 이미지를 임시 폴더에 기록하지 못했습니다.": [
+    "Couldn’t write the input image to the temporary folder.",
+    "无法将输入图片写入临时文件夹。",
+    "入力画像を一時フォルダーに書き込めませんでした。"
+  ],
+  "입력과 결과": ["Input and result", "输入与结果", "入力と結果"],
+  "입면·파사드": ["Elevation & façade", "立面与外立面", "立面・ファサード"],
+  "입면도": ["Elevation", "立面图", "立面図"],
+  "자격 증명": ["Credentials", "凭据", "認証情報"],
+  "자동 (API 키 우선)": [
+    "Auto (prefer API key)",
+    "自动（优先使用 API 密钥）",
+    "自動（API キー優先）"
+  ],
+  "자동 검색": ["Auto-detect", "自动检测", "自動検出"],
+  "자동 검색으로 복원": ["Restore auto-detection", "恢复自动检测", "自動検出に戻す"],
+  "자동 비율": ["Auto aspect ratio", "自动比例", "縦横比を自動設定"],
+  "자동 저장됨": ["Autosaved", "已自动保存", "自動保存済み"],
+  "자동 탐색": ["Auto-detect", "自动检测", "自動検出"],
+  "자연": ["Nature", "自然", "自然"],
+  "자연 수렴": ["Natural convergence", "自然汇聚", "自然な収束"],
+  "자유": ["Free", "自由", "自由"],
+  "자유 시점": ["Free view", "自由视点", "自由視点"],
+  "자전거": ["Bicycle", "自行车", "自転車"],
+  "자주 찾는 영역": ["Common regions", "常用区域", "よく探す領域"],
+  "작업 기록을 읽지 못했습니다.": [
+    "Couldn’t load task history.",
+    "无法读取任务记录。",
+    "作業履歴を読み込めませんでした。"
+  ],
+  "작업 실패": ["Job failed", "任务失败", "作業失敗"],
+  "작업 완료": ["Job complete", "任务完成", "作業完了"],
+  "작업 이어하기": ["Resume work", "继续工作", "作業を再開"],
+  "작업 중": ["In progress", "进行中", "処理中"],
+  "작업 중 {0}": ["In progress {0}", "进行中 {0}", "処理中 {0}"],
+  "작업 탭": ["Workspace tabs", "工作区选项卡", "作業タブ"],
+  "작업 파일 불러오기": ["Open project file", "打开项目文件", "作業ファイルを開く"],
+  "작업 파일 저장 (.archilayer)": [
+    "Save project file (.archilayer)",
+    "保存项目文件 (.archilayer)",
+    "作業ファイルを保存 (.archilayer)"
+  ],
+  "작업 파일로 저장할 프로젝트 정보를 확인해 주세요.": [
+    "Check the project details before saving to a file.",
+    "请检查要保存为工作文件的项目信息。",
+    "作業ファイルとして保存するプロジェクトの情報を確認してください。"
+  ],
+  "작업 파일은 384 MiB 이하만 지원합니다.": [
+    "Project files must be 384 MiB or smaller.",
+    "项目文件不能超过 384 MiB。",
+    "作業ファイルの上限は384 MiBです。"
+  ],
+  "작업 파일을 새 레이어 프로젝트로 불러왔습니다.": [
+    "Imported the file as a new layer project.",
+    "已将工作文件导入为新的图层项目。",
+    "作業ファイルを新しいレイヤープロジェクトとして読み込みました。"
+  ],
+  "작업 파일을 새 프로젝트로 불러왔습니다.": [
+    "Opened project file as a new project.",
+    "已将此文件作为新项目打开。",
+    "作業ファイルを新規プロジェクトとして読み込みました。"
+  ],
+  "작업 파일을 열지 못했습니다.": [
+    "Couldn’t open the project file.",
+    "无法打开项目文件。",
+    "作業ファイルを開けませんでした。"
+  ],
+  "작업 파일을 읽을 수 없습니다. JSON 형식을 확인해 주세요.": [
+    "Can’t read the project file. Check the JSON format.",
+    "无法读取工作文件，请检查 JSON 格式。",
+    "作業ファイルを読み込めません。JSON 形式を確認してください。"
+  ],
+  "작업 파일을 저장하지 못했습니다.": [
+    "Couldn’t save project file.",
+    "无法保存项目文件。",
+    "作業ファイルを保存できませんでした。"
+  ],
+  "작업 파일의 이미지 데이터가 올바르지 않습니다.": [
+    "Invalid image data in project file.",
+    "项目文件中的图像数据无效。",
+    "作業ファイルの画像データが無効です。"
+  ],
+  "작업 파일의 이미지 인코딩이 손상되었습니다.": [
+    "The project file contains corrupted image data.",
+    "项目文件中的图像编码已损坏。",
+    "作業ファイルの画像エンコードが破損しています。"
+  ],
+  "작업 파일의 이미지 크기가 맞지 않습니다.": [
+    "Image dimensions do not match the project file.",
+    "图像尺寸与项目文件不符。",
+    "作業ファイルの画像サイズが一致しません。"
+  ],
+  "작업 현황": ["Task status", "任务状态", "タスク状況"],
+  "작업 현황 닫기": ["Close job status", "关闭任务状态", "作業状況を閉じる"],
+  "작업물": ["My work", "我的作品", "作品"],
+  "작업물에서 스타일 참조 추가": [
+    "Add a style reference from your work",
+    "从作品添加风格参考",
+    "作品からスタイル参照を追加"
+  ],
+  "작업물을 불러오는 중…": ["Loading your work…", "正在加载作品…", "作品を読み込み中…"],
+  "작업으로 이동": ["Go to task", "转到任务", "タスクを開く"],
+  "작업이 끝난 뒤에 원본을 교체할 수 있습니다.": [
+    "You can replace the source once the job finishes.",
+    "任务完成后即可更换原图。",
+    "処理が完了すると元画像を差し替えられます。"
+  ],
+  "작업이 끝난 뒤에 파일을 열 수 있습니다.": [
+    "You can open the file once the task finishes.",
+    "任务完成后即可打开文件。",
+    "作業が終わるとファイルを開けます。"
+  ],
+  "잘못된 요청 ID입니다.": ["Invalid request ID.", "请求 ID 无效。", "リクエスト ID が無効です。"],
+  "장": [" images", "张", "枚"],
+  "장 선택 완료": [" images selected", "张已选", "枚選択済み"],
+  "장)": [" images)", "张）", "枚）"],
+  "장면": ["Scene", "场景", "シーン"],
+  "장면 객체": ["Scene objects", "场景对象", "シーン内のオブジェクト"],
+  "장면 분석 응답 형식이 올바르지 않습니다. 다시 시도하세요.": [
+    "Invalid scene analysis response. Try again.",
+    "场景分析响应格式无效。请重试。",
+    "シーン分析の応答形式が不正です。再度お試しください。"
+  ],
+  "장면 원근": ["Scene perspective", "场景透视", "シーンの遠近感"],
+  "장면 원근 분석": ["Analyze scene perspective", "分析场景透视", "シーンの遠近感を分析"],
+  "장면에 객체를 추가하세요": [
+    "Add objects to the scene",
+    "请向场景添加对象",
+    "シーンにオブジェクトを追加してください"
+  ],
+  "재료": ["Materials", "材料", "素材"],
+  "재료·색감·분위기만 참고하고 형태는 따르지 않습니다. 최대 4장.": [
+    "Reference only the materials, colors and mood, ignoring form. Up to 4 images.",
+    "仅参考材质、色彩和氛围，忽略形体。最多 4 张。",
+    "形状を除き、素材・色調・雰囲気のみを参照します。最大4枚。"
+  ],
+  "재료·색감·분위기만 참고합니다. 구도 가이드 사용 중에는 최대 3장까지 전달됩니다.": [
+    "References for materials, colors and mood only. With a framing guide, up to 3 images are sent.",
+    "仅参考材质、色彩和氛围。启用构图参考时最多发送 3 张。",
+    "素材、色、雰囲気のみを参考にします。構図ガイド使用時は最大3枚送信します。"
+  ],
+  "재료·색감만 참고합니다. 최대 3장.": [
+    "References for materials and colors only. Up to 3 images.",
+    "仅参考材质和色彩，最多 3 张。",
+    "素材と色のみを参考にします。最大3枚。"
+  ],
+  "재생": ["Play", "播放", "再生"],
+  "재생성용 프롬프트": ["Prompt for regeneration", "重新生成用提示词", "再生成用プロンプト"],
+  "재질": ["Material", "材质", "素材"],
+  "재질 변경": ["Change material", "更换材质", "素材を変更"],
+  "저장": ["Save", "保存", "保存"],
+  "저장 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.": [
+    "Not enough storage. Free up space and try again.",
+    "存储空间不足。请释放空间后重试。",
+    "空き容量が不足しています。容量を確保してから再度お試しください。"
+  ],
+  "저장 실패 · 다시 저장": ["Save failed · Retry", "保存失败 · 重新保存", "保存失敗・再保存"],
+  "저장 위치를 확인하세요.": [
+    "Check the save location.",
+    "请检查保存位置。",
+    "保存先を確認してください。"
+  ],
+  "저장 중…": ["Saving…", "正在保存…", "保存中…"],
+  "저장 창이 닫혔습니다.": [
+    "Save dialog closed.",
+    "保存窗口已关闭。",
+    "保存ダイアログが閉じられました。"
+  ],
+  "저장된 분석 기록": ["Saved analyses", "已保存的分析", "保存済みの分析履歴"],
+  "저장된 생성 설정을 불러오지 못했습니다.": [
+    "Couldn’t load saved generation settings.",
+    "无法加载已保存的生成设置。",
+    "保存した生成設定を読み込めませんでした。"
+  ],
+  "저장된 생성 설정을 찾지 못했습니다.": [
+    "Couldn’t find saved generation settings.",
+    "找不到已保存的生成设置。",
+    "保存した生成設定が見つかりません。"
+  ],
+  "저장된 키 없음": ["No saved key", "未保存密钥", "保存済みのキーなし"],
+  "저장됨{0}": ["Saved{0}", "已保存{0}", "保存済み{0}"],
+  "저장을 완료하지 못했습니다.": [
+    "Couldn’t finish saving.",
+    "无法完成保存。",
+    "保存を完了できませんでした。"
+  ],
+  "저장하지 못했습니다.": ["Couldn’t save.", "保存失败。", "保存できませんでした。"],
+  "저장하지 않은 레이어와 환경 설정은 사라집니다.": [
+    "Unsaved layers and environment settings will be lost.",
+    "未保存的图层和环境设置将丢失。",
+    "未保存のレイヤーと環境設定は失われます。"
+  ],
+  "저장할 API 키를 입력하세요.": [
+    "Enter the API key to save.",
+    "请输入要保存的 API 密钥。",
+    "保存するAPIキーを入力してください。"
+  ],
+  "저장할 레이어 프로젝트 정보가 올바르지 않습니다.": [
+    "Invalid layer project data for saving.",
+    "要保存的图层项目数据无效。",
+    "保存するレイヤープロジェクトの情報が正しくありません。"
+  ],
+  "적벽돌": ["Red brick", "红砖", "赤レンガ"],
+  "전경": ["Foreground", "前景", "前景"],
+  "전경 프레이밍": ["Foreground framing", "前景框景", "前景で縁取る"],
+  "전달된 카메라 구도 설정을 읽지 못했습니다.": [
+    "Couldn’t read the supplied camera composition settings.",
+    "无法读取传入的相机构图设置。",
+    "引き継いだカメラの構図設定を読み込めませんでした。"
+  ],
+  "전송 제외": ["Exclude from request", "不发送", "送信しない"],
+  "전체": ["All", "全部", "すべて"],
+  "전체 기간 · 생성 장수": [
+    "All time · Images generated",
+    "全部时间 · 生成张数",
+    "全期間・生成枚数"
+  ],
+  "전체 보기": ["View all", "查看全部", "すべて表示"],
+  "전체 보기 (": ["View all (", "查看全部 (", "すべて表示 ("],
+  "전체 이미지": ["All images", "全部图像", "すべての画像"],
+  "점경": ["Entourage", "配景", "添景"],
+  "정렬": ["Sort", "排序", "並べ替え"],
+  "정면": ["Front", "正面", "正面"],
+  "정면 우 45°": ["Front right 45°", "右前方 45°", "右前方45°"],
+  "정면 좌 45°": ["Front left 45°", "左前方 45°", "左前方45°"],
+  "정면으로": ["Face front", "转至正面", "正面へ"],
+  "정보": ["About", "关于", "情報"],
+  "정사영": ["Orthographic", "正投影", "正投影"],
+  "제거": ["Remove", "移除", "削除"],
+  "제거·교체": ["Remove & replace", "移除与替换", "削除・置換"],
+  "제주 바닷가 카페. 현무암 벽과 둥근 지붕, 바다를 향해 열린 대형 개구부.": [
+    "A seaside café on Jeju Island with basalt walls, a rounded roof and a wide opening facing the sea.",
+    "济州岛海边的咖啡馆，玄武岩墙、弧形屋顶和面朝大海的大开口。",
+    "済州島の海辺のカフェ。玄武岩の壁、丸い屋根、海に向かって開いた大きな開口部。"
+  ],
+  "조감": ["Bird’s-eye view", "鸟瞰", "鳥瞰"],
+  "조감도": ["Bird’s-eye view", "鸟瞰图", "鳥瞰図"],
+  "조건에 맞는 결과가 없습니다": [
+    "No matching results",
+    "没有符合条件的结果",
+    "条件に一致する結果がありません"
+  ],
+  "조건에 맞는 작업물이 없습니다.": [
+    "No works match your filters.",
+    "没有符合条件的作品。",
+    "条件に合う作品がありません。"
+  ],
+  "조경": ["Landscaping", "景观", "植栽"],
+  "조경 추가": ["Add landscaping", "添加景观", "植栽を追加"],
+  "조경·수목": ["Landscaping & trees", "景观与树木", "植栽・樹木"],
+  "조경도 지우기": ["Also remove landscaping", "同时移除绿化", "植栽も消去"],
+  "조금 넓게": ["Slightly wider", "稍宽", "やや広め"],
+  "조명 모드": ["Lighting mode", "光照模式", "照明モード"],
+  "조명·날씨": ["Lighting & weather", "光照与天气", "照明・天気"],
+  "조명·분위기": ["Lighting & mood", "光照与氛围", "照明・雰囲気"],
+  "조명·시간": ["Lighting & time", "光照与时间", "照明・時間"],
+  "종교시설": ["Religious building", "宗教建筑", "宗教施設"],
+  "좌 45°": ["Left 45°", "左侧 45°", "左45°"],
+  "좌드래그 회전": ["Left-drag to rotate", "按住左键拖动旋转", "左ドラッグで回転"],
+  "좌우 방향키: 방위, 상하 방향키: 높이, 더하기·빼기: 거리, 대괄호: 렌즈": [
+    "Left/right: azimuth, up/down: height, plus/minus: distance, brackets: lens",
+    "左右键：方位，上下键：高度，加减键：距离，方括号：镜头",
+    "左右キー：方位、上下キー：高さ、＋/－：距離、角括弧：レンズ"
+  ],
+  "좌측면": ["Left side", "左侧面", "左側面"],
+  "주간 한도": ["Weekly limit", "每周限额", "週間上限"],
+  "주백색": ["Neutral white", "中性白", "昼白色"],
+  "주변 포함": ["Include surroundings", "包含周边环境", "周辺を含む"],
+  "주변 환경": ["Surroundings", "周边环境", "周辺環境"],
+  "주변광": ["Ambient light", "环境光", "環境光"],
+  "주소가 바뀌었거나 없어진 화면입니다. 왼쪽 도구 레일이나 Ctrl+K로 원하는 도구를 여세요.": [
+    "This page has moved or no longer exists. Open a tool from the left sidebar or press Ctrl+K.",
+    "此页面已移动或不存在。请从左侧工具栏打开所需工具，或按 Ctrl+K。",
+    "このページは移動または削除されました。左のツールバーまたは Ctrl+K でツールを開いてください。"
+  ],
+  "중간": ["Medium", "中等", "中"],
+  "중경": ["Middle ground", "中景", "中景"],
+  "중앙 대칭": ["Centered symmetry", "居中对称", "中央対称"],
+  "지금 배경 복원": ["Restore background now", "立即修复背景", "今すぐ背景を復元"],
+  "지금 보이는 구도를 1536px PNG로 저장": [
+    "Save the current view as a 1536 px PNG",
+    "将当前构图保存为 1536 像素的 PNG",
+    "現在の構図を1536pxの PNG で保存"
+  ],
+  "지금은 모델을 불러올 수 없습니다. 진행 중인 작업이 끝난 뒤 다시 놓아 주세요.": [
+    "Cannot load a model now. Drop it again after the current job finishes.",
+    "暂时无法加载模型。请在当前任务完成后重新拖放。",
+    "現在はモデルを読み込めません。作業完了後にもう一度ドロップしてください。"
+  ],
+  "지면": ["Ground", "地面", "地面"],
+  "지면 가까이": ["Near ground", "贴近地面", "地面すれすれ"],
+  "지면 가까이에서 올려다보기": [
+    "Look up from near ground level",
+    "贴近地面仰视",
+    "地面近くから見上げる"
+  ],
+  "지붕": ["Roof", "屋顶", "屋根"],
+  "지붕과 나뭇가지 등 위를 향한 표면에 겨울 눈이 자연스럽게 소복이 쌓이게 해 주세요.": [
+    "Add a soft, natural layer of winter snow on upward-facing surfaces such as roofs and tree branches.",
+    "让屋顶、树枝等朝上的表面自然地覆上一层松软的冬雪。",
+    "屋根や木の枝など上向きの面に、冬の雪が自然にふんわり積もるようにしてください。"
+  ],
+  "지우개": ["Eraser", "橡皮擦", "消しゴム"],
+  "지우기": ["Clear", "清除", "クリア"],
+  "지울 영역이 없어 배경 복원을 건너뛰었습니다.": [
+    "Skipped background restoration because there was nothing to erase.",
+    "没有可擦除的区域，已跳过背景修复。",
+    "消去する領域がないため、背景の復元をスキップしました。"
+  ],
+  "지원 안 됨": ["Unsupported", "不支持", "非対応"],
+  "지원하지 않는 API 공급자입니다.": [
+    "Unsupported API provider.",
+    "不支持此 API 提供商。",
+    "未対応の API プロバイダーです。"
+  ],
+  "지원하지 않는 갤러리 백업 형식입니다.": [
+    "Unsupported gallery backup format.",
+    "不支持此图库备份格式。",
+    "未対応のギャラリーバックアップ形式です。"
+  ],
+  "지원하지 않는 내장 리소스 형식입니다.": [
+    "Unsupported embedded resource format.",
+    "不支持此内嵌资源格式。",
+    "非対応の埋め込みリソース形式です。"
+  ],
+  "지원하지 않는 분해 작업 파일 형식입니다.": [
+    "Unsupported layer separation file format.",
+    "不支持此图层拆分文件格式。",
+    "対応していないレイヤー分解ファイル形式です。"
+  ],
+  "지원하지 않는 이미지 형식입니다.": [
+    "Unsupported image format.",
+    "不支持此图像格式。",
+    "非対応の画像形式です。"
+  ],
+  "지평선과 눈높이 분석": [
+    "Analyze horizon and eye level",
+    "分析地平线和视平线",
+    "地平線と目線の高さを分析"
+  ],
+  "지평선과 눈높이를 찾았습니다. 배치 크기에 바로 반영됩니다.": [
+    "Horizon and eye height detected. Placement sizes now reflect both.",
+    "已检测到地平线和视点高度，并用于计算放置尺寸。",
+    "地平線と目の高さを検出し、配置サイズに反映しました。"
+  ],
+  "직접 API 연결은 Windows에서 지원합니다.": [
+    "Direct API connections are supported on Windows.",
+    "Windows 支持直接连接 API。",
+    "API への直接接続は Windows で利用できます。"
+  ],
+  "진행 모델": ["Agent model", "执行模型", "実行モデル"],
+  "진행 중인 작업": ["Active jobs", "进行中的任务", "進行中の作業"],
+  "차가운 겨울 아침, 거리와 눈앞에 크기가 다른 눈송이가 내립니다.": [
+    "On a cold winter morning, snowflakes of different sizes fall in the street and in the foreground.",
+    "寒冷的冬日清晨，大小不一的雪花飘落在街道上和眼前。",
+    "寒い冬の朝、通りにも目の前にも大小の雪が舞います。"
+  ],
+  "차량": ["Vehicles", "车辆", "車両"],
+  "차트": ["Chart", "图表", "グラフ"],
+  "참고 사진 선택": ["Choose reference photo", "选择参考照片", "参考写真を選択"],
+  "참고 사진에서 구도 가져오기": [
+    "Import composition from reference photo",
+    "从参考照片导入构图",
+    "参考写真から構図を取り込む"
+  ],
+  "참고 사진에서 구도를 가져왔습니다: {0}": [
+    "Applied composition from the reference photo: {0}",
+    "已从参考照片导入构图：{0}",
+    "参考写真から構図を取り込みました：{0}"
+  ],
+  "참고 사진에서 구도를 일부 가져왔습니다{0}{1}": [
+    "Imported part of the reference photo’s composition{0}{1}",
+    "已导入参考照片的部分构图信息{0}{1}",
+    "参照写真の構図を一部取り込みました{0}{1}"
+  ],
+  "참고 사진의 양식·구도를 추출해 새 설계 의도와 섞어 다시 생성합니다.": [
+    "Extract style and framing from a reference photo and combine them with a new design brief to regenerate the image.",
+    "提取参考照片的风格和构图，结合新设计意图重新生成。",
+    "参考写真の様式と構図を抽出し、新しい設計意図と組み合わせて再生成します。"
+  ],
+  "참조 {0}": ["Reference {0}", "参考图 {0}", "参照 {0}"],
+  "참조 이미지 {0} 제거": ["Remove reference image {0}", "移除参考图像 {0}", "参照画像{0}を削除"],
+  "참조 이미지 준비 중…": ["Preparing reference images…", "正在准备参考图像…", "参照画像を準備中…"],
+  "참조 이미지는 최대 {0}장입니다.": [
+    "You can add up to {0} reference images.",
+    "最多可添加 {0} 张参考图像。",
+    "参照画像は最大{0}枚です。"
+  ],
+  "참조 이미지는 최대 {0}장입니다. 넘친 이미지는 추가하지 않았습니다.": [
+    "You can add up to {0} reference images. Extra images were skipped.",
+    "最多可添加 {0} 张参考图。已跳过超出数量的图片。",
+    "参照画像は最大{0}枚です。超過分は追加されませんでした。"
+  ],
+  "참조 이미지를 읽지 못했습니다.": [
+    "Couldn’t read the reference image.",
+    "无法读取参考图像。",
+    "参照画像を読み込めませんでした。"
+  ],
+  "참조 이미지를 준비하는 중입니다": [
+    "Preparing reference images",
+    "正在准备参考图像",
+    "参照画像を準備中"
+  ],
+  "창 동작({0})이 실패했습니다.": [
+    "Window action failed ({0}).",
+    "窗口操作失败（{0}）。",
+    "ウィンドウ操作（{0}）に失敗しました。"
+  ],
+  "창 상태를 읽지 못했습니다.": [
+    "Couldn’t read window state.",
+    "无法读取窗口状态。",
+    "ウィンドウの状態を取得できませんでした。"
+  ],
+  "창문": ["Windows", "窗户", "窓"],
+  "창문 불빛": ["Window light", "窗户灯光", "窓明かり"],
+  "창문 전부": ["All windows", "所有窗户", "すべての窓"],
+  "창호 변경": ["Replace windows and doors", "更换门窗", "建具を変更"],
+  "찾기": ["Find", "查找", "検索"],
+  "찾는 중… 취소": ["Searching… Cancel", "正在查找… 取消", "検出中… キャンセル"],
+  "찾는 중입니다.": ["Searching…", "正在查找…", "検索中…"],
+  "찾는 화면이 없습니다": ["Page not found", "找不到该页面", "画面が見つかりません"],
+  "찾은 영역": ["Detected regions", "找到的区域", "検出した領域"],
+  "찾은 영역 {0}개를 마스크에 추가했습니다.": [
+    "Added {0} detected regions to the mask.",
+    "已将检测到的 {0} 个区域添加至蒙版。",
+    "検出した{0}個の領域をマスクに追加しました。"
+  ],
+  "찾은 영역 {0}개를 마스크에서 뺐습니다.": [
+    "Removed {0} detected regions from the mask.",
+    "已从蒙版中移除 {0} 个识别区域。",
+    "検出した{0}領域をマスクから除外しました。"
+  ],
+  "찾은 영역 — 눌러서 선택·해제": [
+    "Detected regions — click to select or deselect",
+    "已找到的区域 — 点击可选择或取消选择",
+    "検出した領域 — クリックで選択・解除"
+  ],
+  "찾을 대상을 입력하세요.": [
+    "Enter what to find.",
+    "请输入要查找的对象。",
+    "探す対象を入力してください。"
+  ],
+  "찾을 영역": ["Region to find", "要查找的区域", "検出する領域"],
+  "채도": ["Saturation", "饱和度", "彩度"],
+  "채도를 낮춘 흐린 하늘 아래 비가 비스듬히 내립니다.": [
+    "Rain falls at an angle under muted, overcast skies.",
+    "低饱和度的阴天下，雨丝斜落。",
+    "彩度を抑えた曇り空の下、斜めに雨が降ります。"
+  ],
+  "처리 중…": ["Processing…", "处理中…", "処理中…"],
+  "처음 사용한다면 공식 페이지에서 키를 발급받아 여기에 저장하세요. API 사용량에는 공급자의 요금과 한도가 적용됩니다.": [
+    "To get started, get a key from the official site and save it here. Your provider’s API rates and limits apply.",
+    "首次使用时，请在官网获取密钥并保存在此处。API 用量受提供商的费率和限额约束。",
+    "初めての方は公式サイトでキーを取得し、ここに保存してください。API の利用には提供元の料金と上限が適用されます。"
+  ],
+  "첨부 이미지는 합계 64 MiB 이하만 사용할 수 있습니다.": [
+    "Attached images must total 64 MiB or less.",
+    "所附图像总大小不能超过 64 MiB。",
+    "添付画像は合計64 MiB以内にしてください。"
+  ],
+  "첨부 해제": ["Detach", "取消附加", "添付を解除"],
+  "첫 레이어는 배경이고 이후에는 고유한 프랍이 필요합니다.": [
+    "The first layer must be the background, followed by distinct props.",
+    "第一层必须是背景，之后的每层必须是不同的物件。",
+    "最初のレイヤーを背景にし、以降はそれぞれ異なる小物にしてください。"
+  ],
+  "첫 이미지를 만들어 보세요": [
+    "Create your first image",
+    "生成第一张图像",
+    "最初の画像を作成しましょう"
+  ],
+  "초기화": ["Reset", "重置", "リセット"],
+  "초안": ["Draft", "草稿", "ドラフト"],
+  "초안의 설계 의도와 설정을 복원했습니다. 사용했던 참조 사진과 사진 가이드는 다시 첨부하세요.": [
+    "Restored the draft’s design intent and settings. Reattach reference photos and photo guides.",
+    "已恢复草稿中的设计意图和设置。请重新添加参考照片与构图引导图。",
+    "下書きの設計意図と設定を復元しました。参照写真と写真ガイドをもう一度添付してください。"
+  ],
+  "최근 14일 생성량": [
+    "Images generated in the last 14 days",
+    "近 14 天生成量",
+    "過去14日間の生成数"
+  ],
+  "최근 30일": ["Last 30 days", "最近 30 天", "過去30日間"],
+  "최근 7일": ["Last 7 days", "最近 7 天", "過去7日間"],
+  "최근 레이어 프로젝트 이어하기": [
+    "Resume recent layer project",
+    "继续最近的图层项目",
+    "最近のレイヤープロジェクトを再開"
+  ],
+  "최근 만든 작업물에서 바로 열기": ["Open recent work", "直接打开近期作品", "最近の作品から開く"],
+  "최근 분석 리포트": ["Recent analysis reports", "近期分析报告", "最近の分析レポート"],
+  "최근 분해 프로젝트 바로 열기": [
+    "Open a recent layer project",
+    "打开最近的分层项目",
+    "最近の分解プロジェクトを開く"
+  ],
+  "최근 작업": ["Recent work", "最近的工作", "最近の作業"],
+  "최근 작업물 {0} 열기 · {1}": [
+    "Open recent work {0} · {1}",
+    "打开最近的作品 {0} · {1}",
+    "最近の作品 {0} を開く・{1}"
+  ],
+  "최근 작업을 불러오지 못했습니다.": [
+    "Could not load recent work.",
+    "无法加载最近的工作。",
+    "最近の作業を読み込めませんでした。"
+  ],
+  "최근 작업이 없습니다.": ["No recent tasks.", "暂无最近任务。", "最近の作業はありません。"],
+  "최대": ["Max", "最大", "最大"],
+  "최대화": ["Maximize", "最大化", "最大化"],
+  "최소화": ["Minimize", "最小化", "最小化"],
+  "최신순": ["Newest first", "最新优先", "新しい順"],
+  "최전경 100%": ["Foreground 100%", "最前景 100%", "最前面 100%"],
+  "추가": ["Add", "添加", "追加"],
+  "추가 분리": ["Separate more", "进一步分离", "追加で分離"],
+  "추가 분리할 프랍": ["Additional props to isolate", "需额外分离的物件", "追加で分離する小物"],
+  "추가 지시": ["Additional instructions", "补充指令", "追加指示"],
+  "추가 프랍 {0}": ["Extra prop {0}", "附加道具 {0}", "追加の小物 {0}"],
+  "추가 환경 지시": ["Additional environment instructions", "补充环境指令", "環境の追加指示"],
+  "추론 강도": ["Reasoning effort", "推理强度", "推論の強度"],
+  "추천 워크플로": ["Suggested workflows", "推荐工作流", "おすすめのワークフロー"],
+  "추출된 카메라·구도": [
+    "Detected camera & composition",
+    "提取的相机和构图",
+    "抽出したカメラ・構図"
+  ],
+  "축소 크기가 올바르지 않습니다.": [
+    "Invalid resize dimensions.",
+    "缩放尺寸无效。",
+    "縮小サイズが正しくありません。"
+  ],
+  "출력": ["Output", "输出", "出力"],
+  "출력 비율은 원본에 맞춥니다 (≈ {0}).": [
+    "Output matches the original aspect ratio (≈ {0}).",
+    "输出比例与原图一致（约 {0}）。",
+    "出力比率は元画像に合わせます（約 {0}）。"
+  ],
+  "취소": ["Cancel", "取消", "キャンセル"],
+  "취소됨": ["Canceled", "已取消", "キャンセル済み"],
+  "취소를 요청했습니다.": ["Cancellation requested.", "已请求取消。", "キャンセルを要求しました。"],
+  "칠한 그대로": ["As painted", "按涂抹范围", "塗った範囲のみ"],
+  "칠한 부분에 잎이 무성한 큰 활엽수를 추가해줘.": [
+    "Add a large broadleaf tree with lush foliage in the painted area.",
+    "在涂抹区域添加一棵枝叶茂盛的大型阔叶树。",
+    "塗った範囲に葉が生い茂る大きな広葉樹を追加してください。"
+  ],
+  "칠한 부분을 바닥부터 천장까지 이어지는 큰 통창으로 바꿔줘.": [
+    "Replace the painted area with a large floor-to-ceiling window.",
+    "将涂抹区域换成一整面落地窗。",
+    "塗った範囲を床から天井までの大きな一枚窓に変えてください。"
+  ],
+  "칠한 부분을 옅은 구름이 있는 맑고 극적인 하늘로 바꿔줘.": [
+    "Replace the painted area with a striking clear sky and wispy clouds.",
+    "将涂抹区域替换为晴朗、富有层次的天空，点缀几缕薄云。",
+    "塗った部分を、薄雲が浮かぶ印象的な青空に変えてください。"
+  ],
+  "칠한 부분의 물체를 지우고 주변 배경으로 자연스럽게 채워줘.": [
+    "Remove the object in the painted area and blend in the surrounding background.",
+    "移除涂抹区域内的物体，用周围的背景自然填补。",
+    "塗った部分の物体を消して、周囲の背景で自然に埋めてください。"
+  ],
+  "칠한 부분의 재질을 따뜻한 톤의 세로 목재 루버로 바꿔줘.": [
+    "Change the painted area to warm-toned vertical timber louvers.",
+    "将涂抹区域的材质改为暖色调的竖向木百叶。",
+    "塗った範囲の素材を暖色系の縦型木製ルーバーに変えてください。"
+  ],
+  "칠한 영역 다시 그리기": ["Redraw painted area", "重绘涂抹区域", "塗った範囲を再描画"],
+  "칠한 영역에 무엇을 할지 구체적으로 적으세요. 예) '이 창을 아치형 목재 창호로 바꿔줘'": [
+    "Describe how to edit the painted area, e.g. “Replace this window with an arched wooden window.”",
+    "请具体说明如何修改涂抹区域，例如“将这扇窗换成拱形木窗”。",
+    "塗った範囲の変更内容を具体的に入力してください。例「この窓をアーチ形の木製窓に替えて」"
+  ],
+  "침엽수": ["Conifer", "针叶树", "針葉樹"],
+  "카메라": ["Camera", "相机", "カメラ"],
+  "카메라 3D 궤도 뷰어: {0}": [
+    "3D camera orbit viewer: {0}",
+    "3D 环绕相机视图：{0}",
+    "3Dカメラ軌道ビューアー：{0}"
+  ],
+  "카메라 거리 {0} · 기울기 {1}°": [
+    "Camera distance {0} · Tilt {1}°",
+    "相机距离 {0} · 倾角 {1}°",
+    "カメラ距離 {0}・傾き {1}°"
+  ],
+  "카메라 구도": ["Camera framing", "相机构图", "カメラ構図"],
+  "카메라 구도 추출 응답 형식이 올바르지 않습니다. 다시 시도하세요.": [
+    "Invalid response format for camera composition extraction. Try again.",
+    "相机构图提取的响应格式无效，请重试。",
+    "カメラ構図抽出の応答形式が無効です。再度お試しください。"
+  ],
+  "카메라 눈높이": ["Camera eye level", "相机视点高度", "カメラの目線の高さ"],
+  "카메라 이동 (실험적)": [
+    "Move camera (experimental)",
+    "移动相机（实验性）",
+    "カメラ移動（試験機能）"
+  ],
+  "카메라 추출": ["Extract camera settings", "提取相机设置", "カメラ設定を抽出"],
+  "카메라: {0}": ["Camera: {0}", "相机：{0}", "カメラ：{0}"],
+  "카메라·구도": ["Camera & composition", "相机与构图", "カメラ・構図"],
+  "카메라·구도 변환": ["Change camera & framing", "更改相机与构图", "カメラ・構図を変更"],
+  "카메라·구도를 가져왔습니다: {0}": [
+    "Camera and composition imported: {0}",
+    "已导入相机和构图：{0}",
+    "カメラと構図を読み込みました：{0}"
+  ],
+  "카페·상업": ["Café / Retail", "咖啡馆·商业", "カフェ・商業施設"],
+  "캔버스를 눌러 광원을 추가하고, 마커를 끌거나 방향키로 이동하세요.": [
+    "Click the canvas to add a light. Drag its marker or use the arrow keys to move it.",
+    "点击画布添加光源，拖动标记或使用方向键移动。",
+    "キャンバスをクリックして光源を追加し、マーカーをドラッグするか矢印キーで移動します。"
+  ],
+  "캔버스에 광원 찍기": ["Place light on canvas", "在画布上放置光源", "キャンバスに光源を配置"],
+  "캔버스에서 끌어 이동": [
+    "Drag on the canvas to move",
+    "在画布上拖动以移动",
+    "キャンバス上でドラッグして移動"
+  ],
+  "캡처 도중 그래픽 연결이 변경되었습니다. 다시 시도하세요.": [
+    "The graphics connection changed during capture. Try again.",
+    "捕获期间图形连接发生变化。请重试。",
+    "キャプチャ中にグラフィックス接続が変わりました。再度お試しください。"
+  ],
+  "컨셉 스케치": ["Concept sketch", "概念草图", "コンセプトスケッチ"],
+  "컨트롤 맵": ["Control map", "控制图", "制御マップ"],
+  "컨트롤 맵 계산 중…": ["Computing control map…", "正在计算控制图…", "制御マップを計算中…"],
+  "컨트롤 맵 준비 중": ["Preparing control map", "正在准备控制图", "制御マップを準備中"],
+  "컨트롤 맵을 만들지 못했습니다.": [
+    "Couldn’t create control map.",
+    "无法创建控制图。",
+    "制御マップを作成できませんでした。"
+  ],
+  "컨트롤 맵을 만들지 못했습니다. 다른 이미지로 다시 시도하세요.": [
+    "Couldn’t create a control map. Try a different image.",
+    "无法生成控制图，请换一张图片重试。",
+    "制御マップを作成できませんでした。別の画像でお試しください。"
+  ],
+  "컨트롤 맵을 준비 중입니다.": [
+    "Preparing control map.",
+    "正在准备控制图。",
+    "制御マップを準備中です。"
+  ],
+  "컨트롤 유형": ["Control type", "控制类型", "制御タイプ"],
+  "켜면 아래 뷰·건물 유형·양식·조명 프리셋을 무시합니다.": [
+    "When on, the view, building type, style and lighting presets below are ignored.",
+    "启用后将忽略下方的视角、建筑类型、风格和光照预设。",
+    "オンにすると、下のビュー・建物の種類・様式・照明プリセットを無視します。"
+  ],
+  "켜면 칠하지 않은 픽셀은 원본 그대로 두고 칠한 영역만 결과로 교체합니다.": [
+    "When enabled, only the painted area is replaced. Unpainted pixels stay unchanged.",
+    "开启后只替换涂抹区域，未涂抹的像素保持原样。",
+    "オンにすると、塗った範囲だけを結果で置き換え、塗っていない画素は元のまま残します。"
+  ],
+  "켜짐": ["On", "已开启", "オン"],
+  "코르텐강": ["Corten steel", "耐候钢", "コールテン鋼"],
+  "크게": ["Large", "大", "大"],
+  "크게 보기": ["Enlarge", "放大查看", "拡大表示"],
+  "크기": ["Size", "尺寸", "サイズ"],
+  "크기 R": ["Scale R", "缩放 R", "拡大縮小 R"],
+  "클레이": ["Clay", "白模", "クレイ"],
+  "클레이 렌더": ["Clay render", "白模渲染", "クレイレンダー"],
+  "클릭해 꼭짓점을 찍고 첫 점을 다시 누르거나 Enter로 닫으면 영역이 칠해집니다. Backspace 마지막 점 지우기 · Esc 취소": [
+    "Click to add vertices. Click the first point again or press Enter to close and fill the area. Backspace removes the last point · Esc cancels",
+    "点击添加顶点，再次点击起点或按 Enter 闭合并填充区域。Backspace 删除上一点 · Esc 取消",
+    "クリックで頂点を追加し、最初の点を再度クリックするか Enter で閉じると範囲を塗りつぶします。Backspace で最後の点を削除・Esc でキャンセル"
+  ],
+  "클립보드에 복사하지 못했습니다.": [
+    "Couldn’t copy to clipboard.",
+    "无法复制到剪贴板。",
+    "クリップボードにコピーできませんでした。"
+  ],
+  "키 상태 다시 확인": ["Recheck key status", "重新检查密钥状态", "キーの状態を再確認"],
+  "키 저장소를 확인하지 못했습니다. 설정에서 다시 확인하거나 연결 방식을 구독 CLI로 선택하세요.": [
+    "Couldn’t check key storage. Retry in Settings or switch to the subscription CLI.",
+    "无法检查密钥存储。请在设置中重试或改用订阅版 CLI。",
+    "キーの保存先を確認できませんでした。設定で再確認するか、接続方法をサブスクリプション用 CLI に変更してください。"
+  ],
+  "키 확인 실패": ["Key check failed", "密钥验证失败", "キーの確認に失敗"],
+  "키 확인 중": ["Checking key", "正在检查密钥", "キーを確認中"],
+  "키 확인을 완료할 수 없습니다.": [
+    "Can’t complete key verification.",
+    "无法完成密钥验证。",
+    "キーの確認を完了できません。"
+  ],
+  "키를 저장했습니다. 연결 테스트로 확인하세요.": [
+    "Key saved. Test the connection to verify it.",
+    "密钥已保存。请测试连接以验证。",
+    "キーを保存しました。接続テストで確認してください。"
+  ],
+  "타임라인 시각": ["Timeline time", "时间轴时刻", "タイムラインの時刻"],
+  "탑다운": ["Top-down", "俯视", "真上"],
+  "테마": ["Theme", "主题", "テーマ"],
+  "테마 선택을 저장할 수 없어 이 세션에서만 유지합니다.": [
+    "Couldn’t save the theme. It applies only to this session.",
+    "无法保存主题选择，仅在本次会话中生效。",
+    "テーマを保存できないため、今回のセッションにのみ適用します。"
+  ],
+  "테스트 중…": ["Testing…", "正在测试…", "テスト中…"],
+  "텍스처 {0}개({1})를 찾지 못해 흰색으로 표시합니다. 모델과 함께 선택하면 반영됩니다.": [
+    "{0} missing textures ({1}) appear white. Select them together with the model to display them.",
+    "未找到 {0} 个纹理（{1}），暂以白色显示。请与模型一起选择这些文件以应用纹理。",
+    "テクスチャ{0}件（{1}）が見つからないため白で表示します。モデルと一緒に選択すると反映されます。"
+  ],
+  "텍스처 버퍼를 찾지 못했습니다.": [
+    "Couldn’t find the texture buffer.",
+    "找不到纹理缓冲区。",
+    "テクスチャバッファが見つかりません。"
+  ],
+  "텍스처 이미지 경로와 버퍼가 중복 지정되었습니다.": [
+    "Texture specifies both an image path and a buffer.",
+    "纹理同时指定了图像路径和缓冲区。",
+    "テクスチャ画像のパスとバッファが両方指定されています。"
+  ],
+  "텍스처 이미지를 읽을 수 없습니다. PNG/JPEG/WebP 형식을 확인하세요.": [
+    "Can’t read the texture image. Check that it’s a PNG, JPEG or WebP file.",
+    "无法读取纹理图片，请确认格式为 PNG、JPEG 或 WebP。",
+    "テクスチャ画像を読み込めません。PNG、JPEG、WebP のいずれかを確認してください。"
+  ],
+  "텍스처 해상도 합계가 너무 큽니다.": [
+    "Total texture resolution is too high.",
+    "纹理总分辨率过高。",
+    "テクスチャの合計解像度が高すぎます。"
+  ],
+  "텍스처·.bin·.mtl 파일이 따로 있으면 모델과 함께 선택하세요. 뷰포트에 끌어다 놓아도 됩니다.": [
+    "Select separate textures, .bin and .mtl files with the model. You can also drop them into the viewport.",
+    "如有单独的纹理、.bin 或 .mtl 文件，请与模型一起选择。也可拖放到视口中。",
+    "テクスチャ、.bin、.mtl が別ファイルの場合はモデルと一緒に選択してください。ビューポートにもドロップできます。"
+  ],
+  "텍스처를 이미지 파일로 함께 선택하세요.": [
+    "Include the texture image files in your selection.",
+    "请一并选择纹理图像文件。",
+    "テクスチャの画像ファイルも選択してください。"
+  ],
+  "텍스트": ["Text", "文本", "テキスト"],
+  "텍스트 → 이미지": ["Text → Image", "文本 → 图像", "テキスト → 画像"],
+  "텍스트 → 이미지 — ArchiMaker": [
+    "Text → Image — ArchiMaker",
+    "文字 → 图像 — ArchiMaker",
+    "テキスト → 画像 — ArchiMaker"
+  ],
+  "텍스트 설정으로 새 장면 열기": [
+    "Open new scene with text settings",
+    "用文本设置打开新场景",
+    "テキスト設定で新しいシーンを開く"
+  ],
+  "텍스트·이미지·마스크·구조 제어로 건축 이미지를 생성하고 편집하는 AI 스튜디오": [
+    "AI studio for creating and editing architectural images with text, images, masks and structural guides",
+    "使用文字、图像、蒙版和结构控制来生成和编辑建筑图像的 AI 工作室",
+    "テキスト、画像、マスク、構造ガイドで建築画像を生成・編集する AI スタジオ"
+  ],
+  "텍스트→이미지": ["Text→Image", "文本→图像", "テキスト→画像"],
+  "텍스트로 건축 이미지 생성": [
+    "Generate architectural images from text",
+    "通过文本生成建筑图像",
+    "テキストから建築画像を生成"
+  ],
+  "텍스트로 생성": ["Generate from text", "从文本生成", "テキストから生成"],
+  "투명 배경이나 균일한 단색 배경을 찾지 못했습니다. 프랍을 다시 분리하세요.": [
+    "No transparent or solid-color background found. Isolate the prop again.",
+    "未找到透明或纯色背景。请重新分离道具。",
+    "透明または単色の背景が見つかりません。小物をもう一度分離してください。"
+  ],
+  "투명도 처리 중 ({0}/{1})": [
+    "Processing transparency ({0}/{1})",
+    "正在处理透明度（{0}/{1}）",
+    "透明度を処理中（{0}/{1}）"
+  ],
+  "투명한 프랍을 찾지 못했습니다. 이름을 구체적으로 입력해 다시 분리하세요.": [
+    "No transparent prop found. Specify the prop name more precisely and separate again.",
+    "未找到透明道具。请填写更具体的名称后重新分离。",
+    "透明な小物が見つかりません。名前を具体的に指定して、もう一度分離してください。"
+  ],
+  "투시": ["Perspective", "透视", "透視"],
+  "투시 방식": ["Perspective", "透视方式", "透視方式"],
+  "투시도·조감도": ["Perspective & aerial views", "透视图与鸟瞰图", "パース・鳥瞰図"],
+  "특징 요소": ["Key features", "特征元素", "特徴的な要素"],
+  "파라메트릭": ["Parametric", "参数化", "パラメトリック"],
+  "파빌리온": ["Pavilion", "展亭", "パビリオン"],
+  "파사드를 주변 풍경이 자연스럽게 비치는 반사 유리 커튼월로 바꾸고 기존 구조에 맞춰 멀리언을 배치해 주세요.": [
+    "Change the façade to a reflective glass curtain wall that naturally mirrors the surroundings. Align the mullions with the existing structure.",
+    "将立面改为自然映照周边景观的反射玻璃幕墙，按现有结构布置竖梃。",
+    "ファサードを周囲の景色が自然に映る反射ガラスのカーテンウォールに変更し、既存の構造に合わせて方立を配置してください。"
+  ],
+  "파일": ["File", "文件", "ファイル"],
+  "파일 구조": ["File structure", "文件结构", "ファイル構造"],
+  "파일 선택": ["Choose file", "选择文件", "ファイルを選択"],
+  "파일 선택 창이 닫혔습니다.": [
+    "File picker closed.",
+    "文件选择窗口已关闭。",
+    "ファイル選択画面が閉じられました。"
+  ],
+  "파일 저장": ["Save file", "保存文件", "ファイルに保存"],
+  "파일 확장자가 이미지 형식과 일치하지 않습니다.": [
+    "File extension does not match the image format.",
+    "文件扩展名与图像格式不符。",
+    "ファイルの拡張子が画像形式と一致しません。"
+  ],
+  "파일로 저장": ["Save to file", "保存为文件", "ファイルに保存"],
+  "파일로 저장했습니다.": ["Saved to file.", "已保存为文件。", "ファイルに保存しました。"],
+  "파일이 64MB를 넘습니다: {0}": [
+    "File exceeds 64 MB: {0}",
+    "文件超过 64 MB：{0}",
+    "ファイルが 64 MB を超えています：{0}"
+  ],
+  "페이지 크기는 양의 정수여야 합니다.": [
+    "Page size must be a positive integer.",
+    "每页数量必须为正整数。",
+    "ページサイズは正の整数で指定してください。"
+  ],
+  "편집": ["Edit", "编辑", "編集"],
+  "편집 영역": ["Edit area", "编辑区域", "編集範囲"],
+  "편집 영역 가이드 이미지가 필요합니다.": [
+    "An edit region guide image is required.",
+    "需要编辑区域引导图。",
+    "編集領域のガイド画像が必要です。"
+  ],
+  "편집 지시": ["Editing instructions", "编辑指令", "編集指示"],
+  "편집 지시를 입력하세요": ["Enter editing instructions", "输入编辑指令", "編集指示を入力"],
+  "편집으로": ["Go to editing", "前往编辑", "編集へ"],
+  "편집을 완료했습니다.": ["Edits complete.", "编辑完成。", "編集が完了しました。"],
+  "편집할 이미지": ["Image to edit", "待编辑图像", "編集する画像"],
+  "편집할 이미지를 올리세요": [
+    "Upload an image to edit",
+    "上传要编辑的图像",
+    "編集する画像をアップロード"
+  ],
+  "평면": ["Plan", "平面", "平面"],
+  "평면 나침반: 방위 {0}°, 화면 채움 {1}%. 좌우 방향키로 방위, 상하 방향키로 거리를 조절합니다.": [
+    "Plan compass: azimuth {0}°, frame coverage {1}%. Use left/right arrows for azimuth and up/down for distance.",
+    "平面罗盘：方位 {0}°，画面占比 {1}%。左右方向键调整方位，上下方向键调整距离。",
+    "平面コンパス：方位 {0}°、画面占有率 {1}%。左右の矢印キーで方位、上下で距離を調整します。"
+  ],
+  "평면도→3D": ["Floor plan → 3D", "平面图 → 3D", "平面図 → 3D"],
+  "포인트": ["Point", "点光源", "ポイント"],
+  "표": ["Table", "表格", "表"],
+  "표면을 거푸집 이음선과 미세한 기공이 자연스럽게 보이는 노출콘크리트로 바꿔 주세요.": [
+    "Change the surface to exposed concrete with natural formwork seams and fine pores.",
+    "将表面改为清水混凝土，自然呈现模板接缝和细微气孔。",
+    "表面を、型枠の継ぎ目や細かい気泡が自然に見える打ち放しコンクリートに変えてください。"
+  ],
+  "표시 방식": ["Display mode", "显示方式", "表示方法"],
+  "표시한 사람·차량과 조경을 지우고 그 뒤에 가려진 건물·지면을 주변과 자연스럽게 이어지게 복원해 줘. 새 사람이나 차량은 넣지 마.": [
+    "Remove the marked people, vehicles and landscaping. Restore the hidden building and ground so they blend into their surroundings. Don’t add people or vehicles.",
+    "移除标记的人物、车辆和景观，自然还原被遮挡的建筑和地面，使其与周围环境衔接。不要添加新人物或车辆。",
+    "印を付けた人・車両・植栽を消し、隠れていた建物や地面を周囲に自然につながるように復元してください。新たな人や車両は追加しないでください。"
+  ],
+  "표준": ["Standard", "标准", "標準"],
+  "표현": ["Style", "表现方式", "表現"],
+  "표현 방식": ["Render style", "表现方式", "表現手法"],
+  "푸른 잔광 속 현관의 따뜻한 조명을 강조합니다.": [
+    "Highlights warm entry lights in the blue afterglow.",
+    "在蓝色余晖中突出入口处的暖光。",
+    "青い残照の中で、玄関の暖かな照明を際立たせます。"
+  ],
+  "품질": ["Quality", "质量", "品質"],
+  "프랍": ["Props", "道具", "小物"],
+  "프랍 {0}": ["Prop {0}", "物件 {0}", "小物 {0}"],
+  "프랍 {0} 이름": ["Prop {0} name", "物件 {0} 的名称", "小物{0}の名前"],
+  "프랍 목록": ["Prop list", "物件列表", "小物一覧"],
+  "프랍 분리 중": ["Isolating props", "正在分离道具", "小物を分離中"],
+  "프랍 분석 중": ["Analyzing props", "正在分析道具", "小物を分析中"],
+  "프랍 자동 탐색": ["Detect props automatically", "自动检测物件", "小物を自動検出"],
+  "프랍을 분리하지 못해 기존 레이어를 유지했습니다.": [
+    "Couldn’t isolate the props. Existing layers were kept.",
+    "无法分离物件。已保留原有图层。",
+    "小物を分離できなかったため、既存のレイヤーを保持しました。"
+  ],
+  "프로젝트 삭제": ["Delete project", "删除项目", "プロジェクトを削除"],
+  "프로젝트 원본 크기가 맞지 않습니다.": [
+    "The project’s source dimensions don’t match.",
+    "项目原图尺寸不匹配。",
+    "プロジェクトの元画像サイズが一致しません。"
+  ],
+  "프로젝트 이름": ["Project name", "项目名称", "プロジェクト名"],
+  "프로젝트 저장": ["Save project", "保存项目", "プロジェクトを保存"],
+  "프로젝트는 저장했지만 갤러리 이미지 등록에 실패했습니다.": [
+    "Project saved, but the image couldn’t be added to the gallery.",
+    "项目已保存，但无法将图像添加到图库。",
+    "プロジェクトを保存しましたが、ギャラリーに画像を追加できませんでした。"
+  ],
+  "프로젝트를 여는 중…": ["Opening project…", "正在打开项目…", "プロジェクトを開いています…"],
+  "프로젝트를 열지 못했습니다.": [
+    "Could not open the project.",
+    "无法打开项目。",
+    "プロジェクトを開けませんでした。"
+  ],
+  "프로젝트를 저장했습니다.": ["Project saved.", "项目已保存。", "プロジェクトを保存しました。"],
+  "프롬프트": ["Prompt", "提示词", "プロンプト"],
+  "프롬프트 / 설정": ["Prompt / Settings", "提示词 / 设置", "プロンプト / 設定"],
+  "프롬프트 · 입력 이미지": ["Prompt & input images", "提示词与输入图像", "プロンプト・入力画像"],
+  "프롬프트 강화": ["Enhance prompt", "优化提示词", "プロンプトを強化"],
+  "프롬프트 강화에는 텍스트 AI 연결이 필요합니다": [
+    "Prompt enhancement requires a text AI connection",
+    "优化提示词需要连接文本 AI",
+    "プロンプトの強化にはテキスト AI への接続が必要です"
+  ],
+  "프롬프트 검색": ["Search prompts", "搜索提示词", "プロンプトを検索"],
+  "프롬프트 또는 모델 검색": [
+    "Search prompts or models",
+    "搜索提示词或模型",
+    "プロンプトまたはモデルを検索"
+  ],
+  "프롬프트 복사": ["Copy prompt", "复制提示词", "プロンプトをコピー"],
+  "프롬프트 없음": ["No prompt", "无提示词", "プロンプトなし"],
+  "프롬프트·모델·프로젝트·분석 검색": [
+    "Search prompts, models, projects and analyses",
+    "搜索提示词、模型、项目和分析",
+    "プロンプト・モデル・プロジェクト・分析を検索"
+  ],
+  "프롬프트로 생성": ["Generate from prompt", "用提示词生成", "プロンプトから生成"],
+  "프롬프트를 강화했습니다. 그대로 생성하거나 다듬어 보세요.": [
+    "Prompt enhanced. Generate now or refine it further.",
+    "已优化提示词。可以直接生成或继续调整。",
+    "プロンプトを強化しました。そのまま生成するか、さらに調整してください。"
+  ],
+  "프롬프트만 사용": ["Prompt only", "仅用提示词", "プロンプトのみ"],
+  "프롬프트와 선택한 도면·사진·스타일 참조가 선택한 공급자로 전송됩니다. 마스킹은 원본과 칠한 영역 가이드, 3D 작업은 모델에서 렌더한 화면을 보냅니다.": [
+    "Prompts and selected drawings, photos and style references go to the chosen provider. Masking sends the original and a guide to the painted area. 3D jobs send a view rendered from the model.",
+    "提示词和所选图纸、照片、风格参考图将发送给指定服务商。蒙版编辑会发送原图及涂抹区域指示图，3D 任务会发送模型渲染画面。",
+    "プロンプトと選択した図面・写真・スタイル参照画像は指定のプロバイダーに送信されます。マスク編集では元画像と塗った範囲のガイド、3D 作業ではモデルのレンダリング画像を送信します。"
+  ],
+  "프리셋": ["Preset", "预设", "プリセット"],
+  "프리셋 목록 형식이 올바르지 않습니다.": [
+    "Invalid preset list format.",
+    "预设列表格式无效。",
+    "プリセット一覧の形式が無効です。"
+  ],
+  "프리셋 이름": ["Preset name", "预设名称", "プリセット名"],
+  "프리셋 이름과 환경 설정을 확인해 주세요.": [
+    "Check the preset name and environment settings.",
+    "请检查预设名称和环境设置。",
+    "プリセット名と環境設定を確認してください。"
+  ],
+  "프리셋 파일을 읽을 수 없습니다. 올바른 JSON 파일인지 확인해 주세요.": [
+    "Can’t read preset file. Check that it’s valid JSON.",
+    "无法读取预设文件。请确认 JSON 格式有效。",
+    "プリセットファイルを読み込めません。正しい JSON ファイルか確認してください。"
+  ],
+  "프리셋을 삭제할까요?": ["Delete this preset?", "删除此预设？", "このプリセットを削除しますか？"],
+  "프리셋을 선택하면 조명과 배치한 광원, 날씨, 색감이 함께 바뀝니다.": [
+    "A preset changes lighting, placed lights, weather and colors together.",
+    "选择预设会一并更改光照、已布置的光源、天气和色调。",
+    "プリセットを選ぶと照明・配置した光源・天候・色調が一括で変わります。"
+  ],
+  "프리셋을 처리하지 못했습니다.": [
+    "Couldn’t process preset.",
+    "无法处理预设。",
+    "プリセットを処理できませんでした。"
+  ],
+  "필름 그레인": ["Film grain", "胶片颗粒", "フィルム粒子"],
+  "필터 초기화": ["Reset filters", "重置筛选", "絞り込みをリセット"],
+  "하늘": ["Sky", "天空", "空"],
+  "하늘 교체": ["Replace sky", "替换天空", "空を置き換え"],
+  "하루 단위 · 14일 합계 {0}장": [
+    "Daily · {0} images in 14 days",
+    "按天 · 14 天共 {0} 张",
+    "日別・14日間で計{0}枚"
+  ],
+  "한 번에": ["At once", "一次", "一度に"],
+  "한 번에 {0}개까지 배치할 수 있습니다.": [
+    "Place up to {0} items at once.",
+    "一次最多可放置 {0} 个。",
+    "一度に最大{0}個まで配置できます。"
+  ],
+  "한강변 복합문화공간. 계단식 매스와 옥상정원, 유리 파사드 너머로 보이는 전시홀.": [
+    "A cultural complex on the Han River with stepped volumes, rooftop gardens and an exhibition hall visible through the glass façade.",
+    "汉江畔的综合文化空间。阶梯式体量、屋顶花园，透过玻璃幕墙可见展厅。",
+    "漢江沿いの複合文化施設。階段状のボリュームと屋上庭園、ガラスファサード越しに見える展示ホール。"
+  ],
+  "한국어": ["Korean", "韩语", "韓国語"],
+  "한국어 분석": ["Analysis in Korean", "韩语分析", "韓国語で分析"],
+  "한도 임박": ["Near limit", "即将达到上限", "上限間近"],
+  "합성 이미지 PNG 저장": ["Save composite as PNG", "将合成图保存为 PNG", "合成画像を PNG で保存"],
+  "항공": ["Aerial", "航拍", "空撮"],
+  "해체주의": ["Deconstructivism", "解构主义", "脱構築主義"],
+  "햇살": ["Sunlight", "阳光", "日差し"],
+  "현관 조명": ["Entrance lighting", "入口照明", "玄関照明"],
+  "현대 한옥": ["Modern Korean hanok", "现代韩屋", "現代韓屋"],
+  "현재 API 키에 이 모델을 사용할 권한이 없습니다.": [
+    "The current API key doesn’t have access to this model.",
+    "当前 API 密钥无权使用此模型。",
+    "現在の API キーにはこのモデルの利用権限がありません。"
+  ],
+  "현재 계정 또는 CLI에서 지원하지 않습니다.": [
+    "Not supported by the current account or CLI.",
+    "当前账号或 CLI 不支持。",
+    "現在のアカウントまたは CLI ではサポートされていません。"
+  ],
+  "현재 도구 실행": ["Run current tool", "运行当前工具", "現在のツールを実行"],
+  "현재 위치": ["Current location", "当前位置", "現在位置"],
+  "현재 화면을 이미지로 만들지 못했습니다.": [
+    "Couldn’t capture the current view.",
+    "无法将当前视图转为图像。",
+    "現在のビューを画像に変換できませんでした。"
+  ],
+  "현재 환경": ["Current environment", "当前环境", "現在の環境"],
+  "현재 환경 저장": ["Save current environment", "保存当前环境", "現在の環境を保存"],
+  "형태 고정": ["Lock shape", "锁定形体", "形状を固定"],
+  "형태 고정 강도": ["Shape preservation", "形状保持强度", "形状の保持強度"],
+  "형태를 가져올 이미지를 올리세요": [
+    "Upload an image to use as a shape reference",
+    "上传图像作为形状参考",
+    "形状の参考にする画像をアップロード"
+  ],
+  "호텔·리조트": ["Hotel & resort", "酒店与度假村", "ホテル・リゾート"],
+  "홈": ["Home", "首页", "ホーム"],
+  "홈으로": ["Back to home", "返回首页", "ホームに戻る"],
+  "화면": ["Appearance", "外观", "外観"],
+  "화면 맞춤": ["Fit to screen", "适合屏幕", "画面に合わせる"],
+  "화면 및 언어": ["Display & language", "显示与语言", "表示と言語"],
+  "화면 비율": ["Aspect ratio", "宽高比", "縦横比"],
+  "화면 아래 {0}%": ["{0}% below the frame", "低于画面底边 {0}%", "画面下端から{0}%下"],
+  "화면 위 {0}%": ["{0}% above frame", "超出画面上方 {0}%", "画面より上に{0}%"],
+  "화면 테마": ["Theme", "界面主题", "テーマ"],
+  "화면에 맞추기": ["Fit to screen", "适应屏幕", "画面に合わせる"],
+  "화면을 다시 열거나 갤러리에서 저장된 결과와 미저장 결과를 확인하세요.": [
+    "Reopen this view or check saved and unsaved results in the gallery.",
+    "重新打开此页面，或在图库中查看已保存和未保存的结果。",
+    "画面を開き直すか、ギャラリーで保存済み・未保存の結果を確認してください。"
+  ],
+  "화면을 여는 중…": ["Opening view…", "正在打开界面…", "画面を開いています…"],
+  "화면을 표시하는 중 문제가 생겼습니다": [
+    "Couldn’t display this page",
+    "无法显示此页面",
+    "この画面を表示できませんでした"
+  ],
+  "화이트 모형": ["White model", "白模", "白模型"],
+  "화이트 스타코": ["White stucco", "白色灰泥", "白いスタッコ"],
+  "확신도 {0}%": ["Confidence {0}%", "置信度 {0}%", "信頼度 {0}%"],
+  "확신이 낮습니다. 눈높이 선과 높이를 직접 확인하세요.": [
+    "Low confidence. Check the eye level line and height manually.",
+    "置信度较低。请手动确认视平线和视点高度。",
+    "信頼度が低いため、アイレベル線と視点の高さを手動で確認してください。"
+  ],
+  "확인": ["Confirm", "确认", "確認"],
+  "확인 실패": ["Check failed", "检查失败", "確認失敗"],
+  "확인 중": ["Checking", "正在检查", "確認中"],
+  "환경 JSON 파일": ["Environment JSON file", "环境 JSON 文件", "環境 JSON ファイル"],
+  "환경 미리보기": ["Environment preview", "环境预览", "環境プレビュー"],
+  "환경 미리보기 버퍼를 사용할 수 없습니다.": [
+    "Environment preview buffer unavailable.",
+    "环境预览缓冲区不可用。",
+    "環境プレビュー用のバッファーを使用できません。"
+  ],
+  "환경 미리보기 캔버스를 사용할 수 없습니다.": [
+    "Environment preview canvas unavailable.",
+    "环境预览画布不可用。",
+    "環境プレビューのキャンバスを使用できません。"
+  ],
+  "환경 설정": ["Environment settings", "环境设置", "環境設定"],
+  "환경 품질": ["Environment quality", "环境质量", "環境の品質"],
+  "환경 프리셋": ["Environment preset", "环境预设", "環境プリセット"],
+  "환경 프리셋 형식이 올바르지 않습니다. {0} 항목을 확인해 주세요.": [
+    "Invalid environment preset format. Check the {0} field.",
+    "环境预设格式无效。请检查 {0} 项。",
+    "環境プリセットの形式が不正です。項目「{0}」を確認してください。"
+  ],
+  "환경 프리셋을 저장하지 못했습니다. 브라우저 저장 권한과 용량, 기존 데이터를 확인해 주세요.": [
+    "Couldn’t save the environment preset. Check browser storage permissions, free space and existing data.",
+    "无法保存环境预设。请检查浏览器存储权限、可用空间和现有数据。",
+    "環境プリセットを保存できませんでした。ブラウザーの保存権限、空き容量、既存データを確認してください。"
+  ],
+  "환경 프리셋을 저장했습니다.": [
+    "Environment preset saved.",
+    "环境预设已保存。",
+    "環境プリセットを保存しました。"
+  ],
+  "환경·조명": ["Environment & lighting", "环境与光照", "環境・照明"],
+  "활엽수": ["Broadleaf tree", "阔叶树", "広葉樹"],
+  "황혼": ["Dusk", "黄昏", "夕暮れ"],
+  "회전 E": ["Rotate E", "旋转 E", "回転 E"],
+  "휠 확대": ["Scroll to zoom", "滚轮缩放", "ホイールで拡大縮小"],
+  "흐린 날": ["Overcast", "阴天", "曇り"],
+  "흐림 범위가 올바르지 않습니다.": [
+    "Invalid blur range.",
+    "模糊范围无效。",
+    "ぼかし範囲が正しくありません。"
+  ]
+}

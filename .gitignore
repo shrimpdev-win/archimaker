@@ -1,0 +1,44 @@
+# dependencies
+/node_modules
+
+# testing
+/coverage
+/quality-results/
+/test-results/
+/playwright-report/
+/qa-artifacts/
+
+# editor / IDE
+.vscode/
+.idea/
+
+# next.js
+/.next/
+/out/
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+.pnpm-debug.log*
+
+# env files
+.env*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local UI-verification artifacts (Playwright screenshots)
+/*.png
+.playwright-mcp/
+
+# tauri
+/src-tauri/target/
+# machine-specific local cargo config (e.g. custom target-dir)
+/src-tauri/.cargo/config.toml
+/src-tauri/gen/schemas/

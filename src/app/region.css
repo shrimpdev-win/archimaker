@@ -1,0 +1,107 @@
+/* ---------- 말로 영역 찾기 (inpaint) ---------- */
+.rf-search {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.rf-search .input {
+  flex: 1;
+  min-width: 0;
+}
+.rf-status {
+  margin: 8px 0 0;
+}
+.rf-results {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rf-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.rf-count b {
+  color: var(--ink-1);
+}
+.rf-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rf-chip {
+  max-width: 100%;
+}
+.rf-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-conf {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+.rf-chip.active .rf-conf {
+  color: inherit;
+}
+.rf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Canvas outlines: a light halo under an accent line keeps them visible on
+   dark and bright photos in both themes. Pointer events pass through to the
+   mask canvas so painting still works underneath. */
+.rf-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rf-overlay polygon {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.rf-overlay .rf-halo {
+  stroke: color-mix(in srgb, var(--media-ink) 85%, transparent);
+  stroke-width: 3.5px;
+}
+.rf-overlay .rf-line {
+  stroke: var(--accent);
+  stroke-width: 1.75px;
+  stroke-dasharray: 6 4;
+}
+.rf-overlay .off .rf-halo {
+  stroke: color-mix(in srgb, var(--media-shadow) 45%, transparent);
+  stroke-width: 2.5px;
+}
+.rf-overlay .off .rf-line {
+  stroke: var(--media-ink);
+  stroke-width: 1px;
+  stroke-dasharray: 2 4;
+}
+.rf-overlay .hot .rf-halo {
+  stroke-width: 6px;
+}
+.rf-overlay .hot .rf-line {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke-width: 3px;
+  stroke-dasharray: none;
+}
+.rf-quick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
