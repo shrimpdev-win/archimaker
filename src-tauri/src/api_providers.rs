@@ -1,6 +1,7 @@
 //! Direct, user-selected API billing paths. Credentials stay in request
 //! headers on the native side and provider diagnostics never reach the UI.
 
+use crate::api_guard::{ApiGuardState, AttemptOutcome};
 use crate::error::{CmdError, CmdResult};
 use crate::limits::{decode_image, permit, validate_images, MAX_IMAGES, MAX_TOTAL_BYTES};
 use crate::winhttp::{self, Cancel, Request, DEFAULT_TIMEOUT_SECS, IMAGE_TIMEOUT_SECS};
@@ -17,7 +18,7 @@ pub(crate) enum Provider {
 }
 
 impl Provider {
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Self::OpenAi => "openai",
             Self::Gemini => "gemini",
@@ -58,10 +59,10 @@ fn remember(list: &mut VecDeque<RunId>, id: RunId) {
 #[derive(Default)]
 pub struct ApiState(Arc<Mutex<Registry>>);
 
-struct ActiveRun {
+pub(crate) struct ActiveRun {
     registry: Arc<Mutex<Registry>>,
     id: RunId,
-    cancel: Arc<Cancel>,
+    pub(crate) cancel: Arc<Cancel>,
 }
 impl Drop for ActiveRun {
     fn drop(&mut self) {
@@ -78,7 +79,7 @@ fn valid_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
 }
 impl ApiState {
-    fn start(&self, provider: Provider, request_id: &str) -> CmdResult<ActiveRun> {
+    pub(crate) fn start(&self, provider: Provider, request_id: &str) -> CmdResult<ActiveRun> {
         if !valid_id(request_id) {
             return Err(invalid());
         }
@@ -116,6 +117,12 @@ impl ApiState {
             remember(&mut registry.early, id);
         }
     }
+    pub fn cancel_all(&self) {
+        let registry = self.0.lock().unwrap();
+        for token in registry.active.values() {
+            token.stop();
+        }
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -145,6 +152,10 @@ pub struct ApiRunRequest {
     /// Nano Banana 3: upscale (image only) or decompose (image and layer plan).
     task: Option<String>,
     background: Option<String>,
+    /// Optional local guard metadata (sanitized enum / UUID; never sent upstream).
+    job_id: Option<String>,
+    batch_size: Option<u32>,
+    task_label: Option<String>,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -690,25 +701,65 @@ fn finish(out: RunResult, want_image: bool) -> CmdResult<RunResult> {
 async fn run(
     app: AppHandle,
     state: &ApiState,
+    guard: &ApiGuardState,
     provider: Provider,
     req: ApiRunRequest,
 ) -> CmdResult<RunResult> {
+    guard.check_emergency_stopped(Some(&app))?;
+    if let Some(jid) = &req.job_id {
+        if !valid_id(jid) {
+            return Err(invalid());
+        }
+    }
     let active = state.start(provider, &req.request_id)?;
     let slot = permit()?;
     let key = crate::keys::load_api_key(&app, provider.name())
         .await?
         .ok_or_else(|| CmdError::new("api_key_missing", "설정에서 API 키를 등록하세요."))?;
+    let guard = guard.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let _slot = slot;
         active.cancel.check()?;
         let want_image = req.want_image;
         let model = req.model.clone();
+        let job_id = req.job_id.clone();
+        let batch_size = req.batch_size;
+        let task_label = req.task_label.clone().or_else(|| {
+            if req.task.as_deref() == Some("upscale") {
+                Some("upscale".to_string())
+            } else if req.task.as_deref() == Some("decompose") {
+                Some("layers".to_string())
+            } else if want_image {
+                Some("image".to_string())
+            } else {
+                Some("text".to_string())
+            }
+        });
         let route = route(provider, want_image, &model);
         let request = build(provider, req)?;
-        let response = send(request, &key, &active.cancel)?;
-        let result = parse(route, response, want_image, model)?;
         active.cancel.check()?;
-        Ok(result)
+        let log_id = guard.reserve_attempt(
+            Some(&app),
+            provider,
+            &model,
+            task_label.as_deref(),
+            job_id.as_deref(),
+            batch_size,
+        )?;
+        let outcome = send(request, &key, &active.cancel)
+            .and_then(|response| parse(route, response, want_image, model))
+            .and_then(|result| {
+                active.cancel.check()?;
+                Ok(result)
+            });
+        match &outcome {
+            Ok(_) => guard.finish_attempt(Some(&app), &log_id, AttemptOutcome::Completed),
+            Err(err) if err.code() == "aborted" || active.cancel.check().is_err() => {
+                guard.finish_attempt(Some(&app), &log_id, AttemptOutcome::Cancelled)
+            }
+            Err(_) => guard.finish_attempt(Some(&app), &log_id, AttemptOutcome::Failed),
+        }
+        outcome
     })
     .await
     .map_err(|_| CmdError::new("api_failed", "API 작업을 완료할 수 없습니다."))?
@@ -742,17 +793,19 @@ pub async fn test_key(provider: &str, key: String) -> CmdResult<usize> {
 pub async fn openai_api_run(
     app: AppHandle,
     state: State<'_, ApiState>,
+    guard: State<'_, ApiGuardState>,
     req: ApiRunRequest,
 ) -> CmdResult<RunResult> {
-    run(app, &state, Provider::OpenAi, req).await
+    run(app, &state, &guard, Provider::OpenAi, req).await
 }
 #[tauri::command]
 pub async fn gemini_api_run(
     app: AppHandle,
     state: State<'_, ApiState>,
+    guard: State<'_, ApiGuardState>,
     req: ApiRunRequest,
 ) -> CmdResult<RunResult> {
-    run(app, &state, Provider::Gemini, req).await
+    run(app, &state, &guard, Provider::Gemini, req).await
 }
 #[tauri::command]
 pub fn openai_api_cancel(state: State<'_, ApiState>, request_id: String) {

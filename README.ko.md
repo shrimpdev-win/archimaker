@@ -6,7 +6,7 @@
   <a href="https://shrimpdev.win/ko/programs/archimaker/"><img alt="shrimpdev.win 다운로드" src="https://img.shields.io/badge/Download-shrimpdev.win-0f6cbd"></a>
   <a href="https://github.com/shrimpdev-win/archimaker/actions/workflows/check.yml"><img alt="CI Checks" src="https://github.com/shrimpdev-win/archimaker/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
-  <a href="https://shrimpdev.win/ko/programs/archimaker/"><img alt="Version v0.2.0" src="https://img.shields.io/badge/Version-v0.2.0-326d54"></a>
+  <a href="https://shrimpdev.win/ko/programs/archimaker/"><img alt="Version v0.2.1" src="https://img.shields.io/badge/Version-v0.2.1-326d54"></a>
   <img alt="Tauri 2 · Rust · Next.js 16" src="https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20Next.js%2016-43556c">
   <img alt="Windows x64" src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4">
   <img alt="EN · KO · ZH · JA" src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20KO%20%C2%B7%20ZH%20%C2%B7%20JA-654e88">
@@ -21,7 +21,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-ko-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hero-ko-light.png">
-  <img src="docs/screenshots/hero-ko-light.png" alt="ArchiMaker v0.2.0 레이어 분해 화면 — 건축 렌더를 건물·지면·하늘 레이어로 나누고 조명 타임라인과 PSD 저장을 지원" width="100%">
+  <img src="docs/screenshots/hero-ko-light.png" alt="ArchiMaker v0.2.1 레이어 분해 화면 — 건축 렌더를 건물·지면·하늘 레이어로 나누고 조명 타임라인과 PSD 저장을 지원" width="100%">
 </picture>
 
 ## 왜 ArchiMaker인가요?
@@ -52,7 +52,7 @@
 - **English**: [**Download ArchiMaker on shrimpdev.win**](https://shrimpdev.win/en/programs/archimaker/)
 - **简体中文**: [在 shrimpdev.win 下载](https://shrimpdev.win/zh/programs/archimaker/) · **日本語**: [shrimpdev.win でダウンロード](https://shrimpdev.win/ja/programs/archimaker/)
 
-`ArchiMaker_0.2.0_x64-setup.exe`를 실행하면 관리자 권한 없이 현재 Windows 계정에 설치됩니다(Windows 10/11 x64, WebView2 Runtime 필요). SHA-256 확인, 백업·복원, 제거 절차는 [배포 및 설치 안내](docs/release/blog-distribution-guide.md)를 참고하세요.
+`ArchiMaker_0.2.1_x64-setup.exe`를 실행하면 관리자 권한 없이 현재 Windows 계정에 설치됩니다(Windows 10/11 x64, WebView2 Runtime 필요). SHA-256 확인, 백업·복원, 제거 절차는 [배포 및 설치 안내](docs/release/blog-distribution-guide.md)를 참고하세요.
 
 ### 단축키
 

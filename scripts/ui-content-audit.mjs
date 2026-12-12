@@ -29,10 +29,44 @@ try {
           let callback = 0;
           Object.assign(window, {
             isTauri: true,
+            __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
             __TAURI_INTERNALS__: {
+              metadata: { currentWindow: { label: "main" } },
               transformCallback: () => ++callback,
               unregisterCallback: () => {},
-              invoke: async (command) => {
+              invoke: async (command, args = {}) => {
+                if (command.startsWith("api_guard_")) {
+                  const guardSlot = "fixture:api-guard";
+                  const storedGuard = sessionStorage.getItem(guardSlot);
+                  const guard = storedGuard
+                    ? JSON.parse(storedGuard)
+                    : {
+                        dayKey: new Date().toLocaleDateString("sv-SE"),
+                        usedToday: 0,
+                        dailyLimit: 200,
+                        emergencyStopped: false,
+                        consentAccepted: false,
+                        recent: [],
+                      };
+                  switch (command) {
+                    case "api_guard_status":
+                      return guard;
+                    case "api_guard_set_daily_limit":
+                      guard.dailyLimit = args.dailyLimit;
+                      break;
+                    case "api_guard_accept_consent":
+                      guard.consentAccepted = true;
+                      guard.dailyLimit = args.dailyLimit;
+                      break;
+                    case "api_guard_set_emergency_stop":
+                      guard.emergencyStopped = args.stopped;
+                      break;
+                    default:
+                      throw new Error(`Unexpected guard command: ${command}`);
+                  }
+                  sessionStorage.setItem(guardSlot, JSON.stringify(guard));
+                  return guard;
+                }
                 if (command === "api_key_status") {
                   return {
                     openaiConfigured: false,

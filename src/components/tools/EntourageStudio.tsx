@@ -341,6 +341,7 @@ export function EntourageStudio() {
             icon="Users"
             busy={task.busy}
             disabled={!source || !placements.length || loading || sceneTask.busy}
+            requestCount={count}
             onRun={run}
             hint={runHint}
           />

@@ -22,11 +22,34 @@ export type ApiKeyTestResult = {
 export type OfficialUrlTarget =
   | "openai_api_keys"
   | "gemini_api_keys"
+  | "openai_billing_limits"
+  | "gemini_billing_limits"
   | "codex_docs"
   | "agy_docs"
   | "openai_privacy"
   | "google_ai_terms"
   | "webview2_runtime";
+
+export type ApiGuardLogStatus = "running" | "completed" | "partial" | "failed" | "cancelled";
+export type ApiGuardLogEntry = {
+  id: string;
+  timestampMs: number;
+  task: string;
+  provider: ApiKeyProvider;
+  model: string;
+  attempts: number;
+  status: ApiGuardLogStatus;
+};
+export type ApiGuardStatus = {
+  dayKey: string;
+  usedToday: number;
+  dailyLimit: number | null;
+  emergencyStopped: boolean;
+  consentAccepted: boolean;
+  recent: ApiGuardLogEntry[];
+};
+
+export const DAILY_LIMIT_PRESETS: readonly (number | null)[] = [50, 100, 200, 500, null];
 
 let cachedKeyStatus: ApiKeyStatus | null = null;
 let revision = 0;
@@ -83,6 +106,39 @@ export async function deleteApiKey(provider: ApiKeyProvider): Promise<ApiKeyStat
 
 export function testApiKey(provider: ApiKeyProvider): Promise<ApiKeyTestResult> {
   return call<ApiKeyTestResult>("api_key_test", { provider });
+}
+
+export function loadApiGuardStatus(): Promise<ApiGuardStatus> {
+  return call<ApiGuardStatus>("api_guard_status");
+}
+
+export function setApiDailyLimit(dailyLimit: number | null): Promise<ApiGuardStatus> {
+  return call<ApiGuardStatus>("api_guard_set_daily_limit", { dailyLimit });
+}
+
+export function acceptApiConsent(dailyLimit: number | null): Promise<ApiGuardStatus> {
+  return call<ApiGuardStatus>("api_guard_accept_consent", { dailyLimit });
+}
+
+export function setApiEmergencyStop(stopped: boolean): Promise<ApiGuardStatus> {
+  return call<ApiGuardStatus>("api_guard_set_emergency_stop", { stopped });
+}
+
+export function onApiGuardEvents(cb: (status: ApiGuardStatus) => void): Promise<() => void> {
+  return listen<ApiGuardStatus>("api-guard://updated", (event) => cb(event.payload));
+}
+
+export function apiGuardRemaining(guard: ApiGuardStatus | null | undefined): number | null {
+  if (!guard || guard.dailyLimit === null) return null;
+  return Math.max(0, guard.dailyLimit - guard.usedToday);
+}
+
+export function apiGuardTone(guard: ApiGuardStatus | null | undefined): "" | "warn" | "bad" {
+  if (!guard) return "";
+  if (guard.emergencyStopped) return "bad";
+  if (guard.dailyLimit === null || guard.dailyLimit <= 0) return "";
+  const pct = (guard.usedToday / guard.dailyLimit) * 100;
+  return pct >= 100 ? "bad" : pct >= 80 ? "warn" : "";
 }
 
 export function openOfficialUrl(target: OfficialUrlTarget): Promise<void> {

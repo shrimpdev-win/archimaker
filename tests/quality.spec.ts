@@ -75,12 +75,14 @@ declare global {
 
 async function desktopFixture(
   page: Page,
-  mode: "success" | "failure" | "slow" | "unconfigured" = "success",
+  mode: "success" | "failure" | "slow" | "unconfigured" | "direct" = "success",
 ) {
   const image = readFileSync("docs/eval/assets/guide-1.png").toString("base64");
   await page.addInitScript(
     ({ image, mode }) => {
       let callback = 0;
+      if (mode === "direct" && !sessionStorage.getItem("fixture:api-guard"))
+        sessionStorage.setItem("fixture:openai", "AB42");
       const keyStatus = () => ({
         openaiConfigured: !!sessionStorage.getItem("fixture:openai"),
         openaiHint: sessionStorage.getItem("fixture:openai"),
@@ -89,13 +91,52 @@ async function desktopFixture(
       });
       Object.assign(window, {
         isTauri: true,
+        __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
         __TAURI_INTERNALS__: {
+          metadata: { currentWindow: { label: "main" } },
           transformCallback: () => ++callback,
           unregisterCallback: () => {},
           invoke: async (
             command: string,
-            args: { provider?: "openai" | "gemini"; apiKey?: string } = {},
+            args: {
+              provider?: "openai" | "gemini";
+              apiKey?: string;
+              dailyLimit?: number | null;
+              stopped?: boolean;
+            } = {},
           ) => {
+            if (command.startsWith("api_guard_")) {
+              const guardSlot = "fixture:api-guard";
+              const storedGuard = sessionStorage.getItem(guardSlot);
+              const guard = storedGuard
+                ? JSON.parse(storedGuard)
+                : {
+                    dayKey: new Date().toLocaleDateString("sv-SE"),
+                    usedToday: mode === "direct" ? 14 : 0,
+                    dailyLimit: 200,
+                    emergencyStopped: false,
+                    consentAccepted: mode === "direct",
+                    recent: [],
+                  };
+              switch (command) {
+                case "api_guard_status":
+                  return guard;
+                case "api_guard_set_daily_limit":
+                  guard.dailyLimit = args.dailyLimit;
+                  break;
+                case "api_guard_accept_consent":
+                  guard.consentAccepted = true;
+                  guard.dailyLimit = args.dailyLimit;
+                  break;
+                case "api_guard_set_emergency_stop":
+                  guard.emergencyStopped = args.stopped;
+                  break;
+                default:
+                  throw new Error(`Unexpected guard command: ${command}`);
+              }
+              sessionStorage.setItem(guardSlot, JSON.stringify(guard));
+              return guard;
+            }
             if (command === "api_key_status") return keyStatus();
             if (command === "api_key_set" || command === "api_key_delete") {
               if (!args.provider) throw new Error("Missing fixture provider");
@@ -371,15 +412,60 @@ test("first run leads to API key setup, verification and confirmed deletion", as
   const key = section.getByLabel("OpenAI API 키", { exact: true });
   await key.fill("fixture-only-test-AB42");
   await section.getByRole("button", { name: "저장", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "OpenAI API 사용 요금 및 한도 안내" });
+  const accept = dialog.getByRole("button", { name: "동의하고 저장" });
+  await expect(accept).toBeDisabled();
+  await dialog.getByLabel("일일 직접 API 요청 한도").selectOption({ label: "100회" });
+  await dialog
+    .getByRole("checkbox", {
+      name: "API 과금 방식과 공급자 지출 한도 제한 설정 권장을 확인했습니다.",
+    })
+    .check();
+  await accept.click();
   await expect(section.getByText(/저장됨.*AB42/)).toBeVisible();
   await expect(key).toHaveValue("");
   await page.reload();
+  await expect(
+    page.locator("#api-guard").getByRole("combobox", { name: "일일 요청 한도" }),
+  ).toHaveValue("100");
   await section.getByRole("button", { name: "연결 테스트", exact: true }).click();
   await expect(section.getByText(/연결 테스트 성공/)).toBeVisible();
   await section.getByRole("button", { name: "삭제", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "삭제", exact: true }).click();
   await expect(section.getByText("저장된 키 없음", { exact: true })).toBeVisible();
   await expect(section.getByRole("button", { name: "연결 테스트", exact: true })).toBeDisabled();
+});
+
+test("API guard persists daily limit changes and emergency stop until resumed", async ({
+  page,
+}) => {
+  await desktopFixture(page, "direct");
+  await page.goto("/settings#api-guard");
+  const section = page.locator("#api-guard");
+  const limit = section.getByRole("combobox", { name: "일일 요청 한도" });
+  const stop = section.getByRole("button", { name: "모든 직접 API 요청 중지" });
+  const badge = section.getByText("긴급 중지됨", { exact: true });
+  const chip = page.locator("header a[href$='#api-guard']");
+  await expect(chip).toHaveText("API 14/200");
+  await expect(limit.getByRole("option")).toHaveText([
+    "50회",
+    "100회",
+    "200회",
+    "500회",
+    "제한 없음",
+  ]);
+  await limit.selectOption({ label: "제한 없음" });
+  await expect(chip).toHaveCount(0);
+  await stop.click();
+  await expect(badge).toBeVisible();
+  await expect(chip).toHaveText("API 중지됨");
+  await page.reload();
+  await expect(badge).toBeVisible();
+  await expect(limit.locator("option:checked")).toHaveText("제한 없음");
+  await section.getByRole("button", { name: "직접 API 요청 다시 허용" }).click();
+  await expect(badge).toHaveCount(0);
+  await expect(chip).toHaveCount(0);
+  await expect(stop).toBeEnabled();
 });
 
 for (const theme of ["light", "dark"] as const) {

@@ -2279,3 +2279,54 @@
 .jobs-strip .job-row:focus-within {
   border-color: var(--accent-ink);
 }
+
+/* API Usage Guard card (Settings #api-guard) */
+.api-guard-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.btn-danger-outline {
+  border-color: color-mix(in srgb, var(--bad) 38%, transparent);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--bad) 52%, transparent);
+  background: color-mix(in srgb, var(--bad-soft) 84%, var(--bad));
+  color: var(--bad);
+}
+.api-guard-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.api-guard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.api-guard-table th,
+.api-guard-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.api-guard-table th {
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.api-guard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.api-guard-model {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -20,14 +20,17 @@ import {
 } from "@/lib/ai/settings";
 import {
   type AgyStatus,
+  type ApiGuardStatus,
   type ApiKeyStatus,
   agyReady,
   type CodexStatus,
   codexReady,
   codexTextReady,
   loadAgyStatus,
+  loadApiGuardStatus,
   loadApiKeyStatus,
   loadCodexStatus,
+  onApiGuardEvents,
   onCodexStatusEvents,
   setCachedApiKeyStatus,
 } from "@/lib/ai/status";
@@ -79,6 +82,11 @@ type State = {
   apiKeysLoading: boolean;
   applyApiKeys: (value: ApiKeyStatus) => void;
   refreshApiKeys: () => Promise<void>;
+  apiGuard: ApiGuardStatus | null;
+  apiGuardError: string | null;
+  apiGuardLoading: boolean;
+  applyApiGuard: (value: ApiGuardStatus) => void;
+  refreshApiGuard: () => Promise<void>;
   refreshCodex: () => Promise<void>;
   refreshAgy: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -144,12 +152,18 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const loadCodex = useCallback(() => loadCodexStatus(getSettings().customCodexPath), []);
   const loadAgy = useCallback(() => loadAgyStatus(getSettings().customAgyPath), []);
+  const loadKeys = useCallback(() => loadApiKeyStatus(), []);
+  const cacheKeys = useCallback((next: ApiKeyStatus | null) => setCachedApiKeyStatus(next), []);
+  const loadGuard = useCallback(() => loadApiGuardStatus(), []);
   const codex = useStatus(loadCodex);
   const agy = useStatus(loadAgy);
-  const keys = useStatus(loadApiKeyStatus, setCachedApiKeyStatus);
+  const keys = useStatus(loadKeys, cacheKeys);
+  const guard = useStatus(loadGuard);
   const refreshCodex = codex.refresh;
   const refreshAgy = agy.refresh;
   const refreshApiKeys = keys.refresh;
+  const refreshApiGuard = guard.refresh;
+  const applyApiGuard = guard.apply;
 
   // If Google removes a previously saved Antigravity model (e.g. gemini-4-argon-high),
   // automatically fall back to the account default instead of leaving generation broken.
@@ -177,6 +191,7 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
     void refreshCodex();
     void refreshAgy();
     void refreshApiKeys();
+    void refreshApiGuard();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const off = onCodexStatusEvents(() => {
       clearTimeout(timer);
@@ -185,12 +200,19 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
       console.error("Codex 상태 이벤트 구독 실패", err);
       return () => {};
     });
+    const offGuard = onApiGuardEvents((status) => {
+      applyApiGuard(status);
+    }).catch((err: unknown) => {
+      console.error("API 사용 보호 이벤트 구독 실패", err);
+      return () => {};
+    });
     return () => {
       offSettings();
       clearTimeout(timer);
       void off.then((unlisten) => unlisten());
+      void offGuard.then((unlisten) => unlisten());
     };
-  }, [refreshAgy, refreshApiKeys, refreshCodex]);
+  }, [applyApiGuard, refreshAgy, refreshApiGuard, refreshApiKeys, refreshCodex]);
 
   const codexCli: CliState = codex.loading
     ? "loading"
@@ -309,7 +331,9 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
     }
   };
   const refresh = async () => {
-    if (desktop) await Promise.all([refreshCodex(), refreshAgy(), refreshApiKeys()]);
+    if (desktop) {
+      await Promise.all([refreshCodex(), refreshAgy(), refreshApiKeys(), refreshApiGuard()]);
+    }
   };
 
   return (
@@ -332,10 +356,15 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
         apiKeysLoading: desktop && keys.loading,
         apiKeysError: keys.error,
         applyApiKeys: keys.apply,
+        apiGuard: guard.value,
+        apiGuardLoading: desktop && guard.loading,
+        apiGuardError: guard.error,
+        applyApiGuard: guard.apply,
         refresh,
         refreshCodex,
         refreshAgy,
         refreshApiKeys,
+        refreshApiGuard,
       }}
     >
       {children}

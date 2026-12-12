@@ -399,6 +399,7 @@ export function ControlStudio() {
               depthTask.busy ||
               extraction.busy
             }
+            requestCount={count}
             onRun={run}
             hint={runHint}
           />

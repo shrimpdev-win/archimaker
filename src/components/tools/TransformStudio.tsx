@@ -192,6 +192,7 @@ export function TransformStudio() {
             icon="Swatch"
             busy={task.busy}
             disabled={!source || nothingChosen || busy}
+            requestCount={localOnly ? 1 : count}
             onRun={run}
             hint={
               !source

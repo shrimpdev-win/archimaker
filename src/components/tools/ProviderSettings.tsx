@@ -5,6 +5,7 @@ import { useConfirm } from "@/components/shell/Confirm";
 import { useTranslate } from "@/components/shell/language";
 import { useProvider } from "@/components/shell/ProviderContext";
 import { useToast } from "@/components/shell/Toast";
+import { ApiConsentDialog } from "@/components/tools/ApiConsentDialog";
 import { InfoTip } from "@/components/ui/controls";
 import {
   type AiSettings,
@@ -16,6 +17,7 @@ import {
   saveSettings,
 } from "@/lib/ai/settings";
 import {
+  acceptApiConsent,
   deleteApiKey,
   type OfficialUrlTarget,
   openOfficialUrl,
@@ -169,22 +171,55 @@ export function ApiSettings({ id }: { id: ProviderId }) {
   const openai = id === "codex";
   const apiProvider = openai ? "openai" : "gemini";
   const name = openai ? "OpenAI" : "Gemini";
-  const { desktop, apiKeys, apiKeysError, apiKeysLoading, refreshApiKeys, applyApiKeys } =
-    useProvider();
+  const {
+    desktop,
+    providers,
+    apiKeys,
+    apiKeysError,
+    apiKeysLoading,
+    refreshApiKeys,
+    applyApiKeys,
+    apiGuard,
+    apiGuardLoading,
+    applyApiGuard,
+  } = useProvider();
   const [settings, update] = useStoredSettings();
   const toast = useToast();
   const confirm = useConfirm();
   const [input, setInput] = useState("");
-  const [pending, setPending] = useState<"save" | "delete" | "test" | null>(null);
+  const [pending, setPending] = useState<"save" | "delete" | "test" | "consent" | null>(null);
   const [feedback, setFeedback] = useState("");
+  const [consentIntent, setConsentIntent] = useState<
+    { kind: "save"; apiKey: string } | { kind: "mode" } | null
+  >(null);
   const configured = openai ? apiKeys?.openaiConfigured : apiKeys?.geminiConfigured;
+  const view = providers.find((p) => p.id === id);
+  const cliAlsoReady = view?.cliState === "cli_ready" || view?.cliState === "unsupported_image";
+  const guardPending = desktop && apiGuardLoading && !apiGuard;
+  const needsConsent = desktop && !apiGuard?.consentAccepted;
   const suffix = (openai ? apiKeys?.openaiHint : apiKeys?.geminiHint)?.match(
     /[a-zA-Z0-9_-]{4}$/,
   )?.[0];
   const masked = suffix ? ` · ${openai ? "sk-…" : "…"}${suffix}` : "";
   const modeField = openai ? "openaiMode" : "geminiMode";
+  const saveKeyNow = async (rawKey: string) => {
+    const status = await saveApiKey(apiProvider, rawKey);
+    setInput("");
+    applyApiKeys(status);
+    await refreshApiKeys();
+    setFeedback(tr("키를 저장했습니다. 연결 테스트로 확인하세요."));
+  };
   const perform = async (action: "save" | "delete" | "test") => {
     if (!desktop || pending) return;
+    if (action === "save") {
+      if (guardPending) return;
+      const trimmed = input.trim();
+      if (!trimmed) return;
+      if (needsConsent) {
+        setConsentIntent({ kind: "save", apiKey: trimmed });
+        return;
+      }
+    }
     setPending(action);
     setFeedback("");
     try {
@@ -212,18 +247,15 @@ export function ApiSettings({ id }: { id: ProviderId }) {
         }))
       )
         return;
-      const status =
-        action === "delete"
-          ? await deleteApiKey(apiProvider)
-          : await saveApiKey(apiProvider, input.trim());
-      setInput("");
-      applyApiKeys(status);
-      await refreshApiKeys();
-      setFeedback(
-        action === "delete"
-          ? tr("이 PC에서 API 키를 삭제했습니다.")
-          : tr("키를 저장했습니다. 연결 테스트로 확인하세요."),
-      );
+      if (action === "delete") {
+        const status = await deleteApiKey(apiProvider);
+        setInput("");
+        applyApiKeys(status);
+        await refreshApiKeys();
+        setFeedback(tr("이 PC에서 API 키를 삭제했습니다."));
+      } else {
+        await saveKeyNow(input.trim());
+      }
     } catch {
       if (action === "save") setInput("");
       toast.error(
@@ -237,22 +269,64 @@ export function ApiSettings({ id }: { id: ProviderId }) {
       setPending(null);
     }
   };
+  const onModeChange = (next: ConnectionMode) => {
+    if (next === "api_key" && configured && (guardPending || needsConsent)) {
+      if (!guardPending) setConsentIntent({ kind: "mode" });
+      return;
+    }
+    update({ [modeField]: next });
+  };
+  const onConfirmConsent = async (dailyLimit: number | null) => {
+    if (!consentIntent || pending) return;
+    const intent = consentIntent;
+    setPending("consent");
+    setFeedback("");
+    try {
+      const nextGuard = await acceptApiConsent(dailyLimit);
+      applyApiGuard(nextGuard);
+      setConsentIntent(null);
+      if (intent.kind === "save") {
+        await saveKeyNow(intent.apiKey);
+      } else {
+        update({ [modeField]: "api_key" });
+      }
+    } catch {
+      setConsentIntent(null);
+      if (intent.kind === "save") setInput("");
+      toast.error(
+        intent.kind === "save"
+          ? tr("API 키를 저장하지 못했습니다. 키를 다시 입력해 주세요.")
+          : tr("API 사용 보호 설정을 저장하지 못했습니다."),
+      );
+    } finally {
+      setPending(null);
+    }
+  };
 
   return (
     <div className="settings-rows">
       <Row label={tr("연결 방식")}>
-        <select
-          className="input"
-          aria-label={tr("{0} 연결 방식", name)}
-          value={settings[modeField]}
-          onChange={(e) => update({ [modeField]: e.target.value as ConnectionMode })}
-        >
-          {MODES.map((m) => (
-            <option key={m.id} value={m.id}>
-              {tr(m.label)}
-            </option>
-          ))}
-        </select>
+        <div className="api-guard-stack">
+          <select
+            className="input"
+            aria-label={tr("{0} 연결 방식", name)}
+            value={settings[modeField]}
+            onChange={(e) => onModeChange(e.target.value as ConnectionMode)}
+          >
+            {MODES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {tr(m.label)}
+              </option>
+            ))}
+          </select>
+          {settings[modeField] === "auto" && configured && cliAlsoReady && (
+            <p className="hint">
+              {tr(
+                "자동 모드에서는 저장된 API 키가 구독 CLI보다 우선 사용됩니다. 구독으로만 사용하려면 ‘구독 CLI’를 선택하세요.",
+              )}
+            </p>
+          )}
+        </div>
       </Row>
       <Row
         label={tr("API 키 설정")}
@@ -310,7 +384,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
           <button
             type="submit"
             className="btn-primary btn-sm"
-            disabled={!desktop || !!pending || !input.trim()}
+            disabled={!desktop || !!pending || guardPending || !input.trim()}
           >
             {pending === "save" ? tr("저장 중…") : tr("저장")}
           </button>
@@ -346,6 +420,15 @@ export function ApiSettings({ id }: { id: ProviderId }) {
         options={openai ? OPENAI_API_TEXT_MODELS : GEMINI_API_TEXT_MODELS}
         value={openai ? settings.openaiApiModel : settings.geminiApiModel}
         onChange={(v) => update(openai ? { openaiApiModel: v } : { geminiApiModel: v })}
+      />
+      <ApiConsentDialog
+        open={consentIntent !== null}
+        providerName={name}
+        initialLimit={apiGuard?.dailyLimit ?? 200}
+        confirmLabel={consentIntent?.kind === "mode" ? tr("동의하고 활성화") : tr("동의하고 저장")}
+        busy={pending === "consent"}
+        onCancel={() => setConsentIntent(null)}
+        onConfirm={(dailyLimit) => void onConfirmConsent(dailyLimit)}
       />
     </div>
   );

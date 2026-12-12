@@ -1582,3 +1582,68 @@ select.input {
 .btn-primary.danger:hover:not(:disabled) {
   background: var(--bad-fill-hover);
 }
+
+/* First-time direct API activation consent modal */
+.api-consent-dialog {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.api-consent-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.api-consent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+.api-consent-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 34%, transparent);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  color: var(--ink-1);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.api-consent-sub {
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+.api-consent-limit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.api-consent-limit-label {
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+.api-consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 4px;
+  color: var(--ink-1);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.api-consent-check input {
+  margin-top: 3px;
+  flex: none;
+}

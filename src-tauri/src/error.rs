@@ -24,6 +24,10 @@ impl CmdError {
         self.resets_at = resets_at;
         self
     }
+
+    pub fn code(&self) -> &str {
+        &self.code
+    }
 }
 
 pub type CmdResult<T> = Result<T, CmdError>;

@@ -204,6 +204,35 @@
   width: 40px;
   height: 4px;
 }
+.api-guard-chip {
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+}
+.api-guard-chip .dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+.api-guard-chip.warn {
+  border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.api-guard-chip.bad {
+  border-color: color-mix(in srgb, var(--bad) 36%, transparent);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.api-guard-chip.warn:hover {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.api-guard-chip.bad:hover {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
 
 /* Provider choice: a small two-way segment, status in the dot, details in the tooltip. */
 .seg-switch {

@@ -128,6 +128,8 @@ fn official_url(target: &str) -> CmdResult<&'static str> {
     match target {
         "openai_api_keys" => Ok("https://platform.openai.com/api-keys"),
         "gemini_api_keys" => Ok("https://aistudio.google.com/apikey"),
+        "openai_billing_limits" => Ok("https://platform.openai.com/settings/organization/limits"),
+        "gemini_billing_limits" => Ok("https://ai.google.dev/gemini-api/docs/billing"),
         "codex_docs" => Ok("https://developers.openai.com/codex/cli/"),
         "agy_docs" => Ok("https://antigravity.google/docs/cli-getting-started?app=antigravity"),
         "openai_privacy" => Ok("https://openai.com/policies/privacy-policy/"),
@@ -187,6 +189,12 @@ mod tests {
         assert!(official_url("codex_docs")
             .unwrap()
             .starts_with("https://developers.openai.com/"));
+        assert!(official_url("openai_billing_limits")
+            .unwrap()
+            .starts_with("https://platform.openai.com/"));
+        assert!(official_url("gemini_billing_limits")
+            .unwrap()
+            .starts_with("https://ai.google.dev/"));
     }
     #[test]
     fn failed_replacement_preserves_previous_file() {

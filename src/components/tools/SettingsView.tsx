@@ -9,6 +9,7 @@ import { NAV_ITEMS, shortcutFor } from "@/components/shell/nav";
 import { type ProviderView, useProvider } from "@/components/shell/ProviderContext";
 import { useToast } from "@/components/shell/Toast";
 import { THEME_LABEL, type ThemePref, useTheme } from "@/components/shell/theme";
+import { ApiGuardSection } from "@/components/tools/ApiGuardSection";
 import {
   ApiSettings,
   CliSetup,
@@ -653,7 +654,7 @@ function AboutSection() {
   );
 }
 
-const SECTION_IDS = ["codex", "gemini", "appearance", "shortcuts", "about"] as const;
+const SECTION_IDS = ["codex", "gemini", "api-guard", "appearance", "shortcuts", "about"] as const;
 type SectionId = (typeof SECTION_IDS)[number];
 
 // Highlights the section currently at the top of the scrolling <main>.
@@ -745,10 +746,15 @@ function ReturnToTool() {
 
 export function SettingsView() {
   const tr = useTranslate();
-  const { desktop, providers, loaded } = useProvider();
+  const { desktop, providers, loaded, apiGuard } = useProvider();
   const codex = providers.find((p) => p.id === "codex");
   const gemini = providers.find((p) => p.id === "gemini");
   const [activeSection, pickSection] = useActiveSection();
+  const guardTone = apiGuard?.emergencyStopped
+    ? "bad"
+    : apiGuard && apiGuard.dailyLimit !== null && apiGuard.usedToday >= apiGuard.dailyLimit
+      ? "warn"
+      : "";
 
   return (
     <div className="page narrow">
@@ -780,6 +786,10 @@ export function SettingsView() {
             <Icons.Globe size={15} /> Gemini
             {desktop && <span className={`dot ${gemini?.textReady ? "ok" : "warn"}`} />}
           </NavLink>
+          <NavLink id="api-guard" active={activeSection === "api-guard"} onPick={pickSection}>
+            <Icons.Shield size={15} /> {tr("API 사용 보호")}
+            {desktop && guardTone && <span className={`dot ${guardTone}`} />}
+          </NavLink>
           <div className="settings-nav-label">{tr("앱")}</div>
           <NavLink id="appearance" active={activeSection === "appearance"} onPick={pickSection}>
             <Icons.Swatch size={15} /> {tr("화면 및 언어")}
@@ -794,6 +804,7 @@ export function SettingsView() {
         <div className="settings-stack">
           <CodexSection />
           <GeminiSection />
+          <ApiGuardSection />
           <AppearanceSection />
           <ShortcutsSection />
           <AboutSection />

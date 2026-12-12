@@ -6,7 +6,7 @@
   <a href="https://shrimpdev.win/en/programs/archimaker/"><img alt="Download on shrimpdev.win" src="https://img.shields.io/badge/Download-shrimpdev.win-0f6cbd"></a>
   <a href="https://github.com/shrimpdev-win/archimaker/actions/workflows/check.yml"><img alt="CI Checks" src="https://github.com/shrimpdev-win/archimaker/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
-  <a href="https://shrimpdev.win/en/programs/archimaker/"><img alt="Version v0.2.0" src="https://img.shields.io/badge/Version-v0.2.0-326d54"></a>
+  <a href="https://shrimpdev.win/en/programs/archimaker/"><img alt="Version v0.2.1" src="https://img.shields.io/badge/Version-v0.2.1-326d54"></a>
   <img alt="Tauri 2 · Rust · Next.js 16" src="https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20Rust%20%C2%B7%20Next.js%2016-43556c">
   <img alt="Windows x64" src="https://img.shields.io/badge/Platform-Windows%20x64-0078d4">
   <img alt="EN · KO · ZH · JA" src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20KO%20%C2%B7%20ZH%20%C2%B7%20JA-654e88">
@@ -21,7 +21,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-en-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hero-en-light.png">
-  <img src="docs/screenshots/hero-en-light.png" alt="ArchiMaker v0.2.0 Layer Separation workspace showing a modern residence split into editable layers with lighting timeline and PSD export" width="100%">
+  <img src="docs/screenshots/hero-en-light.png" alt="ArchiMaker v0.2.1 Layer Separation workspace showing a modern residence split into editable layers with lighting timeline and PSD export" width="100%">
 </picture>
 
 ## Why ArchiMaker?
@@ -52,7 +52,7 @@ Download the official Windows x64 installer from the official website:
 - **한국어**: [**개발새우(shrimpdev.win)에서 내려받기**](https://shrimpdev.win/ko/programs/archimaker/)
 - **简体中文**: [在 shrimpdev.win 下载](https://shrimpdev.win/zh/programs/archimaker/) · **日本語**: [shrimpdev.win でダウンロード](https://shrimpdev.win/ja/programs/archimaker/)
 
-Run `ArchiMaker_0.2.0_x64-setup.exe` (per-user install, no administrator elevation required, Windows 10/11 x64 + WebView2 Runtime). See [docs/release/blog-distribution-guide.md](docs/release/blog-distribution-guide.md) for SHA-256 verification, backup/restore, and uninstall notes.
+Run `ArchiMaker_0.2.1_x64-setup.exe` (per-user install, no administrator elevation required, Windows 10/11 x64 + WebView2 Runtime). See [docs/release/blog-distribution-guide.md](docs/release/blog-distribution-guide.md) for SHA-256 verification, backup/restore, and uninstall notes.
 
 ### Keyboard shortcuts
 

@@ -702,7 +702,18 @@ export async function decomposeLayers(
       if (
         r.status === "rejected" &&
         r.reason instanceof AiError &&
-        r.reason.code === "cancel_failed"
+        [
+          "cancel_failed",
+          "auth_invalid",
+          "usage_limit",
+          "model_access_denied",
+          "model_not_found",
+          "api_key_missing",
+          "api_emergency_stopped",
+          "daily_limit_reached",
+          "api_guard_corrupted",
+          "connection_changed",
+        ].includes(r.reason.code)
       )
         throw r.reason;
     signal?.throwIfAborted();

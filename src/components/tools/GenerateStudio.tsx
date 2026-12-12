@@ -338,6 +338,7 @@ export function GenerateStudio() {
             label={tr("이미지 생성")}
             busy={task.busy}
             disabled={!prompt.trim() || enhanceTask.busy || extraction.busy || preparing}
+            requestCount={count}
             onRun={run}
             hint={
               preparing

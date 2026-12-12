@@ -420,6 +420,7 @@ export function Scene3DStudio() {
             icon="Camera"
             busy={busy}
             disabled={sceneLocked || refs.pending > 0 || objects.length === 0 || !prompt.trim()}
+            requestCount={count}
             onRun={run}
             hint={
               refs.pending > 0

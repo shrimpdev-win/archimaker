@@ -230,6 +230,7 @@ export function InpaintStudio() {
               extraction.busy ||
               finder.busy
             }
+            requestCount={count}
             onRun={run}
             hint={runHint}
           />

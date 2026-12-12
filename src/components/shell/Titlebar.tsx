@@ -12,7 +12,7 @@ import { useProvider } from "@/components/shell/ProviderContext";
 import { THEME_LABEL, type ThemePref, useTheme } from "@/components/shell/theme";
 import { Keys } from "@/components/ui/controls";
 import { useMinuteClock } from "@/hooks/useMinuteClock";
-import { formatWindow, usageTone } from "@/lib/ai/status";
+import { apiGuardTone, formatWindow, usageTone } from "@/lib/ai/status";
 import { inDesktopApp } from "@/lib/ai/tauri";
 
 // The window has no native frame, so this single bar is also the window's drag
@@ -42,6 +42,37 @@ function UsageChip() {
         <span className="meter-fill" style={{ width: `${pct}%` }} />
       </span>
       <span className="num">{pct}%</span>
+    </Link>
+  );
+}
+
+function ApiGuardChip() {
+  const tr = useTranslate();
+  const { desktop, current, apiGuard } = useProvider();
+  const pathname = usePathname();
+  if (!desktop || current.activeMode !== "api_key" || !apiGuard) return null;
+  if (!apiGuard.emergencyStopped && apiGuard.dailyLimit === null) return null;
+  const tone = apiGuardTone(apiGuard);
+  const label = apiGuard.emergencyStopped
+    ? tr("API 중지됨")
+    : `API ${apiGuard.usedToday}/${apiGuard.dailyLimit}`;
+  const tip = apiGuard.emergencyStopped
+    ? tr("직접 API 요청이 긴급 중지되어 있습니다 — 클릭해 설정에서 해제")
+    : tr(
+        "오늘 직접 API 요청 {0}/{1}회 — 클릭해 API 사용 보호 열기",
+        apiGuard.usedToday,
+        apiGuard.dailyLimit ?? 0,
+      );
+  return (
+    <Link
+      prefetch={false}
+      href={`/settings?returnTo=${encodeURIComponent(pathname)}#api-guard`}
+      className={`usage-chip api-guard-chip ${tone}`}
+      data-tip={tip}
+      aria-label={tip}
+    >
+      <span className={`dot ${tone || "ok"}`} aria-hidden="true" />
+      <span className="num">{label}</span>
     </Link>
   );
 }
@@ -353,6 +384,7 @@ export function Titlebar({ onOpenPalette }: { onOpenPalette: () => void }) {
       <div className="tb-right">
         <ActiveJobsButton />
         <UsageChip />
+        <ApiGuardChip />
         <ProviderSwitch />
         <SettingsMenu />
       </div>

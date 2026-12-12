@@ -68,6 +68,7 @@
   ],
   "2층": ["2nd floor", "二层", "2階"],
   "2층 높이": ["Second-floor height", "二层高度", "2階の高さ"],
+  "3D 렌더": ["3D render", "3D 渲染", "3D レンダー"],
   "3D 매스로 구도 잡기": [
     "Frame a scene with 3D massing",
     "用 3D 体块构图",
@@ -133,6 +134,7 @@
   ],
   "3점 투시": ["Three-point perspective", "三点透视", "三点透視"],
   "4K 변환 중": ["Upscaling to 4K", "正在提升至 4K", "4K に拡大中"],
+  "4K 업스케일": ["4K upscale", "4K 放大", "4K アップスケール"],
   "4K 업스케일 취소": ["Cancel 4K upscaling", "取消 4K 放大", "4K アップスケールをキャンセル"],
   "4K 업스케일은 Gemini API 연결에서 Nano Banana 3를 선택했을 때만 쓸 수 있습니다.": [
     "4K upscaling requires Nano Banana 3 via the Gemini API.",
@@ -268,6 +270,32 @@
     "请检查 API 账号的用量上限或计费等级。",
     "API アカウントの使用上限または料金プランを確認してください。"
   ],
+  "API 과금 방식과 공급자 지출 한도 제한 설정 권장을 확인했습니다.": [
+    "I understand how API billing works and the recommendation to set a provider spend limit.",
+    "我已了解 API 计费方式以及在提供商账户中设置支出上限的建议。",
+    "API の課金方式と、プロバイダー側での支出上限設定の推奨を確認しました。"
+  ],
+  "API 사용 보호": ["API usage guard", "API 使用保护", "API 使用保護"],
+  "API 사용 보호 상태 파일을 읽을 수 없어 직접 API 요청을 일시 차단했습니다. 설정에서 한도나 긴급 중지를 다시 저장하면 복구됩니다.": [
+    "Direct API requests are temporarily blocked because the API usage guard state file could not be read. Save a limit or emergency stop setting in Settings to recover.",
+    "无法读取 API 使用保护状态文件，已暂时阻止直接 API 请求。请在设置中重新保存限额或紧急停止状态以恢复。",
+    "API 使用保護の状態ファイルを読み取れないため、直接 API リクエストを一時ブロックしました。設定で上限または緊急停止を再保存すると復旧します。"
+  ],
+  "API 사용 보호 설정을 저장하지 못했습니다.": [
+    "Could not save API usage guard settings.",
+    "无法保存 API 使用保护设置。",
+    "API 使用保護の設定を保存できませんでした。"
+  ],
+  "API 사용 보호 설정을 저장하지 못했습니다. 디스크 공간과 앱 저장소 권한을 확인하세요.": [
+    "Could not save API usage guard settings. Check disk space and app storage permissions.",
+    "无法保存 API 使用保护设置。请检查磁盘空间和应用存储权限。",
+    "API 使用保護の設定を保存できませんでした。空き容量とアプリ保存先の権限を確認してください。"
+  ],
+  "API 사용 보호에서 해제": [
+    "Resume in API usage guard",
+    "在 API 使用保护中解除",
+    "API 使用保護で解除"
+  ],
   "API 서버와 통신할 수 없습니다. 네트워크와 프록시 설정을 확인하세요.": [
     "Can’t reach the API server. Check your network and proxy settings.",
     "无法连接到 API 服务器，请检查网络和代理设置。",
@@ -298,6 +326,7 @@
     "无法完成 API 任务。",
     "API の処理を完了できません。"
   ],
+  "API 중지됨": ["API paused", "API 已停止", "API 停止中"],
   "API 키": ["API key", "API 密钥", "APIキー"],
   "API 키 보관함은 Windows에서 사용할 수 있습니다.": [
     "The API key vault is available on Windows.",
@@ -399,6 +428,11 @@
     "AI機能を使うにはArchiMakerデスクトップアプリで開いてください。"
   ],
   "ArchiMaker 홈": ["ArchiMaker Home", "ArchiMaker 主页", "ArchiMaker ホーム"],
+  "ArchiMaker는 무료 프로그램이지만, API 키를 연결하면 외부 AI 공급자의 요금 정책에 따라 실제 비용이 청구될 수 있습니다.": [
+    "ArchiMaker is free software, but connecting an API key may incur actual charges under the external AI provider’s billing policy.",
+    "ArchiMaker 是免费软件，但连接 API 密钥后，可能会按照外部 AI 提供商的计费政策产生实际费用。",
+    "ArchiMaker は無料ソフトですが、API キーを接続すると外部 AI プロバイダーの料金体系に従って実費が発生する場合があります。"
+  ],
   "CLI 미설치": ["CLI not installed", "未安装 CLI", "CLI 未インストール"],
   "CLI 실행 파일": ["CLI executable", "CLI 可执行文件", "CLI 実行ファイル"],
   "Canny 엣지": ["Canny edges", "Canny 边缘", "Canny エッジ"],
@@ -510,6 +544,11 @@
     "未找到 GLB、glTF 或 OBJ 文件。请一并选择模型文件。",
     "GLB・glTF・OBJ ファイルがありません。モデルファイルも一緒に選択してください。"
   ],
+  "GNU GPL v3.0 (GPL-3.0-only) · 무보증(AS IS) 제공 · OpenAI·Google 비공식 앱": [
+    "GNU GPL v3.0 (GPL-3.0-only) · Provided as is without warranty · Unofficial app unaffiliated with OpenAI or Google",
+    "GNU GPL v3.0 (GPL-3.0-only) · 按原样提供，不作担保 · 非 OpenAI 或 Google 官方应用",
+    "GNU GPL v3.0 (GPL-3.0-only)・現状有姿で提供、保証なし・OpenAI および Google の非公式アプリ"
+  ],
   "GPT Image 2 (이전 세대)": [
     "GPT Image 2 (previous generation)",
     "GPT Image 2（上一代）",
@@ -581,6 +620,11 @@
     "Gemini 4 Neon（高性能・高速処理）"
   ],
   "Gemini 구독": ["Gemini subscription", "Gemini 订阅", "Gemini サブスクリプション"],
+  "Gemini 지출 한도 안내": [
+    "Gemini spend limit guide",
+    "Gemini 支出上限指南",
+    "Gemini 支出上限ガイド"
+  ],
   "Gemini 진행 모델": ["Gemini agent model", "Gemini 代理模型", "Gemini エージェントモデル"],
   "Google AI 이용약관": ["Google AI Terms of Service", "Google AI 服务条款", "Google AI 利用規約"],
   "IndexedDB 트랜잭션 중단": [
@@ -634,6 +678,11 @@
     "OpenAI servers are busy. Try again shortly.",
     "OpenAI 服务器繁忙，请稍后重试。",
     "OpenAI のサーバーが混み合っています。しばらくしてから再度お試しください。"
+  ],
+  "OpenAI 지출 한도 설정": [
+    "OpenAI spend limit settings",
+    "OpenAI 支出上限设置",
+    "OpenAI 支出上限設定"
   ],
   "PC 파일 선택": ["Choose file on PC", "从电脑选择文件", "PCからファイルを選択"],
   "PC 파일에서 교체": ["Replace with file from PC", "用电脑文件替换", "PCのファイルで置き換え"],
@@ -706,6 +755,12 @@
   "dark theme 어둡게": ["dark theme dim", "dark theme 深色", "dark theme 暗く"],
   "light theme 밝게": ["light theme bright", "浅色主题 明亮", "ライトテーマ 明るい"],
   "system theme auto 자동": ["system theme auto", "系统主题 自动", "システムテーマ 自動"],
+  "{0} / {1}회": ["{0} / {1}", "{0} / {1} 次", "{0} / {1} 回"],
+  "{0} API 사용 요금 및 한도 안내": [
+    "{0} API billing and limit notice",
+    "{0} API 费用与限额说明",
+    "{0} API の料金と上限のご案内"
+  ],
   "{0} API 키": ["{0} API key", "{0} API 密钥", "{0} API キー"],
   "{0} API 키를 삭제할까요?": [
     "Delete the {0} API key?",
@@ -719,6 +774,7 @@
     "{0} · 在图库中打开{1}",
     "{0}・ギャラリーで{1}を開く"
   ],
+  "{0} · {1}회 요청": ["{0} · {1} requests", "{0} · {1} 次请求", "{0} · {1} 回リクエスト"],
   "{0} · 원본 비율에 맞춰 조정했습니다. 위치를 확인하세요.": [
     "{0} · Adjusted to the original aspect ratio. Check the position.",
     "{0} · 已按原图宽高比调整，请检查位置。",
@@ -857,6 +913,7 @@
     "{0} 枚{1}{2} · この PC に保存"
   ],
   "{0}주 한도": ["{0}-week limit", "{0} 周限额", "{0}週間の上限"],
+  "{0}회": ["{0}", "{0} 次", "{0} 回"],
   "· {0} 리셋": ["· Resets {0}", "· {0}重置", "・{0}にリセット"],
   "· 모델 {0}개 확인": ["· {0} models found", "· 已找到 {0} 个模型", "・モデル{0}件を確認"],
   "· 분석 리포트 {0}건": ["· Analysis reports: {0}", "· 分析报告 {0} 份", "・分析レポート {0}件"],
@@ -1143,6 +1200,7 @@
   ],
   "골든아워": ["Golden hour", "黄金时刻", "ゴールデンアワー"],
   "골든아워 노을": ["Golden hour sunset", "黄金时刻的晚霞", "黄金色の夕焼け"],
+  "공급자 · 모델": ["Provider · Model", "提供商 · 模型", "プロバイダー・モデル"],
   "공급자 서버를 일시적으로 사용할 수 없습니다.": [
     "Provider server temporarily unavailable.",
     "提供商服务器暂时不可用。",
@@ -1158,7 +1216,13 @@
     "仅在本次会话中保留所选提供商。",
     "プロバイダーの選択は今回のセッションでのみ保持されます。"
   ],
+  "공급자 알림 설정만으로는 요청이 중단되지 않을 수 있으며, 집계 지연으로 설정 금액을 소폭 초과할 수 있습니다.": [
+    "Provider alerts alone may not stop requests, and reporting delays can cause spend to slightly exceed the configured limit.",
+    "仅设置提供商提醒可能不会停止请求，且由于统计延迟，实际支出可能略微超过设定金额。",
+    "プロバイダーの通知設定だけではリクエストが停止されない場合があり、集計遅延により設定額をわずかに超過することがあります。"
+  ],
   "공급자 정책": ["Provider policies", "提供商政策", "プロバイダーのポリシー"],
+  "공급자 지출 제한": ["Provider spend limits", "提供商支出上限", "プロバイダー支出上限"],
   "공급자가 올바른 레이어 이미지를 반환하지 않았습니다.": [
     "The provider didn’t return a valid layer image.",
     "提供商未返回有效的图层图片。",
@@ -1283,6 +1347,7 @@
     "无法查看订阅用量。",
     "サブスクリプションの使用量を確認できませんでした。"
   ],
+  "구조 유지 렌더": ["Structure-guided render", "结构保持渲染", "構造維持レンダー"],
   "구조 유지하며 렌더": [
     "Render with structure preserved",
     "保留结构渲染",
@@ -1325,6 +1390,11 @@
     "テキスト・写真・スケッチ・3D モデルから建築画像を作成、編集します。"
   ],
   "기록 검사": ["Check history", "检查记录", "履歴を確認"],
+  "기록된 직접 API 작업이 없습니다.": [
+    "No direct API jobs recorded yet.",
+    "暂无直接 API 任务记录。",
+    "記録された直接 API 作業はありません。"
+  ],
   "기록을 검사하지 못했습니다. 다시 시도하세요.": [
     "Could not check history. Try again.",
     "无法检查记录，请重试。",
@@ -1354,6 +1424,13 @@
     "既存の窓から暖かな室内の光がほのかに漏れるようにしてください。"
   ],
   "기타": ["Other", "其他", "その他"],
+  "긴급 중지": ["Emergency stop", "紧急停止", "緊急停止"],
+  "긴급 중지 상태를 변경하지 못했습니다.": [
+    "Could not update emergency stop state.",
+    "无法更改紧急停止状态。",
+    "緊急停止の状態を変更できませんでした。"
+  ],
+  "긴급 중지됨": ["Emergency stopped", "已紧急停止", "緊急停止中"],
   "깊이": ["Depth", "深度", "奥行き"],
   "깊이 위치": ["Depth position", "深度位置", "奥行き位置"],
   "꺼짐": ["Off", "关闭", "オフ"],
@@ -1519,6 +1596,7 @@
   "다시 불러오기": ["Reload", "重新加载", "再読み込み"],
   "다시 생성": ["Regenerate", "重新生成", "再生成"],
   "다시 시도": ["Try again", "重试", "再試行"],
+  "다시 확인": ["Retry", "重试", "再確認"],
   "다음 이미지": ["Next image", "下一张图像", "次の画像"],
   "다크": ["Dark", "深色", "ダーク"],
   "다크 테마": ["Dark theme", "深色主题", "ダークテーマ"],
@@ -1537,6 +1615,11 @@
   "대지·주변": ["Site & surroundings", "场地与周边", "敷地・周辺"],
   "더 보기 (": ["Show more (", "查看更多 (", "さらに表示 ("],
   "데스크톱 앱에서 설정": ["Set up in desktop app", "在桌面应用中设置", "デスクトップアプリで設定"],
+  "데스크톱 앱에서 확인": [
+    "Available in the desktop app",
+    "请在桌面应用中查看",
+    "デスクトップアプリで確認"
+  ],
   "데스크톱 앱에서만 연결할 수 있습니다.": [
     "Connect from the desktop app.",
     "仅支持在桌面应用中连接。",
@@ -1584,6 +1667,8 @@
   "도서관·교육": ["Library / Education", "图书馆与教育建筑", "図書館・教育施設"],
   "도심": ["City center", "市中心", "都心"],
   "도움말": ["Help", "帮助", "ヘルプ"],
+  "동의하고 저장": ["Agree & save", "同意并保存", "同意して保存"],
+  "동의하고 활성화": ["Agree & enable", "同意并启用", "同意して有効化"],
   "동작 줄이기 설정이 켜져 있어 재생하지 않습니다.": [
     "Playback is disabled because reduced motion is on.",
     "已开启减少动态效果，暂停播放。",
@@ -1612,15 +1697,20 @@
   "따뜻한 전구": ["Warm bulb", "暖色灯泡", "電球色"],
   "또는": ["or", "或", "または"],
   "라이선스 및 약관": ["Licenses and terms", "许可与条款", "ライセンスと規約"],
+  "라이선스(GPL-3.0) 및 오픈소스 고지": [
+    "License (GPL-3.0) and open-source notices",
+    "许可证（GPL-3.0）和开源声明",
+    "ライセンス（GPL-3.0）とオープンソース表記"
+  ],
   "라이트": ["Light", "浅色", "ライト"],
   "라이트 테마": ["Light theme", "浅色主题", "ライトテーマ"],
   "라인아트": ["Line art", "线稿", "線画"],
   "레이어": ["Layers", "图层", "レイヤー"],
   "레이어 AI 변환": ["AI layer transformation", "AI 图层变换", "AIレイヤー変換"],
   "레이어 · {0}": ["Layer · {0}", "图层 · {0}", "レイヤー・{0}"],
+  "레이어 경고 {0}건": ["Layer warnings ({0})", "图层警告（{0} 条）", "レイヤーの警告（{0}件）"],
   "레이어 나누기": ["Separate layers", "拆分图层", "レイヤーを分解"],
   "레이어 다시 나누기": ["Split layers again", "重新分层", "レイヤーを再分解"],
-  "레이어 경고 {0}건": ["Layer warnings ({0})", "图层警告（{0} 条）", "レイヤーの警告（{0}件）"],
   "레이어 목록": ["Layer list", "图层列表", "レイヤー一覧"],
   "레이어 미리보기": ["Layer preview", "图层预览", "レイヤープレビュー"],
   "레이어 변환 지시": ["Layer transformation instructions", "图层变换指令", "レイヤー変換の指示"],
@@ -1825,6 +1915,11 @@
   "맑은 한낮": ["Sunny noon", "晴朗正午", "晴れた正午"],
   "맞춤": ["Fit", "适应", "フィット"],
   "매스·형태": ["Massing & form", "体量与形态", "ボリューム・形状"],
+  "매일 자정(로컬 시각) 초기화": [
+    "Resets daily at local midnight",
+    "每天本地午夜重置",
+    "毎日午前0時（ローカル時刻）にリセット"
+  ],
   "매팅": ["Matting", "抠图", "マッティング"],
   "맵 저장": ["Save map", "保存控制图", "マップを保存"],
   "맵을 파일로 저장하지 못했습니다.": [
@@ -1984,6 +2079,16 @@
     "所有记录均可读取。",
     "すべての履歴を読み込めます。"
   ],
+  "모든 직접 API 요청 중지": [
+    "Stop all direct API requests",
+    "停止所有直接 API 请求",
+    "すべての直接 API リクエストを停止"
+  ],
+  "모든 직접 API 요청을 긴급 중지했습니다.": [
+    "Emergency stop enabled for all direct API requests.",
+    "已紧急停止所有直接 API 请求。",
+    "すべての直接 API リクエストを緊急停止しました。"
+  ],
   "모션 블러": ["Motion blur", "动态模糊", "モーションブラー"],
   "목록 지우기": ["Clear list", "清空列表", "一覧をクリア"],
   "목록에서 선택": ["Choose from list", "从列表选择", "一覧から選択"],
@@ -1993,11 +2098,6 @@
     "リストを空にすると、分解前に自動検出します。"
   ],
   "목재 루버": ["Timber louvers", "木百叶", "木製ルーバー"],
-  "GNU GPL v3.0 (GPL-3.0-only) · 무보증(AS IS) 제공 · OpenAI·Google 비공식 앱": [
-    "GNU GPL v3.0 (GPL-3.0-only) · Provided as is without warranty · Unofficial app unaffiliated with OpenAI or Google",
-    "GNU GPL v3.0 (GPL-3.0-only) · 按原样提供，不作担保 · 非 OpenAI 或 Google 官方应用",
-    "GNU GPL v3.0 (GPL-3.0-only)・現状有姿で提供、保証なし・OpenAI および Google の非公式アプリ"
-  ],
   "물러나기": ["Pull back", "拉远", "引く"],
   "물체를 지우거나 바꿀 때는 그림자·반사까지 다시 그리도록 영역 여유를 넓히세요. Gemini API의 Nano Banana 3와 OpenAI API의 GPT Image에는 칠한 영역을 정밀 마스크로 함께 보냅니다(Nano Banana 3는 짧은 변 512px 이상). 그 밖에는 빨간 표시 이미지로 전달합니다.": [
     "When removing or replacing objects, increase padding to redraw shadows and reflections too. Nano Banana 3 on the Gemini API and GPT Image on the OpenAI API receive a precise mask of the painted area. Nano Banana 3 requires a short side of at least 512 px. Other modes use a red overlay.",
@@ -2384,11 +2484,6 @@
   "사본 저장": ["Save a copy", "保存副本", "コピーを保存"],
   "사실적": ["Realistic", "写实", "写実的"],
   "사용 가능": ["Available", "可用", "利用可能"],
-  "라이선스(GPL-3.0) 및 오픈소스 고지": [
-    "License (GPL-3.0) and open-source notices",
-    "许可证（GPL-3.0）和开源声明",
-    "ライセンス（GPL-3.0）とオープンソース表記"
-  ],
   "사용량": ["Usage", "用量", "使用量"],
   "사진 구도 참조 방식": [
     "Photo composition reference mode",
@@ -2660,6 +2755,11 @@
     "请在设置的文件选择窗口中选择此 CLI。",
     "設定のファイル選択画面でこの CLI を選んでください。"
   ],
+  "설정한 횟수에 도달하면 새 직접 API 요청을 보내기 전에 앱 백엔드에서 차단합니다.": [
+    "Once this count is reached, the app backend blocks new direct API requests before sending.",
+    "达到设定次数后，应用后端会在发送前拦截新的直接 API 请求。",
+    "設定した回数に達すると、新しい直接 API リクエストは送信前にアプリバックエンドでブロックされます。"
+  ],
   "설치 명령 복사": ["Copy install command", "复制安装命令", "インストールコマンドをコピー"],
   "설치 명령을 복사했습니다.": [
     "Install command copied.",
@@ -2735,6 +2835,7 @@
     "使用预设更改时段、季节、材质和表现风格",
     "プリセットで時間帯、季節、素材、表現を変更"
   ],
+  "시도": ["Attempts", "次数", "試行"],
   "시스템": ["System", "系统", "システム"],
   "시스템 설정": ["System default", "跟随系统", "システム設定"],
   "시스템 언어": ["System language", "系统语言", "システム言語"],
@@ -2846,6 +2947,21 @@
     "从应用图库中选择作品替换",
     "アプリのギャラリーにある作品に差し替える"
   ],
+  "앱 내부 제한은 백엔드에서 적용되지만, 공급자 한도 설정을 함께 권장합니다.": [
+    "App-side limits are enforced in the backend, but setting a provider limit is strongly recommended too.",
+    "应用内限额由后端执行，但强烈建议同时在提供商账户中设置限额。",
+    "アプリ内の制限はバックエンドで適用されますが、プロバイダー側の上限設定も併せて推奨します。"
+  ],
+  "앱 내부 제한은 오류·환경 변화·외부 키 유출 등으로 완벽히 적용되지 않을 수 있으므로, 공급자 계정에서도 직접 지출 한도(강제 제한)를 설정하는 것을 강력히 권장합니다. 공급자 집계 지연으로 설정 금액을 소폭 초과할 수 있습니다.": [
+    "App-side limits may not apply perfectly due to bugs, environment changes, or leaked keys. We strongly recommend setting a hard spend limit in your provider account as well. Provider reporting delays can still allow slight overages.",
+    "应用内限额可能因错误、环境变化或密钥泄露而无法完全生效，强烈建议同时在提供商账户中设置强制支出上限。受统计延迟影响，实际支出仍可能略微超出设定金额。",
+    "アプリ内の制限は不具合・環境変化・キー流出などにより完全に適用されない場合があるため、プロバイダーアカウント側でも強制支出上限を設定することを強く推奨します。集計遅延により設定額をわずかに超過する場合があります。"
+  ],
+  "앱 내부의 일일 요청 제한은 오류·환경 변화·외부 키 유출 등으로 완벽히 적용되지 않을 수 있습니다. OpenAI·Gemini 공급자 계정에서도 직접 지출 한도 제한을 설정하는 것을 강력히 권장합니다.": [
+    "App-side daily request limits may not apply perfectly due to bugs, environment changes, or leaked keys. We strongly recommend setting a spend limit directly in your OpenAI or Gemini provider account.",
+    "应用内的每日请求限额可能因错误、环境变化或密钥泄露而无法完全生效。强烈建议同时在 OpenAI 或 Gemini 提供商账户中直接设置支出上限。",
+    "アプリ内の1日あたりリクエスト制限は、不具合・環境変化・キー流出などにより完全に適用されない場合があります。OpenAI・Gemini のプロバイダーアカウント側でも直接支出上限を設定することを強く推奨します。"
+  ],
   "앱 수직 보정 (AI 호출 없음)": [
     "Local vertical correction (no AI)",
     "本地垂直校正（不调用 AI）",
@@ -2898,6 +3014,7 @@
     "添景の配置 — ArchiMaker"
   ],
   "엔투라지 배치와 결과": ["Entourage placement & results", "配景布置与结果", "添景の配置と結果"],
+  "엔투라지 추가": ["Add entourage", "添加配景", "添景を追加"],
   "엔투라지: {0}": ["Entourage: {0}", "配景：{0}", "添景：{0}"],
   "엔투라지를 그려 넣었습니다.": ["Entourage added.", "已绘制配景。", "添景を描き込みました。"],
   "엔투라지를 넣을 이미지를 올리세요": [
@@ -2909,6 +3026,11 @@
     "Drop here to load the model",
     "拖放到此处加载模型",
     "ここにドロップしてモデルを読み込み"
+  ],
+  "여러 장 동시 생성이나 레이어 분해 같은 일부 기능은 한 번의 실행으로 여러 건의 API 요청을 전송합니다.": [
+    "Some features, such as multi-image generation or layer separation, send multiple API requests in a single run.",
+    "部分功能（如一次生成多张图像或图层分离）在单次执行时会发送多条 API 请求。",
+    "複数枚の同時生成やレイヤー分解などの機能では、1回の実行で複数の API リクエストを送信します。"
   ],
   "여름": ["Summer", "夏季", "夏"],
   "여백 강조": ["Negative space", "突出留白", "余白を強調"],
@@ -3012,7 +3134,33 @@
   ],
   "예시": ["Example", "示例", "例"],
   "오늘": ["Today", "今天", "今日"],
+  "오늘 설정한 일일 API 요청 한도에 도달했습니다. 설정의 API 사용 보호에서 한도를 조정하세요.": [
+    "You have reached today’s daily API request limit. Adjust the limit in Settings under API usage guard.",
+    "已达到今天设定的每日 API 请求上限。请在设置的“API 使用保护”中调整限额。",
+    "本日設定した1日あたりの API リクエスト上限に達しました。設定の「API 使用保護」で上限を調整してください。"
+  ],
+  "오늘 일일 API 요청 한도({0}회)에 도달했습니다.": [
+    "Reached today’s daily API request limit ({0}).",
+    "已达到今日 API 请求上限（{0} 次）。",
+    "本日の1日あたり API リクエスト上限（{0} 回）に達しました。"
+  ],
+  "오늘 잔여 API 한도({0}회)가 이번 요청({1}회)보다 부족합니다.": [
+    "Remaining daily API quota ({0}) is lower than this run ({1} requests).",
+    "今日剩余 API 额度（{0} 次）不足以执行本次请求（{1} 次）。",
+    "本日の残り API 上限（{0} 回）が今回のリクエスト数（{1} 回）を下回っています。"
+  ],
+  "오늘 직접 API 요청": [
+    "Today’s direct API requests",
+    "今日直接 API 请求",
+    "本日の直接 API リクエスト"
+  ],
+  "오늘 직접 API 요청 {0}/{1}회 — 클릭해 API 사용 보호 열기": [
+    "Today’s direct API requests: {0}/{1} — click to open API usage guard",
+    "今日直接 API 请求 {0}/{1} 次 — 点击打开 API 使用保护",
+    "本日の直接 API リクエスト {0}/{1} 回 — クリックして API 使用保護を開く"
+  ],
   "오래된순": ["Oldest first", "最早优先", "古い順"],
+  "오류로 중단": ["Stopped on error", "出错中断", "エラーで中断"],
   "오른쪽": ["Right", "右侧", "右"],
   "오른쪽으로 45°": ["45° right", "向右 45°", "右に45°"],
   "오피스": ["Office", "办公楼", "オフィス"],
@@ -3214,6 +3362,11 @@
     "このPCからAPIキーを削除しました。"
   ],
   "이 PC에서 처리": ["Processed on this PC", "在此电脑上处理", "この PC で処理"],
+  "이 PC의 ArchiMaker가 보내는 직접 API 요청만 집계합니다. 구독 CLI와 연결 테스트는 제외됩니다.": [
+    "Counts only direct API requests sent by ArchiMaker on this PC. Subscription CLIs and key tests are excluded.",
+    "仅统计此电脑上 ArchiMaker 发送的直接 API 请求，不包括订阅 CLI 和连接测试。",
+    "この PC の ArchiMaker から送信される直接 API リクエストのみを集計します。サブスクリプション CLI と接続テストは対象外です。"
+  ],
   "이 PC의 갤러리에 보관 중": [
     "In the gallery on this PC",
     "已存入此电脑的图库",
@@ -3361,6 +3514,7 @@
     "图片尺寸无效。",
     "画像サイズが無効です。"
   ],
+  "이미지 편집": ["Image edit", "图像编辑", "画像編集"],
   "이미지 픽셀 수가 올바르지 않습니다.": [
     "Invalid image pixel count.",
     "图片像素数无效。",
@@ -3467,7 +3621,34 @@
   "이전 화면 확인 중…": ["Checking previous screen…", "正在检查上一界面…", "前の画面を確認中…"],
   "인더스트리얼": ["Industrial", "工业风", "インダストリアル"],
   "일본 미니멀": ["Japanese minimalism", "日式极简", "和風ミニマル"],
+  "일부 실패": ["Partially failed", "部分失败", "一部失敗"],
   "일시정지": ["Pause", "暂停", "一時停止"],
+  "일일 API 요청 한도를 {0}회로 변경했습니다.": [
+    "Daily API request limit updated to {0}.",
+    "已将每日 API 请求上限更改为 {0} 次。",
+    "1日あたりの API リクエスト上限を {0} 回に変更しました。"
+  ],
+  "일일 API 요청 한도를 제한 없음으로 변경했습니다.": [
+    "Daily API request limit set to unlimited.",
+    "已将每日 API 请求上限设为不限制。",
+    "1日あたりの API リクエスト上限を無制限に変更しました。"
+  ],
+  "일일 요청 한도": ["Daily request limit", "每日请求上限", "1日のリクエスト上限"],
+  "일일 요청 한도는 1~10,000회 사이이거나 제한 없음이어야 합니다.": [
+    "Daily request limit must be between 1 and 10,000, or unlimited.",
+    "每日请求上限必须在 1 到 10,000 次之间，或设为不限制。",
+    "1日のリクエスト上限は 1〜10,000 回、または無制限である必要があります。"
+  ],
+  "일일 직접 API 요청 한도": [
+    "Daily direct API request limit",
+    "每日直接 API 请求上限",
+    "1日の直接 API リクエスト上限"
+  ],
+  "일일 한도를 변경하지 못했습니다.": [
+    "Could not update daily limit.",
+    "无法更改每日上限。",
+    "1日の上限を変更できませんでした。"
+  ],
   "읽을 수 없는 기록 {0}개를 목록에서 제외했습니다.": [
     "Skipped {0} unreadable records.",
     "已从列表中排除 {0} 条无法读取的记录。",
@@ -3502,6 +3683,11 @@
   ],
   "자동 검색": ["Auto-detect", "自动检测", "自動検出"],
   "자동 검색으로 복원": ["Restore auto-detection", "恢复自动检测", "自動検出に戻す"],
+  "자동 모드에서는 저장된 API 키가 구독 CLI보다 우선 사용됩니다. 구독으로만 사용하려면 ‘구독 CLI’를 선택하세요.": [
+    "In Auto mode, a saved API key takes priority over the subscription CLI. Choose “Subscription CLI” to use your subscription only.",
+    "在自动模式下，已保存的 API 密钥优先于订阅 CLI 使用。如仅使用订阅，请选择“订阅 CLI”。",
+    "自動モードでは保存済みの API キーがサブスクリプション CLI より優先されます。サブスクリプションのみ使う場合は「サブスクリプション CLI」を選んでください。"
+  ],
   "자동 비율": ["Auto aspect ratio", "自动比例", "縦横比を自動設定"],
   "자동 저장됨": ["Autosaved", "已自动保存", "自動保存済み"],
   "자동 탐색": ["Auto-detect", "自动检测", "自動検出"],
@@ -3511,6 +3697,7 @@
   "자유 시점": ["Free view", "自由视点", "自由視点"],
   "자전거": ["Bicycle", "自行车", "自転車"],
   "자주 찾는 영역": ["Common regions", "常用区域", "よく探す領域"],
+  "작업": ["Task", "任务", "作業"],
   "작업 기록을 읽지 못했습니다.": [
     "Couldn’t load task history.",
     "无法读取任务记录。",
@@ -3604,6 +3791,7 @@
   "장)": [" images)", "张）", "枚）"],
   "장면": ["Scene", "场景", "シーン"],
   "장면 객체": ["Scene objects", "场景对象", "シーン内のオブジェクト"],
+  "장면 분석": ["Scene analysis", "场景分析", "シーン分析"],
   "장면 분석 응답 형식이 올바르지 않습니다. 다시 시도하세요.": [
     "Invalid scene analysis response. Try again.",
     "场景分析响应格式无效。请重试。",
@@ -3689,6 +3877,7 @@
     "保存するレイヤープロジェクトの情報が正しくありません。"
   ],
   "적벽돌": ["Red brick", "红砖", "赤レンガ"],
+  "적용 중…": ["Applying…", "正在应用…", "適用中…"],
   "전경": ["Foreground", "前景", "前景"],
   "전경 프레이밍": ["Foreground framing", "前景框景", "前景で縁取る"],
   "전달된 카메라 구도 설정을 읽지 못했습니다.": [
@@ -3697,6 +3886,7 @@
     "引き継いだカメラの構図設定を読み込めませんでした。"
   ],
   "전송 제외": ["Exclude from request", "不发送", "送信しない"],
+  "전송 후 취소": ["Cancelled after send", "发送后取消", "送信後にキャンセル"],
   "전체": ["All", "全部", "すべて"],
   "전체 기간 · 생성 장수": [
     "All time · Images generated",
@@ -3721,6 +3911,7 @@
     "济州岛海边的咖啡馆，玄武岩墙、弧形屋顶和面朝大海的大开口。",
     "済州島の海辺のカフェ。玄武岩の壁、丸い屋根、海に向かって開いた大きな開口部。"
   ],
+  "제한 없음": ["Unlimited", "不限制", "制限なし"],
   "조감": ["Bird’s-eye view", "鸟瞰", "鳥瞰"],
   "조감도": ["Bird’s-eye view", "鸟瞰图", "鳥瞰図"],
   "조건에 맞는 결과가 없습니다": [
@@ -3836,8 +4027,40 @@
     "Windows 支持直接连接 API。",
     "API への直接接続は Windows で利用できます。"
   ],
+  "직접 API 요청": ["Direct API request", "直接 API 请求", "直接 API リクエスト"],
+  "직접 API 요청 긴급 중지를 해제했습니다.": [
+    "Emergency stop cleared for direct API requests.",
+    "已解除直接 API 请求的紧急停止。",
+    "直接 API リクエストの緊急停止を解除しました。"
+  ],
+  "직접 API 요청 다시 허용": [
+    "Resume direct API requests",
+    "恢复直接 API 请求",
+    "直接 API リクエストを再開"
+  ],
+  "직접 API 요청이 긴급 중지되어 있습니다 — 클릭해 설정에서 해제": [
+    "Direct API requests are paused by emergency stop — click to resume in Settings",
+    "直接 API 请求已紧急停止 — 点击前往设置解除",
+    "直接 API リクエストは緊急停止中です — クリックして設定で解除"
+  ],
+  "직접 API 요청이 긴급 중지되어 있습니다.": [
+    "Direct API requests are paused by emergency stop.",
+    "直接 API 请求当前处于紧急停止状态。",
+    "直接 API リクエストが緊急停止されています。"
+  ],
+  "직접 API 요청이 긴급 중지되어 있습니다. 설정의 API 사용 보호에서 해제한 뒤 다시 시도하세요.": [
+    "Direct API requests are paused by emergency stop. Resume them under API usage guard in Settings and try again.",
+    "直接 API 请求已紧急停止。请在设置的“API 使用保护”中解除后再试。",
+    "直接 API リクエストが緊急停止されています。設定の「API 使用保護」で解除してから再試行してください。"
+  ],
   "진행 모델": ["Agent model", "执行模型", "実行モデル"],
+  "진행 중": ["Running", "进行中", "実行中"],
   "진행 중인 작업": ["Active jobs", "进行中的任务", "進行中の作業"],
+  "진행 중인 직접 API 요청 취소를 시도하고 앱을 재시작해도 새 전송을 차단합니다. 이미 공급자에 수신된 요청은 청구될 수 있습니다.": [
+    "Attempts to cancel active direct API requests and blocks new ones even after restarting the app. Requests already received by the provider may still be billed.",
+    "尝试取消进行中的直接 API 请求，并在重启应用后继续阻止新请求。提供商已收到的请求仍可能计费。",
+    "実行中の直接 API リクエストのキャンセルを試み、アプリ再起動後も新規送信をブロックします。すでにプロバイダーに届いたリクエストは課金される場合があります。"
+  ],
   "차가운 겨울 아침, 거리와 눈앞에 크기가 다른 눈송이가 내립니다.": [
     "On a cold winter morning, snowflakes of different sizes fall in the street and in the foreground.",
     "寒冷的冬日清晨，大小不一的雪花飘落在街道上和眼前。",
@@ -3969,6 +4192,11 @@
     "近 14 天生成量",
     "過去14日間の生成数"
   ],
+  "최근 20건까지 이 PC에만 보관하며 API 키·이미지·프롬프트 원문과 추정 금액은 저장하지 않습니다.": [
+    "Stores up to 20 recent entries locally on this PC. API keys, images, prompts, and estimated dollar costs are never stored.",
+    "仅在此电脑本地保留最近 20 条记录，不保存 API 密钥、图像、提示词原文或估算费用。",
+    "直近 20 件までこの PC 内にのみ保存され、API キー・画像・プロンプト原文や推定金額は保存しません。"
+  ],
   "최근 30일": ["Last 30 days", "最近 30 天", "過去30日間"],
   "최근 7일": ["Last 7 days", "最近 7 天", "過去7日間"],
   "최근 레이어 프로젝트 이어하기": [
@@ -3995,6 +4223,7 @@
     "最近の作業を読み込めませんでした。"
   ],
   "최근 작업이 없습니다.": ["No recent tasks.", "暂无最近任务。", "最近の作業はありません。"],
+  "최근 직접 API 작업": ["Recent direct API jobs", "最近直接 API 任务", "最近の直接 API 作業"],
   "최대": ["Max", "最大", "最大"],
   "최대화": ["Maximize", "最大化", "最大化"],
   "최소화": ["Minimize", "最小化", "最小化"],
@@ -4226,11 +4455,13 @@
     "文字 → 图像 — ArchiMaker",
     "テキスト → 画像 — ArchiMaker"
   ],
+  "텍스트 생성": ["Text to image", "文生图", "テキスト生成"],
   "텍스트 설정으로 새 장면 열기": [
     "Open new scene with text settings",
     "用文本设置打开新场景",
     "テキスト設定で新しいシーンを開く"
   ],
+  "텍스트 요청": ["Text request", "文本请求", "テキストリクエスト"],
   "텍스트·이미지·마스크·구조 제어로 건축 이미지를 생성하고 편집하는 AI 스튜디오": [
     "AI studio for creating and editing architectural images with text, images, masks and structural guides",
     "使用文字、图像、蒙版和结构控制来生成和编辑建筑图像的 AI 工作室",
@@ -4457,6 +4688,7 @@
   ],
   "한국어": ["Korean", "韩语", "韓国語"],
   "한국어 분석": ["Analysis in Korean", "韩语分析", "韓国語で分析"],
+  "한도 변경": ["Change limit", "调整上限", "上限を変更"],
   "한도 임박": ["Near limit", "即将达到上限", "上限間近"],
   "합성 이미지 PNG 저장": ["Save composite as PNG", "将合成图保存为 PNG", "合成画像を PNG で保存"],
   "항공": ["Aerial", "航拍", "空撮"],

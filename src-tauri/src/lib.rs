@@ -1,4 +1,5 @@
 mod agy;
+mod api_guard;
 mod api_providers;
 mod cli;
 mod codex;
@@ -11,6 +12,8 @@ mod local_files;
 mod scratch;
 mod winhttp;
 
+use tauri::Manager;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -19,8 +22,11 @@ pub fn run() {
         .manage(codex::CodexState::default())
         .manage(agy::AgyState::default())
         .manage(api_providers::ApiState::default())
+        .manage(api_guard::ApiGuardState::default())
         .setup(|app| {
             cli::initialize(app.handle())?;
+            app.state::<api_guard::ApiGuardState>()
+                .initialize(app.handle());
             // Scratch dirs a previous run couldn't remove (see scratch.rs).
             scratch::sweep_on_startup(app.handle());
             Ok(())
@@ -46,6 +52,10 @@ pub fn run() {
             api_providers::openai_api_cancel,
             api_providers::gemini_api_run,
             api_providers::gemini_api_cancel,
+            api_guard::api_guard_status,
+            api_guard::api_guard_set_daily_limit,
+            api_guard::api_guard_accept_consent,
+            api_guard::api_guard_set_emergency_stop,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ArchiMaker");

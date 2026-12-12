@@ -32,6 +32,9 @@ export type ProviderRequest = {
   background?: "transparent" | "opaque" | "auto";
   task?: "upscale" | "decompose";
   allowMultiple?: boolean;
+  jobId?: string;
+  batchSize?: number;
+  taskLabel?: string;
 };
 export type MaskEdit = {
   instruction: string;
@@ -206,6 +209,9 @@ export function createProvider(
       // prompt already asks for a fast low-quality draft.
       ...(req.quality && { quality: req.quality }),
       ...(req.outputSchema && { outputSchema: req.outputSchema }),
+      ...(req.jobId && { jobId: req.jobId }),
+      ...(req.batchSize && req.batchSize > 1 && { batchSize: req.batchSize }),
+      ...(req.taskLabel && { taskLabel: req.taskLabel }),
     };
     return {
       direct,
@@ -229,7 +235,9 @@ export function createProvider(
     if (!Number.isInteger(count) || count < 1 || count > 4) {
       throw new AiError("bad_params", translate("이미지 수는 1~4장 사이여야 합니다."));
     }
-    const connection = await connect(req, signal);
+    const batchReq: ProviderRequest =
+      count > 1 ? { ...req, jobId: req.jobId ?? crypto.randomUUID(), batchSize: count } : req;
+    const connection = await connect(batchReq, signal);
     const { results, partialFailure } = await fanOut(
       count,
       async () => single(await connection.run()),
@@ -256,13 +264,18 @@ export function createProvider(
           aspectRatio: input.aspectRatio,
           quality: input.quality,
           wantImage: true,
+          taskLabel: "generate",
         },
         input.count,
         input.signal,
       );
     },
     editImage(input) {
-      return imageBatch(editRequest(input), input.count, input.signal);
+      return imageBatch(
+        { ...editRequest(input), taskLabel: input.mask ? "inpaint" : "image" },
+        input.count,
+        input.signal,
+      );
     },
     async canDecompose(signal) {
       signal?.throwIfAborted();
@@ -280,6 +293,7 @@ export function createProvider(
           quality,
           task: "decompose",
           allowMultiple: true,
+          taskLabel: "layers",
         },
         signal,
       );
@@ -305,6 +319,7 @@ export function createProvider(
           wantImage: true,
           quality,
           background,
+          taskLabel: "layers",
         },
         signal,
       );
@@ -317,7 +332,7 @@ export function createProvider(
     },
     async upscaleImage({ image, signal }) {
       const connection = await connect(
-        { prompt: "", images: [image], wantImage: true, task: "upscale" },
+        { prompt: "", images: [image], wantImage: true, task: "upscale", taskLabel: "upscale" },
         signal,
       );
       const r = single(await connection.run());
@@ -332,6 +347,7 @@ export function createProvider(
           outputSchema: input.jsonSchema,
           minEffort: input.minEffort,
           wantImage: false,
+          taskLabel: "describe",
         },
         input.signal,
       );
@@ -345,6 +361,7 @@ export function createProvider(
           system: input.system,
           images: [],
           wantImage: false,
+          taskLabel: "text",
         },
         input.signal,
       );
