@@ -1139,8 +1139,18 @@ mod tests {
 
     impl ImageFixture {
         fn new(files: &[(&str, &[u8])]) -> Self {
-            let root = std::env::temp_dir()
-                .join(format!("archimaker-final-image-{}", uuid::Uuid::new_v4()));
+            // Expand Windows 8.3 short paths (e.g. RUNNER~1 on CI runners) so
+            // handle verification matches the fixture directory's canonical path.
+            let temp = std::fs::canonicalize(std::env::temp_dir())
+                .ok()
+                .map(|p| {
+                    p.to_str()
+                        .and_then(|s| s.strip_prefix(r"\\?\"))
+                        .map(PathBuf::from)
+                        .unwrap_or(p)
+                })
+                .unwrap_or_else(std::env::temp_dir);
+            let root = temp.join(format!("archimaker-final-image-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir_all(root.join("conversation")).unwrap();
             for (name, bytes) in files {
                 std::fs::write(root.join("conversation").join(name), bytes).unwrap();
