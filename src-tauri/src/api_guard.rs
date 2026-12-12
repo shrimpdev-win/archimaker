@@ -833,8 +833,9 @@ mod tests {
     #[test]
     fn enforces_daily_limit_and_persists_across_restarts() {
         let dir = temp_root();
+        let today = local_day_key();
         let guard = ApiGuardState::for_test(dir.clone());
-        let initial = guard.status_at(None, "2026-12-13").unwrap();
+        let initial = guard.status_at(None, &today).unwrap();
         assert_eq!(initial.daily_limit, Some(DEFAULT_DAILY_LIMIT));
         assert_eq!(initial.used_today, 0);
         assert!(!initial.emergency_stopped);
@@ -849,7 +850,7 @@ mod tests {
                 Some("generate"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 1000,
             )
             .unwrap();
@@ -862,7 +863,7 @@ mod tests {
                 Some("inpaint"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 2000,
             )
             .unwrap();
@@ -876,7 +877,7 @@ mod tests {
                 Some("generate"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 3000,
             )
             .unwrap_err();
@@ -884,7 +885,7 @@ mod tests {
 
         // Reloading from disk keeps count, limit, consent and recent entries.
         let reloaded = ApiGuardState::for_test(dir.clone());
-        let st = reloaded.status_at(None, "2026-12-13").unwrap();
+        let st = reloaded.status_at(None, &today).unwrap();
         assert_eq!(st.used_today, 2);
         assert_eq!(st.daily_limit, Some(2));
         assert!(st.consent_accepted);
@@ -893,7 +894,7 @@ mod tests {
         assert_eq!(st.recent[1].status, "completed");
 
         // Next local day resets used_today while keeping limit and consent.
-        let next_day = reloaded.status_at(None, "2026-12-14").unwrap();
+        let next_day = reloaded.status_at(None, "2099-01-01").unwrap();
         assert_eq!(next_day.used_today, 0);
         assert_eq!(next_day.daily_limit, Some(2));
         assert!(next_day.consent_accepted);
@@ -904,6 +905,7 @@ mod tests {
     #[test]
     fn reserves_batches_atomically_and_tracks_completion_until_all_finish() {
         let dir = temp_root();
+        let today = local_day_key();
         let guard = ApiGuardState::for_test(dir.clone());
         guard.set_daily_limit(None, Some(5)).unwrap();
         guard
@@ -914,7 +916,7 @@ mod tests {
                 Some("generate"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 100,
             )
             .unwrap();
@@ -926,7 +928,7 @@ mod tests {
                 Some("generate"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 200,
             )
             .unwrap();
@@ -941,13 +943,13 @@ mod tests {
                     Some("generate"),
                     Some("batch-4"),
                     Some(4),
-                    "2026-12-13",
+                    &today,
                     300,
                 )
                 .unwrap_err();
             assert_eq!(code(err), "daily_limit_reached");
         }
-        assert_eq!(guard.status_at(None, "2026-12-13").unwrap().used_today, 2);
+        assert_eq!(guard.status_at(None, &today).unwrap().used_today, 2);
 
         // A 2-image batch fits, and a competing 2-image batch before batch-2 finishes is rejected.
         let id = guard
@@ -958,7 +960,7 @@ mod tests {
                 Some("generate"),
                 Some("batch-2a"),
                 Some(2),
-                "2026-12-13",
+                &today,
                 400,
             )
             .unwrap();
@@ -971,7 +973,7 @@ mod tests {
                 Some("generate"),
                 Some("batch-2b"),
                 Some(2),
-                "2026-12-13",
+                &today,
                 410,
             )
             .unwrap_err();
@@ -986,17 +988,17 @@ mod tests {
                 Some("generate"),
                 Some("batch-2a"),
                 Some(2),
-                "2026-12-13",
+                &today,
                 420,
             )
             .unwrap();
         guard.finish_attempt(None, "batch-2a", AttemptOutcome::Completed);
         assert_eq!(
-            guard.status_at(None, "2026-12-13").unwrap().recent[0].status,
+            guard.status_at(None, &today).unwrap().recent[0].status,
             "running"
         );
         guard.finish_attempt(None, "batch-2a", AttemptOutcome::Failed);
-        let st = guard.status_at(None, "2026-12-13").unwrap();
+        let st = guard.status_at(None, &today).unwrap();
         assert_eq!(st.used_today, 4);
         assert_eq!(st.recent[0].id, "batch-2a");
         assert_eq!(st.recent[0].attempts, 2);
@@ -1008,6 +1010,7 @@ mod tests {
     #[test]
     fn emergency_stop_persists_cancels_active_and_syncs_across_instances() {
         let dir = temp_root();
+        let today = local_day_key();
         let instance_a = ApiGuardState::for_test(dir.clone());
         let instance_b = ApiGuardState::for_test(dir.clone());
         let api_state = ApiState::default();
@@ -1029,7 +1032,7 @@ mod tests {
                 Some("describe"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 500,
             )
             .unwrap_err();
@@ -1045,14 +1048,11 @@ mod tests {
                 Some("describe"),
                 None,
                 None,
-                "2026-12-13",
+                &today,
                 600,
             )
             .is_ok());
-        assert_eq!(
-            instance_b.status_at(None, "2026-12-13").unwrap().used_today,
-            1
-        );
+        assert_eq!(instance_b.status_at(None, &today).unwrap().used_today, 1);
 
         fs::remove_dir_all(dir).unwrap();
     }
@@ -1060,10 +1060,11 @@ mod tests {
     #[test]
     fn fails_closed_on_corrupted_state_and_storage_errors_and_clears_stale_running() {
         let dir = temp_root();
+        let today = local_day_key();
         fs::write(state_path(&dir), b"{corrupt json").unwrap();
         let guard = ApiGuardState::for_test(dir.clone());
         assert_eq!(
-            code(guard.status_at(None, "2026-12-13").unwrap_err()),
+            code(guard.status_at(None, &today).unwrap_err()),
             "api_guard_corrupted"
         );
         assert_eq!(
@@ -1076,7 +1077,7 @@ mod tests {
                         Some("generate"),
                         None,
                         None,
-                        "2026-12-13",
+                        &today,
                         1000,
                     )
                     .unwrap_err()
@@ -1086,7 +1087,7 @@ mod tests {
 
         // Saving a valid setting recovers cleanly.
         guard.set_daily_limit(None, Some(100)).unwrap();
-        let st = guard.status_at(None, "2026-12-13").unwrap();
+        let st = guard.status_at(None, &today).unwrap();
         assert_eq!(st.daily_limit, Some(100));
 
         // A "running" entry left on disk from an earlier session becomes "cancelled" on reload.
@@ -1098,12 +1099,12 @@ mod tests {
                 Some("generate"),
                 Some("crashed-job"),
                 None,
-                "2026-12-13",
+                &today,
                 1200,
             )
             .unwrap();
         let restarted = ApiGuardState::for_test(dir.clone());
-        let after = restarted.status_at(None, "2026-12-13").unwrap();
+        let after = restarted.status_at(None, &today).unwrap();
         assert_eq!(after.recent[0].status, "cancelled");
 
         // Without a writable storage root, reserve fails closed and emergency stop still cancels.
@@ -1120,7 +1121,7 @@ mod tests {
                         Some("generate"),
                         None,
                         None,
-                        "2026-12-13",
+                        &today,
                         1300,
                     )
                     .unwrap_err()
@@ -1138,6 +1139,7 @@ mod tests {
     #[test]
     fn validates_limits_bounds_recent_to_twenty_and_sanitizes_task_labels() {
         let dir = temp_root();
+        let today = local_day_key();
         let guard = ApiGuardState::for_test(dir.clone());
         assert!(guard.set_daily_limit(None, Some(0)).is_err());
         assert!(guard
@@ -1154,13 +1156,13 @@ mod tests {
                     Some("secret-user-prompt"),
                     None,
                     None,
-                    "2026-12-13",
+                    &today,
                     1000 + i,
                 )
                 .unwrap();
             guard.finish_attempt(None, &id, AttemptOutcome::Completed);
         }
-        let st = guard.status_at(None, "2026-12-13").unwrap();
+        let st = guard.status_at(None, &today).unwrap();
         assert_eq!(st.recent.len(), MAX_RECENT_LOGS);
         assert!(st.recent.iter().all(|e| e.task == "api"));
         let disk = fs::read_to_string(state_path(&dir)).unwrap();
