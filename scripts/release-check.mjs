@@ -69,11 +69,12 @@ export async function installerBlock(path, version) {
   if (process.platform === "win32") {
     const command =
       "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ErrorActionPreference='Stop'; $sig=Get-AuthenticodeSignature -LiteralPath $env:ARCHIMAKER_VERIFY_INSTALLER; @{status=$sig.Status.ToString(); publisher=$sig.SignerCertificate.Subject} | ConvertTo-Json -Compress";
+    const { PSModulePath: _psModulePath, ...childEnv } = process.env;
     const result = JSON.parse(
       execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", command], {
         windowsHide: true,
         encoding: "utf8",
-        env: { ...process.env, ARCHIMAKER_VERIFY_INSTALLER: resolve(path) },
+        env: { ...childEnv, ARCHIMAKER_VERIFY_INSTALLER: resolve(path) },
       }),
     );
     signature = result.publisher ? `${result.status} (${result.publisher})` : result.status;
