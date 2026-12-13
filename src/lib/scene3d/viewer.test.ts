@@ -133,6 +133,78 @@ describe("scene import and capture", () => {
     ).rejects.toThrow("정점");
     expect(parse).not.toHaveBeenCalled();
   });
+  it("rejects repeated nodes and GPU instances against the remaining budget before parsing", async () => {
+    const parse = vi.spyOn(GLTFLoader.prototype, "parseAsync");
+    const model = (count: number, nodes: unknown[]) =>
+      file(
+        "scene.gltf",
+        JSON.stringify({
+          accessors: [count, 1001].map((count) => ({ count, type: "VEC3", componentType: 5126 })),
+          meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+          nodes,
+        }),
+      );
+    const repeated = Array.from({ length: 1001 }, () => ({ mesh: 0 }));
+    const instances = [
+      { mesh: 0, extensions: { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: 1 } } } },
+    ];
+    for (const nodes of [repeated, instances]) {
+      await expect(view.importFiles([model(1000, nodes)])).rejects.toThrow("인스턴스·반복");
+    }
+    const json = await model(1000, instances).text();
+    const chunk = new TextEncoder().encode(json.padEnd(Math.ceil(json.length / 4) * 4));
+    const glb = new ArrayBuffer(20 + chunk.length);
+    const header = new DataView(glb);
+    [0x46546c67, 2, glb.byteLength, chunk.length, 0x4e4f534a].forEach((value, i) => {
+      header.setUint32(4 * i, value, true);
+    });
+    new Uint8Array(glb, 20).set(chunk);
+    const binary = new File([glb], "scene.glb");
+    Object.defineProperty(binary, "arrayBuffer", { value: async () => glb });
+    await expect(view.importFiles([binary])).rejects.toThrow("인스턴스·반복");
+    view.addPrimitive("mass");
+    await expect(view.importFiles([model(1_000_000, [{ mesh: 0 }])])).rejects.toThrow(
+      "인스턴스·반복",
+    );
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it("projects both instances in depth and batches their transformed outline into one owned buffer", async () => {
+    const scene = new THREE.Group();
+    const mesh: THREE.InstancedMesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshBasicMaterial(),
+      2,
+    );
+    mesh.setMatrixAt(0, new THREE.Matrix4().makeTranslation(-3, 0, 0));
+    mesh.setMatrixAt(1, new THREE.Matrix4().makeTranslation(7, 0, 0));
+    scene.add(mesh);
+    vi.spyOn(GLTFLoader.prototype, "parseAsync").mockResolvedValue({
+      scene,
+      scenes: [scene],
+    } as GLTF);
+    const { id } = await view.importFiles([file("two.gltf", "{}")]);
+    view.setStyle("depth");
+    if (!(mesh.material instanceof THREE.ShaderMaterial)) throw new Error("Expected depth shader");
+    const shader = mesh.material.vertexShader;
+    expect(shader).toContain("#include <project_vertex>");
+    expect(THREE.ShaderChunk.project_vertex).toContain("instanceMatrix * mvPosition");
+    expect(shader).toContain("#include <skinning_vertex>");
+    expect(shader).toContain("#include <morphtarget_vertex>");
+    view.setStyle("line");
+    const lines = mesh.children[0] as THREE.LineSegments;
+    const positions = lines.geometry.getAttribute("position");
+    expect(positions.count).toBe(48);
+    const xs = Array.from({ length: positions.count }, (_, i) => positions.getX(i));
+    expect(new Set(xs)).toEqual(new Set([-3.5, -2.5, 6.5, 7.5]));
+    const dispose = vi.spyOn(lines.geometry, "dispose");
+    const copy = view.duplicate(id)!;
+    view.remove(id);
+    expect(dispose).not.toHaveBeenCalled();
+    view.remove(copy);
+    expect(dispose).toHaveBeenCalledOnce();
+  });
+
   it("refuses conflicting embedded image sources and temporary texture URLs in a saved model", async () => {
     const parse = vi.spyOn(GLTFLoader.prototype, "parseAsync");
     for (const image of [{ uri: "wall.png", bufferView: 0 }, { uri: "blob:old-session" }]) {
@@ -233,6 +305,59 @@ describe("scene import and capture", () => {
     complete(new Blob(["outdated"]));
     await expect(capture).rejects.toThrow("그래픽 연결");
   });
+  it("isolates a lost export context and recreates it on the next capture", async () => {
+    const canvases: HTMLCanvasElement[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+    ) {
+      canvases.push(this);
+      cb(new Blob(["ok"]));
+    });
+    const options = { width: 8, height: 8, style: "line" as const };
+    await view.renderImage(options);
+    canvases[0].dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    expect(view.isContextLost()).toBe(false);
+    expect(callbacks.onContextChange).not.toHaveBeenCalledWith(true);
+    const render = vi.spyOn(THREE.WebGLRenderer.prototype, "render");
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](performance.now());
+    expect(render).toHaveBeenCalled();
+    await view.renderImage(options);
+    expect(canvases[1]).not.toBe(canvases[0]);
+  });
+
+  it("sleeps after damping, coalesces changes, and delivers the last camera callback", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    try {
+      const raf = vi.mocked(requestAnimationFrame);
+      function settle() {
+        for (let i = 0; i < 100; i++) {
+          const call = raf.mock.calls.at(-1);
+          if (!call) return;
+          raf.mockClear();
+          call[0](performance.now());
+        }
+        throw new Error("RAF never slept");
+      }
+      settle();
+      view.setCameraHeight(5);
+      view.setStyle("line");
+      expect(raf).toHaveBeenCalledOnce();
+      settle();
+      vi.advanceTimersByTime(120);
+      expect(callbacks.onCameraChange).toHaveBeenLastCalledWith(view.getCameraInfo());
+      expect(raf).not.toHaveBeenCalled();
+      view.setCameraHeight(0);
+      settle();
+      const canvas = mount.querySelector("canvas")!;
+      canvas.setPointerCapture = vi.fn();
+      canvas.dispatchEvent(new MouseEvent("pointerdown", { button: 2 }));
+      expect(raf).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("refreshes the drawing buffer when a window changes monitor DPI", () => {
     Object.defineProperty(mount, "clientWidth", { value: 20 });
     Object.defineProperty(mount, "clientHeight", { value: 10 });

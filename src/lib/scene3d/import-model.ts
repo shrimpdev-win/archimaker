@@ -14,7 +14,7 @@ import {
   SelectedFiles,
   selectionPath,
 } from "@/lib/scene3d/files";
-import { collectResources, releaseResources } from "@/lib/scene3d/resources";
+import { assertVertexBudget, collectResources, releaseResources } from "@/lib/scene3d/resources";
 
 const BLANK_PNG =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC";
@@ -25,6 +25,10 @@ type Gltf = {
   images?: { uri?: string; bufferView?: number }[];
   accessors?: { count: number; type: string; componentType: number }[];
   meshes?: { primitives: { attributes: { POSITION?: number }; indices?: number }[] }[];
+  nodes?: {
+    mesh?: number;
+    extensions?: { EXT_mesh_gpu_instancing?: { attributes: Record<string, number> } };
+  }[];
 };
 
 function gltfDocument(data: string | ArrayBuffer) {
@@ -61,6 +65,7 @@ async function checkGltf(
   base: string,
   textureBudget: (bytes: Uint8Array) => void,
   checkFileTexture: (file: File) => Promise<void>,
+  available: () => number,
 ) {
   const { json, bin } = gltfDocument(data);
   const buffers = json.buffers ?? [];
@@ -93,14 +98,50 @@ async function checkGltf(
     if (components * 4 > MAX_SELECTION_BYTES)
       throw new Error(translate("모델의 속성 데이터가 너무 큽니다."));
   }
-  for (const mesh of json.meshes ?? []) {
+  const accessorCount = (index: number) => {
+    const count = accessors[index]?.count;
+    if (!Number.isSafeInteger(index) || !count)
+      throw new Error(translate("모델 정점 수가 유효하지 않습니다."));
+    return count;
+  };
+  const costs = (json.meshes ?? []).map((mesh) => {
+    let positions = 0;
+    let faces = 0;
     for (const p of mesh.primitives) {
-      if (p.attributes.POSITION !== undefined) vertices += accessors[p.attributes.POSITION].count;
-      if (p.indices !== undefined) indices += accessors[p.indices].count;
+      if (p.attributes.POSITION === undefined)
+        throw new Error(translate("모델 정점 수가 유효하지 않습니다."));
+      positions += accessorCount(p.attributes.POSITION);
+      if (p.indices !== undefined) faces += accessorCount(p.indices);
     }
-  }
+    vertices += positions;
+    indices += faces;
+    return { positions, faces };
+  });
   if (vertices > MAX_MODEL_VERTICES || indices > MAX_MODEL_VERTICES * 3)
     throw new Error(translate("모델의 정점 또는 면 수가 너무 많습니다."));
+
+  // Charge each mesh reference, including nodes outside the default scene.
+  let expanded = 0;
+  let expandedIndices = 0;
+  for (const node of json.nodes ?? []) {
+    if (node.mesh === undefined) continue;
+    const cost = costs[node.mesh];
+    if (!Number.isSafeInteger(node.mesh) || !cost?.positions)
+      throw new Error(translate("모델 정점 수가 유효하지 않습니다."));
+    const ext = node.extensions?.EXT_mesh_gpu_instancing;
+    let instances = 1;
+    if (ext) {
+      const counts = Object.values(ext.attributes ?? {}).map(accessorCount);
+      if (!counts.length || counts.some((n) => n !== counts[0]))
+        throw new Error(translate("모델 정점 수가 유효하지 않습니다."));
+      instances = counts[0];
+    }
+    expanded += cost.positions * instances;
+    expandedIndices += cost.faces * instances;
+    assertVertexBudget(expanded);
+    if (expandedIndices > MAX_MODEL_VERTICES * 3)
+      throw new Error(translate("모델의 정점 또는 면 수가 너무 많습니다."));
+  }
 
   const cache = new Map<number, Uint8Array>();
   for (const image of json.images ?? []) {
@@ -133,6 +174,7 @@ async function checkGltf(
     const start = view.byteOffset ?? 0;
     textureBudget(src.subarray(start, start + view.byteLength));
   }
+  assertVertexBudget(expanded || vertices, available());
 }
 
 export function validateObj(text: string, limit = MAX_MODEL_VERTICES) {
@@ -168,6 +210,7 @@ export async function loadModel(
   files: File[],
   picked: { file: File; format: ModelFormat },
   stillLive: () => void,
+  available: () => number = () => MAX_MODEL_VERTICES,
 ) {
   const selected = new SelectedFiles(files);
   const base = directoryOf(selectionPath(picked.file));
@@ -214,7 +257,7 @@ export async function loadModel(
     if (picked.format === "obj") {
       const source = await picked.file.text();
       stillLive();
-      const text = validateObj(source);
+      const text = validateObj(source, available());
       const loader = new OBJLoader(manager);
       const libraries = [...text.matchAll(/^\s*mtllib[ \t]+([^\r\n]+)/gm)].map((m) => m[1].trim());
       const creators: MTLLoader.MaterialCreator[] = [];
@@ -267,7 +310,7 @@ export async function loadModel(
       const data =
         picked.format === "glb" ? await picked.file.arrayBuffer() : await picked.file.text();
       stillLive();
-      await checkGltf(data, selected, base, budget, checkFileTexture);
+      await checkGltf(data, selected, base, budget, checkFileTexture, available);
       stillLive();
       manager.onError = (uri) => {
         // GLTFLoader revokes its embedded-image URLs only after a successful decode.

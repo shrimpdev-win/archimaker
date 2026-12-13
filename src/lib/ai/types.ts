@@ -1,6 +1,15 @@
+import type { AiSettings } from "@/lib/ai/settings";
+import type { ApiKeyStatus } from "@/lib/ai/status";
 import type { GuideSource } from "@/lib/camera/spec";
 import type { AspectRatio, Quality } from "@/lib/presets";
 import type { PartialFailure, ProviderId } from "@/lib/schemas";
+
+export type ConnectionSnapshot = {
+  provider: ProviderId;
+  settings: AiSettings;
+  keys?: Promise<ApiKeyStatus>;
+  revision: number;
+};
 
 export type InlineImage = { mimeType: string; data: string /* base64 */ };
 export type SizedImage = InlineImage & { width: number; height: number };
@@ -15,6 +24,7 @@ export type GenerateImageInput = {
   guide?: InlineImage;
   guideSource?: GuideSource;
   references: InlineImage[];
+  snapshot?: ConnectionSnapshot;
   signal?: AbortSignal;
 };
 
@@ -32,6 +42,7 @@ export type EditImageInput = {
   references: InlineImage[];
   quality: Quality;
   count: number;
+  snapshot?: ConnectionSnapshot;
   signal?: AbortSignal;
 };
 
@@ -43,15 +54,22 @@ export type AnalyzeImageInput = {
   // Lowest reasoning effort for this analysis (Codex only); the user's
   // "high" setting still wins.
   minEffort?: "medium" | "high";
+  snapshot?: ConnectionSnapshot;
   signal?: AbortSignal;
 };
 
-export type TextInput = { system: string; prompt: string; signal?: AbortSignal };
+export type TextInput = {
+  system: string;
+  prompt: string;
+  snapshot?: ConnectionSnapshot;
+  signal?: AbortSignal;
+};
 
 export type LayerImageInput = {
   image: InlineImage;
   prompt: string;
   quality?: Quality;
+  snapshot?: ConnectionSnapshot;
   signal?: AbortSignal;
 };
 
@@ -66,7 +84,7 @@ export interface AiProvider {
   readonly id: ProviderId;
   generateImage(input: GenerateImageInput): Promise<ImageOutput>;
   editImage(input: EditImageInput): Promise<ImageOutput>;
-  canDecompose(signal?: AbortSignal): Promise<boolean>;
+  canDecompose(signal?: AbortSignal, snapshot?: ConnectionSnapshot): Promise<boolean>;
   decomposeImage(input: LayerImageInput): Promise<{
     images: InlineImage[];
     text?: string;
@@ -77,7 +95,11 @@ export interface AiProvider {
     input: LayerImageInput & { background: "transparent" | "opaque" },
   ): Promise<{ image: InlineImage; model: string; nativeAlpha: boolean }>;
   // 4K upscale of one image (API models that offer it, e.g. Nano Banana 3).
-  upscaleImage(input: { image: InlineImage; signal?: AbortSignal }): Promise<ImageOutput>;
+  upscaleImage(input: {
+    image: InlineImage;
+    snapshot?: ConnectionSnapshot;
+    signal?: AbortSignal;
+  }): Promise<ImageOutput>;
   analyzeImage(input: AnalyzeImageInput): Promise<{ json: unknown; model: string }>;
   generateText(input: TextInput): Promise<{ text: string; model: string }>;
 }

@@ -3,13 +3,14 @@
 
 use crate::api_guard::{ApiGuardState, AttemptOutcome};
 use crate::error::{CmdError, CmdResult};
+use crate::input_store::{InputImage as Image, InputStore};
 use crate::limits::{decode_image, permit, validate_images, MAX_IMAGES, MAX_TOTAL_BYTES};
 use crate::winhttp::{self, Cancel, Request, DEFAULT_TIMEOUT_SECS, IMAGE_TIMEOUT_SECS};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Provider {
@@ -125,9 +126,9 @@ impl ApiState {
     }
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Image {
+struct OutputImage {
     mime_type: String,
     data: String,
 }
@@ -135,11 +136,15 @@ struct Image {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApiRunRequest {
+    #[serde(default)]
+    expected_key_revision: Option<String>,
     request_id: String,
     prompt: String,
     system: Option<String>,
     #[serde(default)]
     images: Vec<Image>,
+    #[serde(default)]
+    input_handle: Option<String>,
     model: String,
     aspect_ratio: Option<String>,
     quality: Option<String>,
@@ -160,7 +165,7 @@ pub struct ApiRunRequest {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunResult {
-    images: Vec<Image>,
+    images: Vec<OutputImage>,
     text: String,
     revised_prompts: Vec<String>,
     model: String,
@@ -219,7 +224,8 @@ fn takes_mask(provider: Provider, model: &str) -> bool {
 }
 const INTERACTIONS_REVISION: &str = "Api-Revision: 2026-05-20";
 
-fn gemini_interaction(req: ApiRunRequest) -> CmdResult<Request> {
+type DecodedMask = (Vec<u8>, &'static str);
+fn gemini_interaction(req: ApiRunRequest, decoded_mask: Option<DecodedMask>) -> CmdResult<Request> {
     let ApiRunRequest {
         prompt,
         images,
@@ -234,25 +240,27 @@ fn gemini_interaction(req: ApiRunRequest) -> CmdResult<Request> {
     let upscale = task.as_deref() == Some("upscale");
     let decompose = task.as_deref() == Some("decompose");
     let masked = mask.is_some();
-    let part = |data: String, role: Option<&str>| -> CmdResult<Value> {
-        let (_, mime) = decode_image(&data)?;
+    let part = |data: &str, mime: &str, role: Option<&str>| -> Value {
         let mut part = json!({"type":"image","mime_type":mime,"data":data});
         if let Some(role) = role {
             part["annotations"] = json!([{"type":"image_metadata","reference_type":role}]);
         }
-        Ok(part)
+        part
     };
     let mut input = Vec::with_capacity(images.len() + 2);
     let mut mask = mask;
     for (i, image) in images.into_iter().enumerate() {
         // Tagging the edit target explicitly keeps any extra reference images
         // from being read as the base image.
+        let (_, mime) = decode_image(&image.data)?;
         input.push(part(
-            image.data,
+            &image.data,
+            mime,
             (i == 0 && masked).then_some("base_image"),
-        )?);
+        ));
         if let Some(mask) = mask.take() {
-            input.push(part(mask.data, Some("mask"))?);
+            let (_, mime) = decoded_mask.as_ref().ok_or_else(invalid)?;
+            input.push(part(&mask.data, mime, Some("mask")));
         }
     }
     let mut format = json!({"type":"image","mime_type":"image/png"});
@@ -312,7 +320,7 @@ fn gemini_interaction(req: ApiRunRequest) -> CmdResult<Request> {
     })
 }
 
-fn openai_image(req: ApiRunRequest) -> CmdResult<Request> {
+fn openai_image(req: ApiRunRequest, decoded_mask: Option<DecodedMask>) -> CmdResult<Request> {
     let size = size(req.aspect_ratio.as_deref())?;
     let quality = quality(req.quality.as_deref())?;
     let background = req
@@ -359,9 +367,8 @@ fn openai_image(req: ApiRunRequest) -> CmdResult<Request> {
         body.extend_from_slice(&bytes);
         body.extend_from_slice(b"\r\n");
     }
-    if let Some(mask) = req.mask {
+    if let Some((bytes, _)) = decoded_mask {
         // Applies to the first image; build() has already required a PNG.
-        let (bytes, _) = decode_image(&mask.data)?;
         body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"mask\"; filename=\"mask.png\"\r\nContent-Type: image/png\r\n\r\n").as_bytes());
         body.extend_from_slice(&bytes);
         body.extend_from_slice(b"\r\n");
@@ -395,9 +402,14 @@ fn build(provider: Provider, req: ApiRunRequest) -> CmdResult<Request> {
     {
         return Err(invalid());
     }
-    if let Some(mask) = &req.mask {
-        let (_, mime) = decode_image(&mask.data)?;
-        if mime != "image/png"
+    validate_images(req.images.iter().chain(&req.mask).map(|i| i.data.as_ref()))?;
+    let decoded_mask = req
+        .mask
+        .as_ref()
+        .map(|mask| decode_image(&mask.data))
+        .transpose()?;
+    if let Some((_, mime)) = &decoded_mask {
+        if *mime != "image/png"
             || !req.want_image
             || req.images.is_empty()
             || !takes_mask(provider, &req.model)
@@ -416,12 +428,11 @@ fn build(provider: Provider, req: ApiRunRequest) -> CmdResult<Request> {
     {
         return Err(invalid());
     }
-    validate_images(req.images.iter().chain(&req.mask).map(|i| i.data.as_str()))?;
     if provider == Provider::OpenAi && req.want_image {
-        return openai_image(req);
+        return openai_image(req, decoded_mask);
     }
     if route(provider, req.want_image, &req.model) == Route::Interaction {
-        return gemini_interaction(req);
+        return gemini_interaction(req, decoded_mask);
     }
     let mut parts = vec![match provider {
         Provider::OpenAi => json!({"type":"text","text":req.prompt}),
@@ -431,7 +442,7 @@ fn build(provider: Provider, req: ApiRunRequest) -> CmdResult<Request> {
         let (_, mime) = decode_image(&image.data)?;
         parts.push(match provider {
             Provider::OpenAi => json!({"type":"image_url","image_url":{"url":format!("data:{mime};base64,{}",image.data)}}),
-            Provider::Gemini => json!({"inlineData":{"mimeType":mime,"data":image.data}}),
+            Provider::Gemini => json!({"inlineData":{"mimeType":mime,"data":image.data.as_ref()}}),
         });
     }
     match provider {
@@ -575,7 +586,7 @@ impl RunResult {
         if *total > MAX_TOTAL_BYTES {
             return Err(malformed());
         }
-        self.images.push(Image {
+        self.images.push(OutputImage {
             mime_type: mime.into(),
             data,
         });
@@ -713,7 +724,10 @@ async fn run(
     }
     let active = state.start(provider, &req.request_id)?;
     let slot = permit()?;
-    let key = crate::keys::load_api_key(&app, provider.name())
+    let mut req = req;
+    app.state::<InputStore>()
+        .resolve(req.input_handle.as_deref(), &mut req.images)?;
+    let key = crate::keys::load_api_key(&app, provider.name(), req.expected_key_revision.take())
         .await?
         .ok_or_else(|| CmdError::new("api_key_missing", "설정에서 API 키를 등록하세요."))?;
     let guard = guard.clone();

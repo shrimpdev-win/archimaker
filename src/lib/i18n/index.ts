@@ -1,5 +1,3 @@
-import catalog from "./messages.json";
-
 export const LANGUAGES = ["system", "en", "ko", "zh", "ja"] as const;
 export type LanguagePreference = (typeof LANGUAGES)[number];
 export type Locale = Exclude<LanguagePreference, "system">;
@@ -19,12 +17,23 @@ export function resolveLocale(pref: LanguagePreference, languages: readonly stri
   return "en";
 }
 
-const columns = { en: 0, zh: 1, ja: 2 };
-const messages = new Map<string, string[]>(Object.entries(catalog));
+const messages = new Map<Locale, Record<string, string>>();
+const loaders = {
+  en: () => import("./locales/en.json"),
+  zh: () => import("./locales/zh.json"),
+  ja: () => import("./locales/ja.json"),
+};
+
+export async function loadLocale(locale: Locale): Promise<void> {
+  if (locale === "ko" || messages.has(locale)) return;
+  const { default: dictionary } = await loaders[locale]();
+  messages.set(locale, dictionary);
+}
 
 export function translator(locale: Locale) {
   return (key: string, ...values: unknown[]) => {
-    const text = locale === "ko" ? key : (messages.get(key)?.[columns[locale]] ?? key);
+    const dictionary = messages.get(locale);
+    const text = dictionary && Object.hasOwn(dictionary, key) ? dictionary[key] : key;
     if (!values.length) return text;
     return text.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)]));
   };

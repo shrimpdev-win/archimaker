@@ -12,6 +12,7 @@ import { ProviderIdSchema } from "@/lib/schemas";
 // Gemini's detection training uses), with named keys so neither model has to
 // remember an axis order. Every key is required (OpenAI strict mode); the
 // normalizers below clamp and repair what comes back.
+const MAX_POINTS = 40;
 const WirePoint = z.object({
   x: z.number().describe("0 = left edge, 1000 = right edge"),
   y: z.number().describe("0 = top edge, 1000 = bottom edge"),
@@ -37,6 +38,7 @@ export const SegmentModelSchema = z.object({
       box: WireBox.describe("Tight bounding box of the visible part, each value 0–1000"),
       polygon: z
         .array(WirePoint)
+        .max(MAX_POINTS)
         .describe(
           "Outline of the visible part, 3–40 points in order around it, 0–1000. Empty only when just the box is known",
         ),
@@ -63,7 +65,7 @@ export const SceneModelSchema = z.object({
     .array(
       z.object({
         label: z.string().describe("Short Korean name, e.g. '앞 광장', '보도', '도로', '잔디'"),
-        polygon: z.array(WirePoint).describe("Outline, 3–40 points, 0–1000"),
+        polygon: z.array(WirePoint).max(MAX_POINTS).describe("Outline, 3–40 points, 0–1000"),
       }),
     )
     .describe(
@@ -163,13 +165,56 @@ function boxCorners(b: NormBox): NormPoint[] {
   ];
 }
 
-const MAX_POINTS = 64;
 // Regions smaller than this (fraction of the image area) are noise.
 const MIN_AREA = 0.00002;
 
+function side(a: NormPoint, b: NormPoint, p: NormPoint) {
+  const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+  return Math.abs(cross) < 1e-12 ? 0 : Math.sign(cross);
+}
+
+function onSegment(a: NormPoint, b: NormPoint, p: NormPoint) {
+  return (
+    p.x >= Math.min(a.x, b.x) &&
+    p.x <= Math.max(a.x, b.x) &&
+    p.y >= Math.min(a.y, b.y) &&
+    p.y <= Math.max(a.y, b.y)
+  );
+}
+
+// Bounded by MAX_POINTS. Reject crossings, non-adjacent touches and backtracking.
+function selfIntersects(points: NormPoint[]) {
+  const n = points.length;
+  for (let i = 0; i < n; i++) {
+    const a = points[i],
+      b = points[(i + 1) % n],
+      next = points[(i + 2) % n];
+    if (side(a, b, next) === 0 && !onSegment(a, next, b)) return true;
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const c = points[j],
+        d = points[(j + 1) % n];
+      const ac = side(a, b, c),
+        ad = side(a, b, d),
+        ca = side(c, d, a),
+        cb = side(c, d, b);
+      if (
+        (ac * ad < 0 && ca * cb < 0) ||
+        (!ac && onSegment(a, b, c)) ||
+        (!ad && onSegment(a, b, d)) ||
+        (!ca && onSegment(c, d, a)) ||
+        (!cb && onSegment(c, d, b))
+      )
+        return true;
+    }
+  }
+  return false;
+}
+
 function cleanPolygon(raw: { x: number; y: number }[]): NormPoint[] {
+  if (raw.length > MAX_POINTS) return [];
   const pts: NormPoint[] = [];
-  for (const p of raw.slice(0, MAX_POINTS)) {
+  for (const p of raw) {
     const q = { x: frac(p.x), y: frac(p.y) };
     const last = pts[pts.length - 1];
     if (!last || last.x !== q.x || last.y !== q.y) pts.push(q);
@@ -178,7 +223,7 @@ function cleanPolygon(raw: { x: number; y: number }[]): NormPoint[] {
     const [first, last] = [pts[0], pts[pts.length - 1]];
     if (first.x === last.x && first.y === last.y) pts.pop();
   }
-  return pts.length >= 3 && polygonArea(pts) >= MIN_AREA ? pts : [];
+  return pts.length >= 3 && !selfIntersects(pts) && polygonArea(pts) >= MIN_AREA ? pts : [];
 }
 
 function boundsOf(points: NormPoint[]): NormBox {

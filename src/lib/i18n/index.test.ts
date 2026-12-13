@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { preference, resolveLocale, translators } from "./index";
+import { loadLocale, preference, resolveLocale, translators } from "./index";
 import messages from "./messages.json";
 
 describe("display language", () => {
@@ -12,9 +12,21 @@ describe("display language", () => {
     expect(resolveLocale("ko", ["en-US"])).toBe("ko");
   });
 
-  it("keeps Korean content and braces inside interpolated values intact", () => {
+  it("keeps Korean content and braces inside interpolated values intact", async () => {
+    await loadLocale("en");
+    expect(translators.en("{0} 작업 파일 저장", "A")).toBe("Save A project file");
     expect(translators.en("{0} 작업 파일 저장", "하늘 {1}")).toContain("하늘 {1}");
     expect(translators.ko("{0}장", 3)).toBe("3장");
+  });
+
+  it.each(["en", "zh", "ja"] as const)("keeps the %s chunk synchronized", async (locale) => {
+    const column = { en: 0, zh: 1, ja: 2 }[locale];
+    const { default: dictionary } = await import(`./locales/${locale}.json`);
+    const entries = Object.entries(messages).map(([key, row]) => [key, row[column]]);
+    expect(dictionary).toEqual(Object.fromEntries(entries));
+    await loadLocale(locale);
+    for (const [key, expected] of entries) expect(translators[locale](key)).toBe(expected);
+    expect(translators[locale]("constructor")).toBe("constructor");
   });
 
   it("has a complete translation and matching placeholders for every message", () => {

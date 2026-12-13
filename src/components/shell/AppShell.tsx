@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { CommandPalette } from "@/components/shell/CommandPalette";
@@ -18,7 +19,7 @@ import { NAV_ITEMS, navItem } from "@/components/shell/nav";
 import { ProviderProvider } from "@/components/shell/ProviderContext";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { Titlebar } from "@/components/shell/Titlebar";
-import { ToastProvider } from "@/components/shell/Toast";
+import { ToastProvider, useToast } from "@/components/shell/Toast";
 import { TooltipLayer } from "@/components/shell/TooltipLayer";
 import { useReferences } from "@/components/ui/ReferenceImages";
 import { markToolSeen } from "@/lib/client/jobStore";
@@ -47,9 +48,25 @@ function ReferenceProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useToolReferences(tool: ReferenceTool, max = 3, fromId?: string | null) {
+export function useToolReferences(
+  tool: ReferenceTool,
+  max = 3,
+  fromId?: string | null,
+  handoff?: string,
+) {
   const context = useContext(ReferenceContext);
   const configure = context?.configure;
+  const clearManual = context?.groups.generate.clearManual;
+  const previous = useRef<string | undefined>(undefined);
+  const toast = useToast();
+  const tr = useTranslate();
+  useLayoutEffect(() => {
+    if (tool === "generate" && handoff && previous.current !== handoff) {
+      const count = clearManual?.();
+      if (count) toast.info(tr("이전 작업의 수동 참조 이미지 {0}장을 보류했습니다.", count));
+    }
+    previous.current = handoff;
+  }, [tool, handoff, clearManual, toast, tr]);
   useLayoutEffect(() => {
     if (tool === "generate") {
       configure?.((prev) => ({ max, fromId: fromId === undefined ? prev.fromId : fromId }));
@@ -111,7 +128,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       // Ctrl+K may still close the palette that owns the shortcut.
       // e.code, not e.key: with the Korean IME active, K arrives as "ㅏ".
       const isK = e.code === "KeyK";
-      if (document.querySelector('[aria-modal="true"]') && !(paletteOpen && isK)) {
+      const modal = document.querySelector('[aria-modal="true"], dialog:modal');
+      if (modal && (!(paletteOpen && isK) || document.querySelector("dialog:modal"))) {
         return;
       }
       if (isK) {

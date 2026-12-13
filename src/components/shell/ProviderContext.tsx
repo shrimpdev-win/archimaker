@@ -14,6 +14,7 @@ import {
   type AiSettings,
   DEFAULT_SETTINGS,
   getSettings,
+  getSettingsStatus,
   onSettingsChange,
   resolveConnectionMode,
   saveSettings,
@@ -71,6 +72,7 @@ type State = {
   providers: ProviderView[];
   current: ProviderView;
   settings: AiSettings;
+  settingsWarning: boolean;
   codex: CodexStatus | null;
   codexError: string | null;
   codexLoading: boolean;
@@ -149,7 +151,11 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
   const [desktop, setDesktop] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [choice, setChoice] = useState<ProviderId | null>(null);
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [{ settings, corrupted, unsupportedMode }, setSettings] = useState({
+    settings: DEFAULT_SETTINGS,
+    corrupted: false,
+    unsupportedMode: false,
+  });
   const loadCodex = useCallback(() => loadCodexStatus(getSettings().customCodexPath), []);
   const loadAgy = useCallback(() => loadAgyStatus(getSettings().customAgyPath), []);
   const loadKeys = useCallback(() => loadApiKeyStatus(), []);
@@ -185,8 +191,8 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
     const isDesktop = inDesktopApp();
     setDesktop(isDesktop);
     setLoaded(true);
-    setSettings(getSettings());
-    const offSettings = onSettingsChange(() => setSettings(getSettings()));
+    setSettings(getSettingsStatus());
+    const offSettings = onSettingsChange(() => setSettings(getSettingsStatus()));
     if (!isDesktop) return offSettings;
     void refreshCodex();
     void refreshAgy();
@@ -214,6 +220,29 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
     };
   }, [applyApiGuard, refreshAgy, refreshApiGuard, refreshApiKeys, refreshCodex]);
 
+  useEffect(() => {
+    if (!desktop) return;
+    let day = new Date().toDateString();
+    const refresh = () => {
+      day = new Date().toDateString();
+      void refreshApiKeys();
+      void refreshApiGuard();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const timer = window.setInterval(() => {
+      if (day !== new Date().toDateString()) refresh();
+    }, 30000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [desktop, refreshApiGuard, refreshApiKeys]);
+
   const codexCli: CliState = codex.loading
     ? "loading"
     : codex.error
@@ -230,10 +259,10 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
               : "cli_ready";
   const agyCli: CliState = agy.loading
     ? "loading"
-    : agy.error || agy.value?.authState === "check_failed"
-      ? "check_failed"
-      : !agy.value?.installed
-        ? "cli_missing"
+    : agy.value?.installed === false
+      ? "cli_missing"
+      : agy.error || !agy.value || agy.value.authState === "check_failed"
+        ? "check_failed"
         : agyReady(agy.value)
           ? "cli_ready"
           : "auth_required";
@@ -245,7 +274,9 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
     const cliTextReady = openai ? codexTextReady(codex.value) : agyReady(agy.value);
     const cliImageReady = openai ? codexReady(codex.value) : agyReady(agy.value);
     const keyPending = mode !== "cli" && keys.loading && !keys.value;
-    const keyFailed = mode !== "cli" && !!keys.error;
+    const keyFailed =
+      mode !== "cli" &&
+      Boolean(keys.error || (openai ? keys.value?.openaiError : keys.value?.geminiError));
     const activeMode =
       desktop && !keyPending && !keyFailed
         ? resolveConnectionMode(mode, configured, cliTextReady)
@@ -346,6 +377,7 @@ export function ProviderProvider({ children }: { children: ReactNode }) {
         providers,
         current,
         settings,
+        settingsWarning: corrupted || unsupportedMode,
         codex: codex.value,
         codexError: codex.error ?? codex.value?.statusError ?? null,
         codexLoading: desktop && codex.loading,

@@ -202,7 +202,8 @@ function pascalName(name: string): number[] {
 
 // `luni` payload: UTF-16 code unit count, then the units big-endian.
 function unicodeName(name: string): number[] {
-  const n = Math.min(name.length, 255);
+  let n = Math.min(name.length, 255);
+  if (n && name.charCodeAt(n - 1) >= 0xd800 && name.charCodeAt(n - 1) <= 0xdbff) n--;
   const out = [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
   for (let i = 0; i < n; i++) {
     const c = name.charCodeAt(i);
@@ -260,6 +261,20 @@ export function encodePsd(input: PsdInput): Uint8Array<ArrayBuffer>[] {
     // A fully transparent layer has nothing to show; a 0×0 layer with
     // zero-row RLE channels is an edge case readers handle unevenly.
     if (!b) continue;
+    const dx = Math.round(layer.offsetX ?? 0);
+    const dy = Math.round(layer.offsetY ?? 0);
+    const left = b.left + dx,
+      right = b.right + dx;
+    const top = b.top + dy,
+      bottom = b.bottom + dy;
+    if (
+      left > right ||
+      top > bottom ||
+      ![left, top, right, bottom].every(
+        (v) => Number.isInteger(v) && v >= -0x80000000 && v <= 0x7fffffff,
+      )
+    )
+      throw new Error(translate("PSD 레이어 좌표가 허용 범위를 벗어났습니다."));
     written++;
     const lengths: number[] = [];
     for (const c of CHANNELS) {
@@ -271,12 +286,10 @@ export function encodePsd(input: PsdInput): Uint8Array<ArrayBuffer>[] {
     }
     // PSD bounds may extend beyond the canvas. Keep all of the original
     // channels so an editor can move an off-canvas object back into view.
-    const dx = Math.round(layer.offsetX ?? 0);
-    const dy = Math.round(layer.offsetY ?? 0);
-    records.i32(b.top + dy);
-    records.i32(b.left + dx);
-    records.i32(b.bottom + dy);
-    records.i32(b.right + dx);
+    records.i32(top);
+    records.i32(left);
+    records.i32(bottom);
+    records.i32(right);
     records.u16(CHANNELS.length);
     CHANNELS.forEach((c, i) => {
       records.i16(c.id);

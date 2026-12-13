@@ -16,7 +16,7 @@ import {
 import { localeTag } from "@/lib/i18n";
 
 const TASK_LABELS: Record<string, string> = {
-  generate: "텍스트 생성",
+  generate: "이미지 생성",
   inpaint: "마스킹 편집",
   control: "구조 유지 렌더",
   transform: "이미지 변환",
@@ -35,7 +35,7 @@ const STATUS_BADGE: Record<ApiGuardLogEntry["status"], [string, string]> = {
   running: ["badge-mute", "진행 중"],
   completed: ["badge-ok", "완료"],
   partial: ["badge-warn", "일부 실패"],
-  cancelled: ["badge-warn", "전송 후 취소"],
+  cancelled: ["badge-warn", "취소됨"],
   failed: ["badge-err", "오류로 중단"],
 };
 
@@ -58,7 +58,7 @@ export function ApiGuardSection() {
   const [busy, setBusy] = useState<"" | "limit" | "stop">("");
 
   const used = apiGuard?.usedToday ?? 0;
-  const limit = apiGuard ? apiGuard.dailyLimit : 200;
+  const limit = apiGuard?.dailyLimit ?? null;
   const stopped = apiGuard?.emergencyStopped ?? false;
   const tone = apiGuardTone(apiGuard);
   const pct = limit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
@@ -96,6 +96,7 @@ export function ApiGuardSection() {
           : tr("직접 API 요청 긴급 중지를 해제했습니다."),
       );
     } catch (e) {
+      void refreshApiGuard();
       toast.error(e instanceof Error ? e.message : tr("긴급 중지 상태를 변경하지 못했습니다."));
     } finally {
       setBusy("");
@@ -143,6 +144,8 @@ export function ApiGuardSection() {
             <span className="badge badge-mute">
               <span className="spinner sm" /> {tr("확인 중")}
             </span>
+          ) : !apiGuard ? (
+            <span className="badge badge-err">{tr("확인 실패")}</span>
           ) : (
             <div className="usage">
               <div className="usage-top">
@@ -170,10 +173,15 @@ export function ApiGuardSection() {
             <select
               className="input"
               aria-label={tr("일일 요청 한도")}
-              value={limitOptionValue(limit)}
+              value={apiGuard ? limitOptionValue(limit) : ""}
               disabled={!desktop || busy !== "" || (apiGuardLoading && !apiGuard)}
               onChange={(e) => void onLimitChange(e.target.value)}
             >
+              {!apiGuard && (
+                <option disabled value="">
+                  —
+                </option>
+              )}
               {customLimit && limit !== null && (
                 <option value={String(limit)}>{tr("{0}회", limit)}</option>
               )}

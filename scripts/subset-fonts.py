@@ -9,12 +9,18 @@ The renamed derivatives remain under OFL-1.1; see public/fonts/OFL.txt.
 """
 
 from pathlib import Path
+import json
 import re
 from fontTools import subset
 
 root = Path(__file__).resolve().parent.parent
 text = "".join(path.read_text(encoding="utf-8") for path in (root / "src").rglob("*")
                if path.suffix in {".ts", ".tsx"})
+i18n = root / "src/lib/i18n"
+for path in [i18n / "messages.json", *sorted((i18n / "locales").glob("*.json"))]:
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    for key, value in catalog.items():
+        text += key + (value if isinstance(value, str) else "".join(value))
 text += "".join(chr(value) for value in range(32, 127))
 for path in (root / "src-tauri/src").rglob("*.rs"):
     text += path.read_text(encoding="utf-8")
@@ -40,11 +46,17 @@ for weight, filename in [(400, "a0027"), (500, "a0025"), (600, "a0023"), (700, "
         if name.nameID in {1, 3, 4, 6, 16, 18, 21}:
             replacement = "ArchiMakerUI" if name.nameID in {3, 6} else "ArchiMaker UI"
             name.string = name.toUnicode().replace("Pretendard", replacement)
+    supported = set(map(ord, text)).intersection(font.getBestCmap())
     subsetter = subset.Subsetter(options=options)
     subsetter.populate(text=text)
     subsetter.subset(font)
-    print(f"  {weight}: {len(font.getGlyphOrder())} retained glyphs")
-    subset.save_font(font, root / f"public/fonts/ui-{weight}.woff2", options)
+    target = root / f"public/fonts/ui-{weight}.woff2"
+    subset.save_font(font, target, options)
+    with subset.load_font(target, options) as generated:
+        missing = supported.difference(generated.getBestCmap())
+    print(f"  {weight}: {target.stat().st_size} bytes, {len(supported)} supported, {len(missing)} missing")
+    if missing:
+        raise ValueError(f"Missing supported code points: {sorted(missing)}")
     rules.append(f'''@font-face {{
   font-family: "ArchiMaker UI";
   font-weight: {weight};

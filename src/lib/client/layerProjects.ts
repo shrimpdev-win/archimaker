@@ -8,8 +8,11 @@ import { translate } from "@/lib/i18n";
 import type { LayerPlanItem, LayerRole } from "@/lib/layers";
 import {
   isDefaultEnvironment,
+  MAX_ENV_LIGHTS,
+  MAX_ENV_WEATHER,
   normalizeSceneEnvironment,
   type SceneEnvironment,
+  SceneEnvironmentSchema,
   summarizeSceneEnvironment,
 } from "@/lib/scene-env";
 import { type ProviderId, ProviderIdSchema } from "@/lib/schemas";
@@ -60,6 +63,7 @@ export type LayerProjectPreview = {
 
 export type SaveLayerProjectInput = {
   id?: string; // if set, updates existing project (preserves createdAt)
+  expectedUpdatedAt?: number;
   title: string;
   width: number;
   height: number;
@@ -69,6 +73,18 @@ export type SaveLayerProjectInput = {
   layers: StoredLayer[];
   env: SceneEnvironment;
 };
+
+export class LayerProjectConflictError extends Error {
+  readonly code = "layer_project_conflict" as const;
+  constructor(readonly latest: LayerProject) {
+    super(
+      translate(
+        "다른 창에서 이 레이어 프로젝트가 먼저 수정되었습니다. 새 사본으로 저장하거나 다시 불러오세요.",
+      ),
+    );
+    this.name = "LayerProjectConflictError";
+  }
+}
 
 const PROJECTS = "projects";
 const PREVIEWS = "projectPreviews";
@@ -111,7 +127,9 @@ const projectSchema = metadata.extend({
   layers: z.array(storedLayer),
   env: z.unknown().transform(normalizeSceneEnvironment),
 });
-export const layerEditCheckpoint = projectSchema
+// Only stored projects use recovery. Saves and edit comparisons must preserve all effects.
+const saveSchema = projectSchema.extend({ env: SceneEnvironmentSchema });
+export const layerEditCheckpoint = saveSchema
   .pick({
     id: true,
     updatedAt: true,
@@ -251,8 +269,10 @@ export function queueLayerProjectSave<T>(write: () => Promise<T>): Promise<T> {
 }
 
 export async function saveLayerProject(input: SaveLayerProjectInput): Promise<LayerProject> {
-  const { id } = input;
-  const draft = projectSchema.safeParse({
+  const { id, expectedUpdatedAt } = input;
+  if (input.env?.lights?.length > MAX_ENV_LIGHTS || input.env?.weather?.length > MAX_ENV_WEATHER)
+    throw new Error(translate("환경 효과 개수가 허용 한도를 초과했습니다."));
+  const draft = saveSchema.safeParse({
     ...input,
     id: id ?? crypto.randomUUID(),
     createdAt: 0,
@@ -273,10 +293,18 @@ export async function saveLayerProject(input: SaveLayerProjectInput): Promise<La
   await runTransaction([PROJECTS, PREVIEWS], "readwrite", async (tx) => {
     const store = tx.objectStore(PROJECTS);
     const previous = id ? await read(store.get(id)) : undefined;
+    if (
+      id &&
+      previous &&
+      expectedUpdatedAt !== undefined &&
+      previous.updatedAt !== expectedUpdatedAt
+    )
+      throw new LayerProjectConflictError(previous);
     const now = Date.now();
     if (id && !previous) project.id = crypto.randomUUID();
     project.createdAt = timestamp.safeParse(previous?.createdAt).data ?? now;
-    project.updatedAt = now;
+    // Consecutive commits can share the same millisecond or cross a clock adjustment.
+    project.updatedAt = Math.max(now, (timestamp.safeParse(previous?.updatedAt).data ?? -1) + 1);
     const preview: LayerProjectPreview = {
       ...metadata.parse(project),
       layerCount: layers.length,

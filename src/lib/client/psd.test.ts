@@ -285,6 +285,26 @@ describe("encodePsd", () => {
     expect(psd.merged).toEqual(new Uint8ClampedArray(12));
   });
 
+  it("checks signed PSD bounds after applying offsets and preserves whole UTF-16 pairs", () => {
+    const rgba = new Uint8ClampedArray([0, 0, 0, 255]);
+    const encode = (name: string, offsetX = 0, offsetY = 0) =>
+      encodePsd({
+        width: 1,
+        height: 1,
+        merged: rgba,
+        layers: [{ rgba, name, offsetX, offsetY }],
+      });
+    expect(() => encode("a", 2147483647)).toThrow("PSD 레이어 좌표");
+    expect(() => encode("a", 0, -2147483649)).toThrow("PSD 레이어 좌표");
+    expect(() => encode("a", 0, Number.NaN)).toThrow("PSD 레이어 좌표");
+    for (const n of [253, 254]) {
+      const prefix = "한".repeat(n);
+      const name = `${prefix}😀`;
+      const psd = parsePsd(concat(encode(name, -2147483648, 2147483646)));
+      expect(psd.layers[0].unicode).toBe(n === 253 ? name : prefix);
+    }
+  });
+
   it("omits the merged alpha channel when the image is opaque", () => {
     const merged = solid(w, h, (x, y) => [x, y, 3, 255]);
     const psd = parsePsd(

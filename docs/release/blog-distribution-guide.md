@@ -1,4 +1,4 @@
-# ArchiMaker 0.2.1 다운로드와 설치 안내
+# ArchiMaker 0.2.2 다운로드와 설치 안내
 
 ArchiMaker는 텍스트, 스케치, 사진, 3D 모델을 바탕으로 건축 설계안을 시각화하는 Windows 앱입니다. 이미지 생성·분석, 마스크 편집, 구조 제어 렌더, 갤러리 보관을 한곳에서 할 수 있습니다. 수직선 보정만 선택하면 PC 안에서 처리됩니다. 구도 가이드와 시점 이동은 AI가 추정하므로 숨은 면, 치수, 창 배치가 원본과 달라질 수 있습니다. 정확한 설계 판단에는 원본 도면을 사용하세요.
 
@@ -12,21 +12,21 @@ ArchiMaker는 텍스트, 스케치, 사진, 3D 모델을 바탕으로 건축 설
 
 ## 다운로드 파일 확인과 설치
 
-1. 이 게시물에 첨부된 `ArchiMaker_0.2.1_x64-setup.exe`를 내려받습니다. 아래 명령은 다운로드한 파일이 있는 폴더의 PowerShell에서 실행합니다.
+1. 이 게시물에 첨부된 `ArchiMaker_0.2.2_x64-setup.exe`를 내려받습니다. 아래 명령은 다운로드한 파일이 있는 폴더의 PowerShell에서 실행합니다.
 2. 결과의 SHA-256을 게시물에 표시된 **같은 버전·같은 파일명**의 값과 대조합니다. 값이 다르면 실행을 중단하고 배포처에 문의하세요.
 3. 서명 상태와 게시자를 확인한 뒤 설치 파일을 실행합니다. 현재 Windows 사용자 계정으로 마법사를 완료하고 시작 메뉴에서 ArchiMaker를 엽니다.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\ArchiMaker_0.2.1_x64-setup.exe'
-Get-AuthenticodeSignature -LiteralPath '.\ArchiMaker_0.2.1_x64-setup.exe' | Select-Object Status, SignerCertificate
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\ArchiMaker_0.2.2_x64-setup.exe'
+Get-AuthenticodeSignature -LiteralPath '.\ArchiMaker_0.2.2_x64-setup.exe' | Select-Object Status, SignerCertificate
 ```
 
 미서명이거나 다운로드 평판이 아직 쌓이지 않은 파일은 SmartScreen이 **‘Windows의 PC 보호’**를 표시할 수 있습니다. `NotSigned`는 게시자 서명이 없다는 뜻입니다. 출처·해시·서명 상태를 확인할 수 없으면 창을 닫으세요. 회사나 학교에서 실행이 차단되면 관리자에게 확인하세요. [Microsoft SmartScreen 안내](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
 
-> **ArchiMaker 0.2.1 다운로드 검증 정보 (2026-12-13 빌드 · GNU GPL v3.0 · API 사용 보호·다국어·레이어 편집·최신 API 모델)**
-> - 설치 파일: `ArchiMaker_0.2.1_x64-setup.exe`
-> - 크기: `10,475,234` 바이트 (9.99 MiB)
-> - SHA-256: `888F91B9F335050CF8440EE84F534B55F8B54B283562FDDE62BE6D695E372DF9`
+> **ArchiMaker 0.2.2 다운로드 검증 정보 (2026-12-13 빌드 · GNU GPL v3.0 · 안정성·비용 보호·성능 최적화)**
+> - 설치 파일: `ArchiMaker_0.2.2_x64-setup.exe`
+> - 크기: `10,575,449` 바이트 (10.09 MiB)
+> - SHA-256: `DD52040D08D5969CDA514E05DA6F474E68DE07667784E4806F94696511AE33F5`
 > - Authenticode 서명: `NotSigned` (미서명 — 위 SmartScreen 안내를 확인하고 SHA-256 일치 여부를 대조하세요)
 > *(공식 다운로드: [https://shrimpdev.win/ko/programs/archimaker/](https://shrimpdev.win/ko/programs/archimaker/) · 코드 서명을 적용해 재배포할 경우 `pnpm release:check`로 해시와 서명 상태를 다시 갱신합니다.)*
 

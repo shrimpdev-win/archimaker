@@ -69,7 +69,8 @@ export const codexProvider = createProvider(
       "codex_cancel",
       {
         prompt: req.outputSchema ? `${req.system}\n\n${req.prompt}` : cliImagePrompt(req),
-        images: req.images,
+        images: req.inputHandle ? [] : req.images,
+        ...(req.inputHandle && { inputHandle: req.inputHandle }),
         ...(settings.codexModel && { model: settings.codexModel }),
         ...(settings.customCodexPath && { customPath: settings.customCodexPath }),
         effort: effortFor(req, settings),

@@ -16,6 +16,7 @@ import {
 } from "@/lib/client/history-preview";
 import { base64ToBlob } from "@/lib/client/image";
 import { translate } from "@/lib/i18n";
+import { MAX_IMAGE_BYTES } from "@/lib/image/budget";
 import {
   ASPECT_RATIOS,
   type AspectRatio,
@@ -411,7 +412,10 @@ export async function addHistory(items: NewHistoryItem[]): Promise<HistoryItem[]
   return saved;
 }
 
-async function scanHistory(limit?: number): Promise<HistoryListResult> {
+async function scanHistory(
+  limit?: number,
+  checkBackup?: (item: HistoryItem) => void,
+): Promise<HistoryListResult> {
   const db = await openDb();
   const store = db.transaction(STORE, "readonly").objectStore(STORE);
   const entries: HistoryItem[] = [];
@@ -428,8 +432,15 @@ async function scanHistory(limit?: number): Promise<HistoryListResult> {
         return;
       }
       const entry = readItem(cursor.value);
-      if (entry) entries.push(entry);
-      else corruptCount++;
+      if (entry) {
+        try {
+          checkBackup?.(entry);
+        } catch (error) {
+          reject(error);
+          return;
+        }
+        entries.push(entry);
+      } else corruptCount++;
       cursor.continue();
     };
     req.onerror = () => reject(req.error);
@@ -545,8 +556,66 @@ async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   return Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const MAX_BACKUP_RAW = 256 * 1024 * 1024;
+export const MAX_BACKUP_JSON_BYTES = 384 * 1024 * 1024;
+const MAX_BACKUP_ENTRIES = 10_000;
+const MAX_BACKUP_PROMPT = 65_536;
+const backupMetadata = MetadataSchema.extend({
+  id: z.string().min(1).max(128),
+  prompt: z.string().max(MAX_BACKUP_PROMPT),
+  model: z.string().max(512),
+  recipe: MetadataSchema.shape.recipe.refine(
+    (recipe) => !recipe || recipe.prompt.length <= MAX_BACKUP_PROMPT,
+  ),
+});
+
+export class HistoryBackupLimitError extends Error {
+  readonly code = "backup_limit" as const;
+
+  constructor() {
+    super(translate("백업 용량이 안전 한도를 초과해 분할 저장이 필요합니다."));
+    this.name = "HistoryBackupLimitError";
+  }
+}
+
+// Avoid allocating another complete encoded copy just to check the UTF-8 size.
+function checkJsonSize(text: string) {
+  if (text.length > MAX_BACKUP_JSON_BYTES) throw new HistoryBackupLimitError();
+  if (text.length * 3 <= MAX_BACKUP_JSON_BYTES) return;
+  let bytes = 0;
+  const encoder = new TextEncoder();
+  const buffer = new Uint8Array(64 * 1024);
+  for (let i = 0; i < text.length; ) {
+    const { read, written } = encoder.encodeInto(text.slice(i, i + buffer.length), buffer);
+    bytes += written;
+    if (bytes > MAX_BACKUP_JSON_BYTES) throw new HistoryBackupLimitError();
+    i += read;
+  }
+}
+
 export async function exportHistoryBackup(): Promise<HistoryBackupResult> {
-  const { entries, corruptCount } = await listHistorySafe();
+  let rawBytes = 0;
+  let count = 0;
+  const encoder = new TextEncoder();
+  let jsonBytes = JSON.stringify({ version: 1, entries: [] }).length;
+  // Stop the cursor before decoding, hashing or accumulating Base64 strings.
+  const { entries, corruptCount } = await scanHistory(undefined, ({ blob, ...meta }) => {
+    rawBytes += blob.size;
+    if (
+      ++count > MAX_BACKUP_ENTRIES ||
+      rawBytes > MAX_BACKUP_RAW ||
+      !backupMetadata.safeParse(meta).success
+    )
+      throw new HistoryBackupLimitError();
+    const record = JSON.stringify({
+      ...meta,
+      mimeType: blob.type,
+      sha256: "0".repeat(64),
+      data: "",
+    });
+    jsonBytes += encoder.encode(record).length + 4 * Math.ceil(blob.size / 3) + (count > 1 ? 1 : 0);
+    if (jsonBytes > MAX_BACKUP_JSON_BYTES) throw new HistoryBackupLimitError();
+  });
   let skippedCorrupt = corruptCount;
   const records = [];
   for (const { blob, ...meta } of entries) {
@@ -575,19 +644,32 @@ export async function exportHistoryBackup(): Promise<HistoryBackupResult> {
   };
 }
 
-const backupImage = MetadataSchema.extend({
+const backupImage = backupMetadata.extend({
   mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
-  data: z.string().min(1),
+  data: z
+    .string()
+    .min(1)
+    .max(4 * Math.ceil(MAX_IMAGE_BYTES / 3)),
 });
 
 export async function importHistoryBackup(jsonText: string): Promise<HistoryImportResult> {
+  checkJsonSize(jsonText);
   let source: unknown;
   try {
     source = JSON.parse(jsonText);
   } catch {
     throw new Error(translate("갤러리 백업 JSON을 읽을 수 없습니다."));
   }
+  if (
+    source &&
+    typeof source === "object" &&
+    "entries" in source &&
+    Array.isArray(source.entries) &&
+    source.entries.length > MAX_BACKUP_ENTRIES
+  )
+    throw new HistoryBackupLimitError();
+  let rawBytes = 0;
   const envelope = z
     .object({ version: z.literal(1), entries: z.array(z.unknown()) })
     .safeParse(source);
@@ -602,6 +684,9 @@ export async function importHistoryBackup(jsonText: string): Promise<HistoryImpo
       continue;
     }
     const { data, sha256, mimeType, ...metadata } = parsed.data;
+    rawBytes +=
+      Math.floor((data.length * 3) / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+    if (rawBytes > MAX_BACKUP_RAW) throw new HistoryBackupLimitError();
     let blob: Blob;
     let image: Awaited<ReturnType<typeof checkedHistoryImage>>;
     try {

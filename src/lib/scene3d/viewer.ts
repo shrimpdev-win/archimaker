@@ -12,7 +12,12 @@ import {
   type TransformMode,
   type ViewStyle,
 } from "@/lib/scene3d/catalog";
-import { modelLabel, pickModelFile, validateSelection } from "@/lib/scene3d/files";
+import {
+  MAX_MODEL_VERTICES,
+  modelLabel,
+  pickModelFile,
+  validateSelection,
+} from "@/lib/scene3d/files";
 import { loadModel } from "@/lib/scene3d/import-model";
 import {
   canCorrectVerticals,
@@ -21,10 +26,12 @@ import {
   verticalFovDeg,
 } from "@/lib/scene3d/math";
 import {
+  assertVertexBudget,
   collectResources,
   type MaterialSlot,
   releaseResources,
   validatedBounds,
+  vertexCount,
 } from "@/lib/scene3d/resources";
 
 // WebGL scene for the 3D studio: orbit/pan/zoom like any 3D viewer, a
@@ -155,6 +162,28 @@ function isMesh(o: THREE.Object3D): o is THREE.Mesh {
 // state (original materials, edge overlays) lives in WeakMaps instead.
 const EDGES_NAME = "__archimaker_edges";
 
+function lineGeometry(mesh: THREE.Mesh) {
+  const edges = new THREE.EdgesGeometry(mesh.geometry, 30);
+  if (!(mesh instanceof THREE.InstancedMesh)) return edges;
+  // Bake local instance transforms once, keeping one draw call per source mesh.
+  try {
+    const source = edges.getAttribute("position");
+    const positions = new THREE.BufferAttribute(new Float32Array(source.count * mesh.count * 3), 3);
+    const matrix = new THREE.Matrix4();
+    const point = new THREE.Vector3();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      for (let j = 0; j < source.count; j++) {
+        point.fromBufferAttribute(source, j).applyMatrix4(matrix);
+        positions.setXYZ(i * source.count + j, point.x, point.y, point.z);
+      }
+    }
+    return new THREE.BufferGeometry().setAttribute("position", positions);
+  } finally {
+    edges.dispose();
+  }
+}
+
 export class SceneViewer {
   private readonly container: HTMLElement;
   private readonly cb: Scene3DViewerOptions;
@@ -187,8 +216,21 @@ export class SceneViewer {
   private readonly lineMaterial = new THREE.LineBasicMaterial({ color: 0x111111 });
   private readonly depthMaterial = new THREE.ShaderMaterial({
     uniforms: { uNear: { value: 1 }, uFar: { value: 100 } },
-    vertexShader:
-      "varying float vDepth;\nvoid main() {\n  vec4 mv = modelViewMatrix * vec4(position, 1.0);\n  vDepth = -mv.z;\n  gl_Position = projectionMatrix * mv;\n}",
+    vertexShader: `
+      #include <common>
+      #include <morphtarget_pars_vertex>
+      #include <skinning_pars_vertex>
+      varying float vDepth;
+      void main() {
+        #include <skinbase_vertex>
+        #include <morphinstance_vertex>
+        #include <begin_vertex>
+        #include <morphtarget_vertex>
+        #include <skinning_vertex>
+        #include <project_vertex>
+        vDepth = -mvPosition.z;
+      }
+    `,
     fragmentShader:
       "uniform float uNear;\nuniform float uFar;\nvarying float vDepth;\nvoid main() {\n  float t = clamp((vDepth - uNear) / (uFar - uNear), 0.0, 1.0);\n  gl_FragColor = vec4(vec3(pow(1.0 - t, 1.2)), 1.0);\n}",
     side: THREE.DoubleSide,
@@ -207,13 +249,15 @@ export class SceneViewer {
     this.depthMaterial,
     this.groundMaterial,
   ]);
-  private readonly lostCanvases = new Set<EventTarget>();
+  private mainContextLost = false;
+  private exportContextLost = false;
   private disposed = false;
   private contextGeneration = 0;
-  private cameraEmitPending = true;
+  private cameraTimer?: number;
+  private dprQuery?: MediaQueryList;
   private selectedId: string | null = null;
   private dirty = true;
-  private raf = 0;
+  private raf: number | null = null;
   private lastCameraEmit = 0;
   private pointerDown: { x: number; y: number } | null = null;
   private gizmoGrabbed = false;
@@ -277,6 +321,7 @@ export class SceneViewer {
     // Allows a worm's-eye view looking up; the camera itself is kept above
     // ground in the render loop.
     this.orbit.maxPolarAngle = Math.PI * 0.62;
+    this.orbit.addEventListener("change", this.invalidate);
 
     this.transform = new TransformControls(this.viewCam, canvas);
     this.transform.setSize(0.9);
@@ -285,7 +330,7 @@ export class SceneViewer {
     this.helpers.push(gizmo);
     this.transform.addEventListener("change", () => {
       this.selectionBox.update();
-      this.dirty = true;
+      this.invalidate();
     });
     this.transform.addEventListener("dragging-changed", (e) => {
       this.orbit.enabled = !(e as unknown as { value: boolean }).value;
@@ -308,7 +353,8 @@ export class SceneViewer {
     this.setFocal(this.focalMm);
     this.applyStyle(this.style);
     this.updateSun();
-    this.loop();
+    this.watchDpr();
+    window.addEventListener("resize", this.invalidate);
   }
 
   // ---------- public API ----------
@@ -323,6 +369,12 @@ export class SceneViewer {
 
   addPrimitive(kind: PrimitiveKind, at?: { x: number; z: number }): string {
     const object = PRIMITIVES[kind].build();
+    try {
+      assertVertexBudget(vertexCount(object), this.availableVertices());
+    } catch (error) {
+      releaseResources(collectResources(object));
+      throw error;
+    }
     const count = this.content.children.filter((c) => c.userData.kind === kind).length + 1;
     const base = translate(PRIMITIVE_LABEL[kind]);
     const label = count > 1 ? `${base} ${count}` : base;
@@ -339,11 +391,16 @@ export class SceneViewer {
     }
     validateSelection(files);
     this.assertAlive();
-    const { root, missing } = await loadModel(files, picked, () => this.assertAlive());
+    const { root, missing } = await loadModel(
+      files,
+      picked,
+      () => this.assertAlive(),
+      this.availableVertices,
+    );
     let wrapper: THREE.Object3D | undefined;
     try {
       this.assertAlive();
-      const box = validatedBounds(root);
+      const box = validatedBounds(root, this.availableVertices());
       const size = box.getSize(new THREE.Vector3());
       const longest = Math.max(size.x, size.y, size.z);
       let scaleNote: string | null = null;
@@ -404,6 +461,7 @@ export class SceneViewer {
   duplicate(id: string): string | null {
     const w = this.find(id);
     if (!w) return null;
+    assertVertexBudget(vertexCount(w, this.edgesOf), this.availableVertices());
     const copy = w.clone(true);
     const from: THREE.Mesh[] = [];
     const to: THREE.Mesh[] = [];
@@ -442,7 +500,7 @@ export class SceneViewer {
       this.transform.detach();
       this.selectionBox.visible = false;
     }
-    this.dirty = true;
+    this.invalidate();
     this.cb.onSelect(this.selectedId);
   }
 
@@ -452,7 +510,7 @@ export class SceneViewer {
     const rotate = mode === "rotate";
     this.transform.showX = !rotate;
     this.transform.showZ = !rotate;
-    this.dirty = true;
+    this.invalidate();
   }
 
   setStyle(style: ViewStyle) {
@@ -464,19 +522,19 @@ export class SceneViewer {
     if (!Number.isFinite(mm) || mm <= 0) return;
     this.focalMm = mm;
     this.orbitCam.setFocalLength(mm);
-    this.dirty = true;
+    this.invalidate();
   }
 
   setVerticalCorrection(on: boolean) {
     this.correctVerticals = on;
-    this.dirty = true;
+    this.invalidate();
   }
 
   setCameraHeight(m: number) {
     if (!Number.isFinite(m)) return;
     this.orbitCam.position.y = Math.max(MIN_CAMERA_Y, m);
     this.orbit.update();
-    this.dirty = true;
+    this.invalidate();
   }
 
   setObjectHeight(id: string, heightM: number) {
@@ -549,7 +607,7 @@ export class SceneViewer {
     this.orbit.target.copy(target);
     this.orbitCam.position.copy(position);
     this.orbit.update();
-    this.dirty = true;
+    this.invalidate();
   }
 
   getCameraInfo(): CameraInfo {
@@ -584,6 +642,13 @@ export class SceneViewer {
     width: number;
     height: number;
   }): Promise<{ blob: Blob; camera: CameraInfo }> {
+    this.assertAlive();
+    if (this.offscreen && (this.exportContextLost || this.offscreen.getContext().isContextLost())) {
+      this.contextGeneration++;
+      this.disposeRenderer(this.offscreen);
+      this.offscreen = null;
+      this.exportContextLost = false;
+    }
     this.assertRenderable();
     if (
       ![opts.width, opts.height].every((n) => Number.isSafeInteger(n) && n > 0 && n <= 8192) ||
@@ -622,7 +687,7 @@ export class SceneViewer {
     } finally {
       for (const h of hidden) h.visible = true;
       this.applyStyle(previous);
-      this.dirty = true;
+      this.invalidate();
     }
     const blob = await encoded;
     this.assertRenderable();
@@ -632,11 +697,7 @@ export class SceneViewer {
   }
 
   isContextLost(): boolean {
-    return (
-      this.lostCanvases.size > 0 ||
-      this.renderer.getContext().isContextLost() ||
-      Boolean(this.offscreen?.getContext().isContextLost())
-    );
+    return this.mainContextLost || this.renderer.getContext().isContextLost();
   }
 
   private assertAlive() {
@@ -645,18 +706,31 @@ export class SceneViewer {
 
   private assertRenderable() {
     this.assertAlive();
-    if (this.isContextLost()) throw new Error("그래픽 연결이 끊겼습니다. 복구 후 다시 시도하세요.");
+    if (
+      this.isContextLost() ||
+      this.exportContextLost ||
+      this.offscreen?.getContext().isContextLost()
+    )
+      throw new Error("그래픽 연결이 끊겼습니다. 복구 후 다시 시도하세요.");
   }
 
   private onContextLost = (event: Event) => {
     event.preventDefault();
-    if (event.currentTarget) this.lostCanvases.add(event.currentTarget);
     this.contextGeneration++;
-    this.cb.onContextChange?.(true);
+    if (event.currentTarget === this.renderer.domElement) {
+      this.mainContextLost = true;
+      this.cb.onContextChange?.(true);
+    } else {
+      this.exportContextLost = true;
+    }
   };
   private onContextRestored = (event: Event) => {
-    if (event.currentTarget) this.lostCanvases.delete(event.currentTarget);
-    this.dirty = true;
+    if (event.currentTarget !== this.renderer.domElement) {
+      this.exportContextLost = false;
+      return;
+    }
+    this.mainContextLost = false;
+    this.invalidate();
     this.cb.onContextChange?.(this.isContextLost());
   };
 
@@ -665,10 +739,22 @@ export class SceneViewer {
     renderer.domElement.addEventListener("webglcontextrestored", this.onContextRestored);
   }
 
+  private disposeRenderer(renderer: THREE.WebGLRenderer) {
+    renderer.domElement.removeEventListener("webglcontextlost", this.onContextLost);
+    renderer.domElement.removeEventListener("webglcontextrestored", this.onContextRestored);
+    renderer.dispose();
+  }
+
+  private availableVertices = () => MAX_MODEL_VERTICES - vertexCount(this.content, this.edgesOf);
+
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
+    if (this.raf !== null) cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.cameraTimer);
+    window.removeEventListener("resize", this.invalidate);
+    this.dprQuery?.removeEventListener("change", this.watchDpr);
+    this.orbit.removeEventListener("change", this.invalidate);
     this.resizeObserver.disconnect();
     const canvas = this.renderer.domElement;
     canvas.removeEventListener("pointerdown", this.onPointerDown);
@@ -681,12 +767,8 @@ export class SceneViewer {
     releaseResources(collectResources(this.scene, this.originals), undefined, this.sharedMaterials);
     for (const mat of this.sharedMaterials) mat.dispose();
     this.sun.shadow.dispose();
-    for (const renderer of [this.renderer, this.offscreen]) {
-      renderer?.domElement.removeEventListener("webglcontextlost", this.onContextLost);
-      renderer?.domElement.removeEventListener("webglcontextrestored", this.onContextRestored);
-    }
-    this.renderer.dispose();
-    this.offscreen?.dispose();
+    this.disposeRenderer(this.renderer);
+    if (this.offscreen) this.disposeRenderer(this.offscreen);
     canvas.remove();
   }
 
@@ -736,7 +818,7 @@ export class SceneViewer {
     }
     this.updateSun();
     this.emitObjects();
-    this.dirty = true;
+    this.invalidate();
   }
 
   private emitObjects() {
@@ -786,7 +868,7 @@ export class SceneViewer {
     this.orbitCam.position.copy(center).add(dir);
     if (this.orbitCam.position.y < MIN_CAMERA_Y) this.orbitCam.position.y = MIN_CAMERA_Y;
     this.orbit.update();
-    this.dirty = true;
+    this.invalidate();
   }
 
   private updateSun() {
@@ -802,7 +884,7 @@ export class SceneViewer {
     cam.near = 0.5;
     cam.far = r * 6;
     cam.updateProjectionMatrix();
-    this.dirty = true;
+    this.invalidate();
   }
 
   private applyStyle(style: ViewStyle) {
@@ -816,7 +898,7 @@ export class SceneViewer {
             ? this.lineFill
             : this.depthMaterial;
     this.applyStyleTo(this.content, style);
-    this.dirty = true;
+    this.invalidate();
   }
 
   private applyStyleTo(root: THREE.Object3D, style: ViewStyle) {
@@ -835,10 +917,7 @@ export class SceneViewer {
               : this.depthMaterial;
       let edges = this.edgesOf.get(mesh);
       if (style === "line" && !edges) {
-        edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(mesh.geometry, 30),
-          this.lineMaterial,
-        );
+        edges = new THREE.LineSegments(lineGeometry(mesh), this.lineMaterial);
         edges.name = EDGES_NAME;
         edges.raycast = () => {};
         mesh.add(edges);
@@ -907,46 +986,64 @@ export class SceneViewer {
     this.renderer.setSize(w, h, false);
     this.orbitCam.aspect = w / h;
     this.orbitCam.setFocalLength(this.focalMm);
-    this.dirty = true;
+    this.invalidate();
   }
 
   private currentDpr() {
     return Math.min(window.devicePixelRatio || 1, 2);
   }
 
+  private watchDpr = () => {
+    this.dprQuery?.removeEventListener("change", this.watchDpr);
+    this.dprQuery = window.matchMedia?.(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.dprQuery?.addEventListener("change", this.watchDpr);
+    this.invalidate();
+  };
+
+  private invalidate = () => {
+    this.dirty = true;
+    if (this.raf === null && !this.disposed && !this.mainContextLost)
+      this.raf = requestAnimationFrame(this.loop);
+  };
+
+  private emitCamera = () => {
+    this.cameraTimer = undefined;
+    if (this.disposed || this.isContextLost()) return;
+    this.lastCameraEmit = performance.now();
+    this.cb.onCameraChange(this.getCameraInfo());
+  };
+
   private loop = () => {
-    this.raf = requestAnimationFrame(this.loop);
-    if (this.renderer.getPixelRatio() !== this.currentDpr()) this.resize();
-    if (this.isContextLost()) return;
-    let moved = this.orbit.update();
-    if (this.orbitCam.position.y < MIN_CAMERA_Y) {
-      this.orbitCam.position.y = MIN_CAMERA_Y;
-      moved = true;
-    }
-    if (!moved && !this.dirty) {
-      if (this.cameraEmitPending && performance.now() - this.lastCameraEmit >= 100) {
-        this.lastCameraEmit = performance.now();
-        this.cameraEmitPending = false;
-        this.cb.onCameraChange(this.getCameraInfo());
-      }
+    if (this.disposed || this.isContextLost()) {
+      this.raf = null;
       return;
     }
-    this.cameraEmitPending = true;
+    if (this.renderer.getPixelRatio() !== this.currentDpr()) this.resize();
+    const moved = this.orbit.update();
+    if (this.orbitCam.position.y < MIN_CAMERA_Y) {
+      // Tiny spherical-coordinate roundoff at ground level must not restart damping.
+      this.orbitCam.position.y = MIN_CAMERA_Y;
+    }
+    this.raf = null;
+    if (!moved && !this.dirty) return;
     this.dirty = false;
     const canvas = this.renderer.domElement;
     this.buildViewCamera(this.viewCam, canvas.width / Math.max(1, canvas.height));
     if (this.style === "depth") this.updateDepthRange(this.viewCam);
     this.renderer.render(this.scene, this.viewCam);
 
-    const now = performance.now();
-    if (now - this.lastCameraEmit > 100) {
-      this.lastCameraEmit = now;
-      this.cameraEmitPending = false;
-      this.cb.onCameraChange(this.getCameraInfo());
+    if (moved) this.invalidate();
+    const delay = 100 - (performance.now() - this.lastCameraEmit);
+    if (delay <= 0) {
+      window.clearTimeout(this.cameraTimer);
+      this.emitCamera();
+    } else if (this.cameraTimer === undefined) {
+      this.cameraTimer = window.setTimeout(this.emitCamera, delay);
     }
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    this.invalidate();
     this.pointerDown = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
   };
 

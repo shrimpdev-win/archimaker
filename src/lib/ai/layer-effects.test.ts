@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AiError, LAYER_TRANSFORM_PRESETS, relightScene, transformSingleLayer } from "@/lib/ai";
+import {
+  AiError,
+  captureConnection,
+  LAYER_TRANSFORM_PRESETS,
+  relightScene,
+  transformSingleLayer,
+} from "@/lib/ai";
 import { codexProvider } from "@/lib/ai/codex";
 import { geminiProvider } from "@/lib/ai/gemini";
+import * as settings from "@/lib/ai/settings";
+import { setCachedApiKeyStatus } from "@/lib/ai/status";
+import * as tauri from "@/lib/ai/tauri";
 import {
   DEFAULT_SCENE_ENV,
   describeSceneEnvironment,
@@ -28,6 +37,55 @@ const scene = { provider: "codex", env: DEFAULT_SCENE_ENV } as const;
 const layerResult = { image: preview, model: "test", nativeAlpha: true };
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("layer effect connection snapshots", () => {
+  afterEach(() => setCachedApiKeyStatus(null));
+  it.each(["cli", "api_key"] as const)(
+    "keeps the initial %s transport while images are converted",
+    async (mode) => {
+      const read = vi
+        .spyOn(settings, "getSettings")
+        .mockReturnValue({ ...settings.DEFAULT_SETTINGS, openaiMode: mode });
+      setCachedApiKeyStatus({
+        openaiConfigured: true,
+        openaiHint: "...1234",
+        openaiRevision: "rev1",
+        geminiConfigured: false,
+        geminiHint: null,
+      });
+      const invoke = vi
+        .spyOn(tauri, "invokeCancellable")
+        .mockResolvedValue({ images: [preview], text: "", model: "fixture" });
+      const transform = transformSingleLayer(
+        { ...layer, provider: "codex" },
+        { layerImage: png(original) },
+      );
+      const relight = relightScene(scene, {
+        originalComposite: png(original),
+        gradedPreview: png(preview),
+      });
+      read.mockReturnValue({
+        ...settings.DEFAULT_SETTINGS,
+        openaiMode: mode === "cli" ? "api_key" : "cli",
+      });
+      await Promise.all([transform, relight]);
+      const cmd = mode === "cli" ? "codex_run" : "openai_api_run";
+      expect(invoke.mock.calls.map(([command]) => command)).toEqual([cmd, cmd]);
+    },
+  );
+  it("keeps a snapshot taken by the screen before layer preparation", async () => {
+    const read = vi
+      .spyOn(settings, "getSettings")
+      .mockReturnValue({ ...settings.DEFAULT_SETTINGS, openaiMode: "cli" });
+    const connection = captureConnection("codex");
+    read.mockReturnValue({ ...settings.DEFAULT_SETTINGS, openaiMode: "api_key" });
+    const invoke = vi
+      .spyOn(tauri, "invokeCancellable")
+      .mockResolvedValue({ images: [preview], text: "", model: "fixture" });
+    await relightScene(scene, { originalComposite: png(original) }, undefined, connection);
+    expect(invoke.mock.calls.map(([cmd]) => cmd)).toEqual(["codex_run"]);
+  });
+});
 
 describe("transformSingleLayer", () => {
   it("exposes unique presets for the intended layer roles", () => {
@@ -64,6 +122,7 @@ describe("transformSingleLayer", () => {
       );
       expect(result).toEqual(layerResult);
       expect(extract).toHaveBeenCalledExactlyOnceWith({
+        snapshot: expect.objectContaining({ provider: "gemini" }),
         image: original,
         background: "transparent",
         quality: "standard",
@@ -196,6 +255,7 @@ describe("relightScene", () => {
       signal,
     );
     expect(edit).toHaveBeenCalledExactlyOnceWith({
+      snapshot: expect.objectContaining({ provider: "gemini" }),
       image: original,
       references: [preview],
       quality: "high",

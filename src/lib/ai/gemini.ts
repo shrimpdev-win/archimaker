@@ -139,7 +139,8 @@ export const geminiProvider = createProvider(
       "agy_cancel",
       {
         prompt,
-        images: req.images,
+        images: req.inputHandle ? [] : req.images,
+        ...(req.inputHandle && { inputHandle: req.inputHandle }),
         wantImage: req.wantImage,
         ...(req.allowMultiple && { allowMultiple: true }),
         ...(model && { model }),

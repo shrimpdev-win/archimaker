@@ -50,8 +50,29 @@ export function releaseResources(
   for (const mesh of resources.instances) if (!retained?.instances.has(mesh)) mesh.dispose();
 }
 
-export function validatedBounds(root: THREE.Object3D): THREE.Box3 {
-  let vertices = 0;
+export function assertVertexBudget(count: number, available = MAX_MODEL_VERTICES) {
+  if (!Number.isSafeInteger(count) || count < 0 || count > available)
+    throw new Error(translate("모델의 인스턴스·반복 정점 수가 허용 한도를 초과했습니다."));
+}
+
+export function vertexCount(
+  root: THREE.Object3D,
+  overlays?: WeakMap<THREE.Mesh, THREE.LineSegments>,
+) {
+  let count = 0;
+  root.traverse((o) => {
+    if (o.parent && overlays?.get(o.parent as THREE.Mesh) === o) return;
+    const mesh = o as THREE.InstancedMesh;
+    count +=
+      (mesh.geometry?.getAttribute("position")?.count ?? 0) *
+      (mesh.isInstancedMesh ? mesh.count : 1);
+  });
+  return count;
+}
+
+export function validatedBounds(root: THREE.Object3D, available = MAX_MODEL_VERTICES): THREE.Box3 {
+  const vertices = vertexCount(root);
+  assertVertexBudget(vertices, available);
   let indices = 0;
   const checked = new Set<THREE.BufferGeometry>();
   root.traverse((o) => {
@@ -61,9 +82,8 @@ export function validatedBounds(root: THREE.Object3D): THREE.Box3 {
     const instances = (o as THREE.InstancedMesh).isInstancedMesh
       ? (o as THREE.InstancedMesh).count
       : 1;
-    vertices += position.count * instances;
     indices += (mesh.geometry.index?.count ?? 0) * instances;
-    if (vertices > MAX_MODEL_VERTICES || indices > MAX_MODEL_VERTICES * 3)
+    if (indices > MAX_MODEL_VERTICES * 3)
       throw new Error(translate("모델의 정점 또는 면 수가 너무 많습니다."));
     if (checked.has(mesh.geometry)) return;
     checked.add(mesh.geometry);

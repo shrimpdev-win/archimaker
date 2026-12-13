@@ -3,10 +3,11 @@
 import { framePrompt } from "@/lib/ai/frame";
 import { fanOut, parseJsonReply } from "@/lib/ai/output";
 import { type AiSettings, getSettings, resolveConnectionMode } from "@/lib/ai/settings";
-import { getCachedApiKeyStatus, loadApiKeyStatus } from "@/lib/ai/status";
-import { AiError, abortError, invokeCancellable } from "@/lib/ai/tauri";
+import { getCachedApiKeyStatus, keyStatusRevision, loadApiKeyStatus } from "@/lib/ai/status";
+import { AiError, abortError, call, inDesktopApp, invokeCancellable } from "@/lib/ai/tauri";
 import type {
   AiProvider,
+  ConnectionSnapshot,
   EditImageInput,
   GenerateImageInput,
   InlineImage,
@@ -17,7 +18,20 @@ import { translate } from "@/lib/i18n";
 import type { AspectRatio, Quality } from "@/lib/presets";
 import type { ProviderId } from "@/lib/schemas";
 
+export function captureConnection(id: ProviderId): ConnectionSnapshot {
+  const settings = { ...getSettings() };
+  const revision = keyStatusRevision(id === "codex" ? "openai" : "gemini");
+  if ((id === "codex" ? settings.openaiMode : settings.geminiMode) === "cli")
+    return { provider: id, settings, revision };
+  const cached = getCachedApiKeyStatus();
+  const keys = cached ? Promise.resolve({ ...cached }) : loadApiKeyStatus();
+  // Image conversion may fail before connect awaits the status read.
+  void keys.catch(() => {});
+  return { provider: id, settings, keys, revision };
+}
+
 export type ProviderRequest = {
+  inputHandle?: string;
   prompt: string;
   system?: string;
   images: InlineImage[];
@@ -151,21 +165,50 @@ export function createProvider(
   api: ApiFeatures = {},
 ): AiProvider {
   const isOpenAI = id === "codex";
-  async function routeFor(settings: AiSettings, signal?: AbortSignal) {
-    signal?.throwIfAborted();
-    const mode = isOpenAI ? settings.openaiMode : settings.geminiMode;
-    if (mode === "cli") return mode;
-    const keys = getCachedApiKeyStatus() ?? (await waitForStatus(loadApiKeyStatus(), signal));
-    return resolveConnectionMode(
-      mode,
-      isOpenAI ? keys.openaiConfigured : keys.geminiConfigured,
-      true,
-    );
+  function checkKey(revision: number, provider: ProviderId) {
+    if (provider !== id || revision !== keyStatusRevision(isOpenAI ? "openai" : "gemini"))
+      throw new AiError(
+        "connection_changed",
+        translate(
+          "연결 설정이 바뀌어 다음 이미지 요청을 중단했습니다. 설정을 확인하고 다시 실행하세요.",
+        ),
+      );
   }
 
-  async function connect(req: ProviderRequest, signal?: AbortSignal) {
-    const settings = getSettings();
-    const route = await routeFor(settings, signal);
+  async function routeFor(
+    { provider, settings, keys: reading, revision }: ConnectionSnapshot,
+    signal?: AbortSignal,
+  ) {
+    signal?.throwIfAborted();
+    const mode = isOpenAI ? settings.openaiMode : settings.geminiMode;
+    if (mode === "cli" && provider === id) return { route: mode, expectedKeyRevision: undefined };
+    checkKey(revision, provider);
+    const keys = await waitForStatus(reading ?? loadApiKeyStatus(), signal);
+    checkKey(revision, provider);
+    if (isOpenAI ? keys.openaiError : keys.geminiError)
+      throw new AiError(
+        "key_vault",
+        translate(
+          "키 저장소를 확인하지 못했습니다. 설정에서 다시 확인하거나 연결 방식을 구독 CLI로 선택하세요.",
+        ),
+      );
+    return {
+      route: resolveConnectionMode(
+        mode,
+        isOpenAI ? keys.openaiConfigured : keys.geminiConfigured,
+        true,
+      ),
+      expectedKeyRevision: isOpenAI ? keys.openaiRevision : keys.geminiRevision,
+    };
+  }
+
+  async function connect(
+    req: ProviderRequest,
+    signal?: AbortSignal,
+    snapshot = captureConnection(id),
+  ) {
+    const { settings } = snapshot;
+    const { route, expectedKeyRevision } = await routeFor(snapshot, signal);
     signal?.throwIfAborted();
     if (route === "none")
       throw new AiError("api_key_missing", translate("설정에서 이 공급자의 API 키를 등록하세요."));
@@ -178,7 +221,9 @@ export function createProvider(
       return {
         direct,
         suffix: req.wantImage ? ` → ${imageTool}` : "",
-        run: () => runCli(req, settings, signal),
+        images: req.images,
+        run: (inputHandle?: string) =>
+          runCli(inputHandle ? { ...req, inputHandle } : req, settings, signal),
       };
     }
     const command = isOpenAI ? "openai_api" : "gemini_api";
@@ -196,6 +241,7 @@ export function createProvider(
         : null;
     signal?.throwIfAborted();
     const payload = {
+      ...(expectedKeyRevision && { expectedKeyRevision }),
       prompt: native?.prompt ?? req.prompt,
       images: native?.images ?? req.images,
       model,
@@ -216,8 +262,16 @@ export function createProvider(
     return {
       direct,
       suffix: native ? ` ${translate("· 정밀 마스크")}` : "",
-      run: () =>
-        invokeCancellable<ProviderResult>(`${command}_run`, `${command}_cancel`, payload, signal),
+      images: payload.images,
+      run: (inputHandle?: string) => {
+        checkKey(snapshot.revision, snapshot.provider);
+        return invokeCancellable<ProviderResult>(
+          `${command}_run`,
+          `${command}_cancel`,
+          inputHandle ? { ...payload, images: [], inputHandle } : payload,
+          signal,
+        );
+      },
     };
   }
 
@@ -231,27 +285,45 @@ export function createProvider(
     return r;
   }
 
-  async function imageBatch(req: ProviderRequest, count: number, signal?: AbortSignal) {
+  async function imageBatch(
+    req: ProviderRequest,
+    count: number,
+    signal?: AbortSignal,
+    snapshot?: ConnectionSnapshot,
+  ) {
     if (!Number.isInteger(count) || count < 1 || count > 4) {
       throw new AiError("bad_params", translate("이미지 수는 1~4장 사이여야 합니다."));
     }
     const batchReq: ProviderRequest =
       count > 1 ? { ...req, jobId: req.jobId ?? crypto.randomUUID(), batchSize: count } : req;
-    const connection = await connect(batchReq, signal);
-    const { results, partialFailure } = await fanOut(
-      count,
-      async () => single(await connection.run()),
-      signal,
-    );
-    // A subscription CLI on its account default reports no model name; label it
-    // instead of leaving " → image-generator" with nothing before the arrow.
-    const models = [...new Set(results.map((r) => r.model).filter(Boolean))].join(", ");
-    return {
-      images: results.map((r) => r.images[0]),
-      model: imageModel(models, connection.suffix),
-      text: results.flatMap((r) => r.revisedPrompts ?? []).join("\n\n") || undefined,
-      ...(partialFailure && { partialFailure }),
-    };
+    const connection = await connect(batchReq, signal, snapshot);
+    signal?.throwIfAborted();
+    let handle: string | undefined;
+    if (count > 1 && connection.images.length && inDesktopApp()) {
+      const value = await call<string>("register_input_images", {
+        images: connection.images,
+      }).catch(() => null);
+      if (typeof value === "string" && value.length) handle = value;
+    }
+    try {
+      signal?.throwIfAborted();
+      const { results, partialFailure } = await fanOut(
+        count,
+        async () => single(await connection.run(handle)),
+        signal,
+      );
+      // A subscription CLI on its account default reports no model name; label it
+      // instead of leaving " → image-generator" with nothing before the arrow.
+      const models = [...new Set(results.map((r) => r.model).filter(Boolean))].join(", ");
+      return {
+        images: results.map((r) => r.images[0]),
+        model: imageModel(models, connection.suffix),
+        text: results.flatMap((r) => r.revisedPrompts ?? []).join("\n\n") || undefined,
+        ...(partialFailure && { partialFailure }),
+      };
+    } finally {
+      if (handle) await call("release_input_images", { handle }).catch(() => {});
+    }
   }
 
   return {
@@ -268,6 +340,7 @@ export function createProvider(
         },
         input.count,
         input.signal,
+        input.snapshot,
       );
     },
     editImage(input) {
@@ -275,15 +348,16 @@ export function createProvider(
         { ...editRequest(input), taskLabel: input.mask ? "inpaint" : "image" },
         input.count,
         input.signal,
+        input.snapshot,
       );
     },
-    async canDecompose(signal) {
+    async canDecompose(signal, snapshot = captureConnection(id)) {
       signal?.throwIfAborted();
-      const settings = getSettings();
+      const { settings } = snapshot;
       if (!api.decomposes?.(settings.geminiImageModel)) return false;
-      return (await routeFor(settings, signal)) === "api_key";
+      return (await routeFor(snapshot, signal)).route === "api_key";
     },
-    async decomposeImage({ image, prompt, quality = "high", signal }) {
+    async decomposeImage({ image, prompt, quality = "high", signal, snapshot }) {
       // framePrompt explicitly asks for one output, which would collapse the stack.
       const connection = await connect(
         {
@@ -296,6 +370,7 @@ export function createProvider(
           taskLabel: "layers",
         },
         signal,
+        snapshot,
       );
       const { images, model, text } = await connection.run();
       if (!Array.isArray(images) || !images.length || images.some((item) => !item?.data)) {
@@ -311,7 +386,7 @@ export function createProvider(
         nativeMultiLayer: images.length >= 2,
       };
     },
-    async extractLayerImage({ image, prompt, background, quality = "high", signal }) {
+    async extractLayerImage({ image, prompt, background, quality = "high", signal, snapshot }) {
       const connection = await connect(
         {
           prompt: framePrompt(prompt, null, quality),
@@ -322,6 +397,7 @@ export function createProvider(
           taskLabel: "layers",
         },
         signal,
+        snapshot,
       );
       const r = single(await connection.run());
       return {
@@ -330,10 +406,11 @@ export function createProvider(
         nativeAlpha: connection.direct && background === "transparent",
       };
     },
-    async upscaleImage({ image, signal }) {
+    async upscaleImage({ image, signal, snapshot }) {
       const connection = await connect(
         { prompt: "", images: [image], wantImage: true, task: "upscale", taskLabel: "upscale" },
         signal,
+        snapshot,
       );
       const r = single(await connection.run());
       return { images: r.images, model: translate("{0} · 4K 업스케일", r.model) };
@@ -350,6 +427,7 @@ export function createProvider(
           taskLabel: "describe",
         },
         input.signal,
+        input.snapshot,
       );
       const result = await connection.run();
       return { json: result.structured ?? parseJsonReply(result.text), model: result.model };
@@ -364,6 +442,7 @@ export function createProvider(
           taskLabel: "text",
         },
         input.signal,
+        input.snapshot,
       );
       const result = await connection.run();
       const text = result.text.trim();

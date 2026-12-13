@@ -291,6 +291,43 @@ describe("history recovery and previews", () => {
 });
 
 describe("portable backup", () => {
+  it("rejects cumulative export size before reading any pixel bytes", async () => {
+    const h = await load();
+    await h.addHistory(Array.from({ length: 9 }, () => item("small")));
+    vi.spyOn(Blob.prototype, "size", "get").mockReturnValue(32 * 1024 * 1024);
+    const read = vi.spyOn(Blob.prototype, "arrayBuffer");
+    const backup = h.exportHistoryBackup();
+    await expect(backup).rejects.toBeInstanceOf(h.HistoryBackupLimitError);
+    await expect(backup).rejects.toMatchObject({ code: "backup_limit" });
+    await expect(backup).rejects.toThrow("분할 저장");
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("limits backup entry count and skips oversized IDs, prompts, recipe prompts and model names", async () => {
+    const h = await load();
+    await h.addHistory([item("valid")]);
+    const row = JSON.parse((await h.exportHistoryBackup()).json).entries[0];
+    const long = "x".repeat(65537);
+    const entries = [
+      { ...row, id: "x".repeat(129) },
+      { ...row, prompt: long },
+      { ...row, model: "x".repeat(513) },
+      { ...row, recipe: { v: 1, prompt: long } },
+    ];
+    await expect(h.importHistoryBackup(JSON.stringify({ version: 1, entries }))).resolves.toEqual({
+      imported: 0,
+      skippedInvalid: 4,
+      skippedDuplicate: 0,
+    });
+    expect(h.MAX_BACKUP_JSON_BYTES).toBe(384 * 1024 * 1024);
+    const restore = h.importHistoryBackup(
+      JSON.stringify({ version: 1, entries: Array(10001).fill(null) }),
+    );
+    await expect(restore).rejects.toBeInstanceOf(h.HistoryBackupLimitError);
+    await expect(restore).rejects.toMatchObject({ code: "backup_limit" });
+    await expect(h.importHistoryBackup("{")).rejects.not.toBeInstanceOf(h.HistoryBackupLimitError);
+  });
+
   it("decodes small previews, exports and imports and skips damaged pixels even with a valid digest", async () => {
     const h = await load();
     const original = item("valid");

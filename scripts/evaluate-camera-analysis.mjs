@@ -2,7 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { chromium } from "@playwright/test";
-import { assertIsolatedProfile, evaluationCdp } from "./eval-profile-guard.mjs";
+import {
+  assertIsolatedProfile,
+  evaluationCdp,
+  installCliProfile,
+  restoreCliProfile,
+} from "./eval-profile-guard.mjs";
 import {
   bundleApplication,
   initializeEvaluationBundle,
@@ -122,15 +127,11 @@ async function main() {
   const startedAt = timestamp();
   const cdp = evaluationCdp();
   const completedCaseIds = [];
-  // Node-side copy of the app's own AI settings: the in-page copy is lost if
-  // the page reloads mid-run, and then this is the only way to put them back.
-  let previousSettings;
   let active;
   let browser;
   let page;
   let failure;
   let settingsRestored = null;
-  let settingsInstalled = false;
   let nativeRequestCount = 0;
   const stateKey = `__archimakerAnalysisState_${randomUUID().replaceAll("-", "")}`;
   const binding = `__archimakerAnalysisPersist_${randomUUID().replaceAll("-", "")}`;
@@ -244,36 +245,13 @@ async function main() {
         });
       } else throw new Error("Unknown analysis checkpoint");
     });
-    previousSettings = await page.evaluate(
-      ({ stateKey, model, effort }) => {
-        if (window.__ARCHIMAKER_EVAL_BUSY__ || window[stateKey])
-          throw new Error("Isolated evaluation page is busy");
-        const settings = localStorage.getItem("archimaker:ai-settings");
-        const parsed = settings === null ? {} : JSON.parse(settings);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-          throw new Error("Existing AI settings are not an object");
-        window[stateKey] = {
-          settings,
-          api: window.__ARCHIMAKER_EVAL_API__,
-          observer: window.__ARCHIMAKER_EVAL_INVOKE__,
-          busy: window.__ARCHIMAKER_EVAL_BUSY__,
-        };
-        window.__ARCHIMAKER_EVAL_BUSY__ = true;
-        localStorage.setItem(
-          "archimaker:ai-settings",
-          JSON.stringify({ ...parsed, codexModel: model, codexEffort: effort }),
-        );
-        return settings;
-      },
-      { stateKey, model, effort },
-    );
-    settingsInstalled = true;
+    const previousSettings = await page.evaluate(installCliProfile, { stateKey, model, effort });
     // Also on disk, so a crashed run can still be undone by hand.
     await save("settings-before.json", {
       key: "archimaker:ai-settings",
       value: previousSettings,
     });
-    await initializeEvaluationBundle(page, code);
+    await initializeEvaluationBundle(page, code, stateKey);
     for (const item of cases) {
       active = { item, startedAt: timestamp(), requestRecorded: false, responseRecorded: false };
       await save(`attempts/${item.id}-started.json`, {
@@ -290,30 +268,28 @@ async function main() {
         throw new Error(`${item.id}: archived request or fixed input changed`);
       console.log(`Starting ${item.id}`);
       const outcome = await page.evaluate(
-        async ({ input, binding }) => {
+        async ({ input, binding, stateKey }) => {
           const api = window.__ARCHIMAKER_EVAL_API__;
           if (typeof api?.extractCamera !== "function") throw new Error("Missing application API");
-          const previousObserver = window.__ARCHIMAKER_EVAL_INVOKE__;
+          if (!window[stateKey]) throw new Error("Missing evaluation profile guard");
           const evidence = (error) => ({
             name: error?.name,
             code: error?.code,
             message: error?.message,
           });
-          window.__ARCHIMAKER_EVAL_INVOKE__ = async (nativeInvoke, command, args, options) => {
-            if (command === "agy_run") throw new Error("Only text-only Codex analysis is allowed");
-            if (command !== "codex_run") return nativeInvoke(command, args, options);
+          const deactivate = window[stateKey].activate("codex", async (dispatch, command, args) => {
             // Persist and validate before delegating the untouched app request.
             await window[binding]({ kind: "request", command, request: args.req });
             let response;
             try {
-              response = await nativeInvoke(command, args, options);
+              response = await dispatch();
             } catch (error) {
               await window[binding]({ kind: "error", command, error: evidence(error) });
               throw error;
             }
             await window[binding]({ kind: "response", command, response });
             return response;
-          };
+          });
           try {
             const bytes = Uint8Array.from(atob(input.data), (character) => character.charCodeAt(0));
             const result = await api.extractCamera(
@@ -324,11 +300,14 @@ async function main() {
           } catch (error) {
             return { ok: false, error: evidence(error) };
           } finally {
-            if (previousObserver === undefined) delete window.__ARCHIMAKER_EVAL_INVOKE__;
-            else window.__ARCHIMAKER_EVAL_INVOKE__ = previousObserver;
+            deactivate();
           }
         },
-        { input: { data: item.bytes.toString("base64"), mimeType: item.input.mimeType }, binding },
+        {
+          input: { data: item.bytes.toString("base64"), mimeType: item.input.mimeType },
+          binding,
+          stateKey,
+        },
       );
       if (!outcome.ok)
         throw Object.assign(
@@ -361,28 +340,8 @@ async function main() {
     if (page) {
       let cleanupError;
       try {
-        settingsRestored = await page.evaluate(
-          ({ stateKey, installed, fallback }) => {
-            const previous =
-              window[stateKey] ?? (installed ? { settings: fallback ?? null } : undefined);
-            if (!previous) return null;
-            if (previous.settings === null) localStorage.removeItem("archimaker:ai-settings");
-            else localStorage.setItem("archimaker:ai-settings", previous.settings);
-            for (const [key, value] of [
-              ["__ARCHIMAKER_EVAL_API__", previous.api],
-              ["__ARCHIMAKER_EVAL_INVOKE__", previous.observer],
-              ["__ARCHIMAKER_EVAL_BUSY__", previous.busy],
-            ]) {
-              if (value === undefined) delete window[key];
-              else window[key] = value;
-            }
-            const restored = localStorage.getItem("archimaker:ai-settings") === previous.settings;
-            delete window[stateKey];
-            return restored;
-          },
-          { stateKey, installed: settingsInstalled, fallback: previousSettings },
-        );
-        if (settingsInstalled && settingsRestored !== true)
+        settingsRestored = await page.evaluate(restoreCliProfile, { stateKey });
+        if (settingsRestored === false)
           cleanupError = new Error("Could not verify isolated profile settings restoration");
       } catch (error) {
         cleanupError = error;

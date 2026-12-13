@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { captureConnection, guardLayerConnection } from "@/lib/ai";
 import { codexProvider } from "@/lib/ai/codex";
 import { AGY_ANALYSIS_MODEL, geminiProvider } from "@/lib/ai/gemini";
 import { DEFAULT_SETTINGS, saveSettings } from "@/lib/ai/settings";
@@ -75,20 +76,21 @@ describe.each([
     const out = await p.generateImage(options);
     expect(invoke.mock.calls.map((c) => c[0])).toEqual([
       "api_key_status",
+      "register_input_images",
       `${key}_api_run`,
       `${key}_api_run`,
     ]);
-    expect(invoke.mock.calls[1][1].req).toMatchObject({
+    expect(invoke.mock.calls[2][1].req).toMatchObject({
       model: apiImage,
       images: [image],
       quality: "draft",
       aspectRatio: "4:3",
       wantImage: true,
     });
-    expect(invoke.mock.calls[1][1].req.prompt).not.toMatch(
+    expect(invoke.mock.calls[2][1].req.prompt).not.toMatch(
       /subagent|built-in image generation tool/,
     );
-    expect(invoke.mock.calls[1][1].req).not.toHaveProperty("customPath");
+    expect(invoke.mock.calls[2][1].req).not.toHaveProperty("customPath");
     expect(out.images).toEqual([image, image]);
     expect(out.model).toBe("actual");
   });
@@ -142,9 +144,118 @@ describe.each([
     await p.generateText({ prompt: "x", system: "y" });
     expect(invoke.mock.calls[1][1].req).not.toHaveProperty("customPath");
   });
+  it.each(["cli", "api_key"] as const)("shares one input for four %s calls", async (route) => {
+    saveSettings({ [mode]: route });
+    setCachedApiKeyStatus(bothKeys);
+    invoke.mockImplementation(async (cmd) =>
+      cmd === "register_input_images" ? "fixture-id" : result,
+    );
+    const out = await p.generateImage({ ...options, count: 4 });
+    expect(out.images).toHaveLength(4);
+    expect(invoke.mock.calls.map(([cmd]) => cmd)).toEqual([
+      "register_input_images",
+      ...Array(4).fill(route === "cli" ? `${cli}_run` : `${key}_api_run`),
+      "release_input_images",
+    ]);
+    expect(invoke.mock.calls[0][1]).toEqual({ images: [image] });
+    for (const [, args] of invoke.mock.calls.slice(1, 5))
+      expect(args.req).toMatchObject({ images: [], inputHandle: "fixture-id" });
+    expect(invoke.mock.calls.at(-1)?.[1]).toEqual({ handle: "fixture-id" });
+  });
+
+  it("releases registered input on cancellation during registration", async () => {
+    setCachedApiKeyStatus(bothKeys);
+    const ctrl = new AbortController();
+    invoke.mockImplementation(async (cmd) => {
+      if (cmd === "register_input_images") ctrl.abort();
+      return "fixture-id";
+    });
+    await expect(p.generateImage({ ...options, signal: ctrl.signal })).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(invoke.mock.calls.map(([cmd]) => cmd)).toEqual([
+      "register_input_images",
+      "release_input_images",
+    ]);
+  });
+
+  it("keeps a CLI snapshot across preparation and blocks a key replacement", async () => {
+    saveSettings({ [mode]: "cli" });
+    const snapshot = captureConnection(p.id);
+    saveSettings({ [mode]: "api_key" });
+    setCachedApiKeyStatus(bothKeys);
+    invoke.mockResolvedValue(result);
+    await p.generateImage({ ...options, count: 1, snapshot });
+    expect(invoke.mock.calls[0][0]).toBe(`${cli}_run`);
+    const direct = captureConnection(p.id);
+    const check = guardLayerConnection(p.id);
+    setCachedApiKeyStatus({ ...bothKeys, [`${key}Hint`]: "...1234" });
+    expect(check).toThrowError(expect.objectContaining({ code: "connection_changed" }));
+    await expect(p.generateImage({ ...options, count: 1, snapshot: direct })).rejects.toMatchObject(
+      { code: "connection_changed" },
+    );
+    const checkModel = guardLayerConnection(p.id);
+    saveSettings({ [`${key}ApiModel`]: "other" });
+    expect(checkModel).toThrowError(expect.objectContaining({ code: "connection_changed" }));
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects local replacement even if the masked key and status are identical", () => {
+    setCachedApiKeyStatus(bothKeys);
+    const check = guardLayerConnection(p.id);
+    setCachedApiKeyStatus({ ...bothKeys }, key === "gemini" ? "openai" : "gemini");
+    expect(check).not.toThrow();
+    setCachedApiKeyStatus({ ...bothKeys }, key);
+    expect(check).toThrowError(expect.objectContaining({ code: "connection_changed" }));
+  });
+
+  it("binds direct requests to the vault revision and rejects stale snapshots", async () => {
+    const status = { ...bothKeys, [`${key}Hint`]: "...1234", [`${key}Revision`]: "r1" };
+    setCachedApiKeyStatus(status);
+    const snapshot = captureConnection(p.id);
+    const check = guardLayerConnection(p.id);
+    invoke.mockResolvedValue(result);
+    await p.generateImage({ ...options, count: 1, snapshot });
+    expect(invoke.mock.calls[0][1].req.expectedKeyRevision).toBe("r1");
+    setCachedApiKeyStatus({ ...status, [`${key}Revision`]: "r2" });
+    expect(check).toThrowError(expect.objectContaining({ code: "connection_changed" }));
+    await expect(p.generateImage({ ...options, count: 1, snapshot })).rejects.toMatchObject({
+      code: "connection_changed",
+    });
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks keys after registration and releases without sending", async () => {
+    setCachedApiKeyStatus(bothKeys);
+    invoke.mockImplementation(async (cmd) => {
+      if (cmd === "register_input_images")
+        setCachedApiKeyStatus({ ...bothKeys, [`${key}Hint`]: "...9999" });
+      return "fixture-id";
+    });
+    await expect(p.generateImage(options)).rejects.toMatchObject({ code: "connection_changed" });
+    expect(invoke.mock.calls.map(([cmd]) => cmd)).toEqual([
+      "register_input_images",
+      "release_input_images",
+    ]);
+  });
+
+  it("isolates errors and refreshes of the other provider", async () => {
+    setCachedApiKeyStatus(bothKeys);
+    const snapshot = captureConnection(p.id);
+    const other = key === "openai" ? "gemini" : "openai";
+    setCachedApiKeyStatus({ ...bothKeys, [`${other}Error`]: true });
+    invoke.mockResolvedValue(result);
+    await p.generateImage({ ...options, count: 1, snapshot });
+    expect(invoke.mock.calls[0][0]).toBe(`${key}_api_run`);
+    setCachedApiKeyStatus({ ...bothKeys, [`${key}Error`]: true });
+    await expect(p.generateImage(options)).rejects.toMatchObject({ code: "key_vault" });
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
   it("retains other successful turns when one turn returns extra images", async () => {
     setCachedApiKeyStatus(bothKeys);
     invoke
+      .mockRejectedValueOnce(new Error("registration unavailable"))
       .mockResolvedValueOnce({ ...result, images: [image, image] })
       .mockResolvedValueOnce(result);
     const out = await p.generateImage(options);

@@ -28,7 +28,7 @@ import { useCameraExtract } from "@/hooks/useCameraExtract";
 import { useResults } from "@/hooks/useResults";
 import { useSource } from "@/hooks/useSource";
 import { useUrlPrefill } from "@/hooks/useUrlPrefill";
-import { edit } from "@/lib/ai";
+import { edit, guardLayerConnection } from "@/lib/ai";
 import { compositionGuideBlob } from "@/lib/camera/guide";
 import {
   type CameraSpec,
@@ -115,6 +115,10 @@ export function InpaintStudio() {
     loading || restoringPhoto || photoBusy || task.busy || extraction.busy || finder.busy;
 
   const run = () => {
+    if (editorRef.current?.isRestoring()) {
+      toast.info(tr("실행 취소 복원 중입니다. 잠시 후 다시 시도하세요."));
+      return;
+    }
     const mask = maskRef.current;
     if (!source || !mask || loading || photoBusy || finder.busy) return;
     if (!hasMask) {
@@ -123,6 +127,7 @@ export function InpaintStudio() {
     }
     void task.run(
       async (taskSignal, { success }) => {
+        const checkConnection = guardLayerConnection(provider);
         const signal = bindSource(taskSignal);
         setExpected(count);
         // Snapshot the mask: the user may keep painting while the model works,
@@ -143,6 +148,7 @@ export function InpaintStudio() {
           buildBinaryMask(maskSnap),
         ]);
         signal.throwIfAborted();
+        checkConnection();
         const res = await edit(
           {
             mode: "inpaint",

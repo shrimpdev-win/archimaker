@@ -6,9 +6,11 @@ import { useTranslate } from "@/components/shell/language";
 import { useToast } from "@/components/shell/Toast";
 import {
   exportHistoryBackup,
+  HistoryBackupLimitError,
   importHistoryBackup,
   isDbBlockedError,
   isQuotaError,
+  MAX_BACKUP_JSON_BYTES,
 } from "@/lib/client/history";
 import { downloadBlob } from "@/lib/client/image";
 
@@ -24,6 +26,7 @@ export function HistoryBackupControls() {
     setMessage("");
     try {
       if (file) {
+        if (file.size > MAX_BACKUP_JSON_BYTES) throw new HistoryBackupLimitError();
         const { imported, skippedDuplicate, skippedInvalid } = await importHistoryBackup(
           await file.text(),
         );
@@ -51,13 +54,16 @@ export function HistoryBackupControls() {
         );
       }
     } catch (err) {
-      const reason = isQuotaError(err)
-        ? tr("저장 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.")
-        : isDbBlockedError(err)
-          ? tr("다른 ArchiMaker 창을 닫고 다시 시도하세요.")
-          : file
-            ? tr("갤러리 백업 JSON 파일을 확인하고 다시 시도하세요.")
-            : tr("갤러리를 읽지 못했습니다. 다시 시도하세요.");
+      const reason =
+        err instanceof Error && "code" in err && err.code === "backup_limit"
+          ? err.message
+          : isQuotaError(err)
+            ? tr("저장 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.")
+            : isDbBlockedError(err)
+              ? tr("다른 ArchiMaker 창을 닫고 다시 시도하세요.")
+              : file
+                ? tr("갤러리 백업 JSON 파일을 확인하고 다시 시도하세요.")
+                : tr("갤러리를 읽지 못했습니다. 다시 시도하세요.");
       setMessage(reason);
       toast.error(reason);
     } finally {

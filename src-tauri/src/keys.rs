@@ -63,6 +63,10 @@ pub struct ApiKeyStatus {
     openai_hint: Option<String>,
     gemini_configured: bool,
     gemini_hint: Option<String>,
+    openai_error: bool,
+    gemini_error: bool,
+    openai_revision: Option<String>,
+    gemini_revision: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -184,6 +188,43 @@ fn dpapi(_provider: Provider, _input: &[u8], _encrypt: bool) -> CmdResult<Vec<u8
     ))
 }
 
+// Hash the randomized DPAPI ciphertext, never the API key. Read it once
+// so a concurrent atomic replacement cannot mix a revision and another key.
+#[cfg(windows)]
+fn record_revision(blob: &[u8]) -> CmdResult<String> {
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+    use windows_sys::Win32::Security::Cryptography::{BCryptHash, BCRYPT_SHA256_ALG_HANDLE};
+    let mut digest = [0u8; 32];
+    // SAFETY: blob is bounded by MAX_BLOB_BYTES. Both buffers live for the call.
+    let result = unsafe {
+        BCryptHash(
+            BCRYPT_SHA256_ALG_HANDLE,
+            std::ptr::null(),
+            0,
+            blob.as_ptr(),
+            blob.len() as u32,
+            digest.as_mut_ptr(),
+            digest.len() as u32,
+        )
+    };
+    if result < 0 {
+        return Err(vault_error());
+    }
+    Ok(URL_SAFE_NO_PAD.encode(&digest[..16]))
+}
+
+#[cfg(not(windows))]
+fn record_revision(_blob: &[u8]) -> CmdResult<String> {
+    Err(vault_error())
+}
+
+fn connection_changed() -> CmdError {
+    CmdError::new(
+        "connection_changed",
+        "연결 설정이 바뀌어 다음 이미지 요청을 중단했습니다. 설정을 확인하고 다시 실행하세요.",
+    )
+}
+
 struct Vault {
     path: PathBuf,
     _app_dir: File,
@@ -219,7 +260,11 @@ impl Vault {
         }
     }
 
-    fn load(&self, provider: Provider) -> CmdResult<Option<String>> {
+    fn load(
+        &self,
+        provider: Provider,
+        expected: Option<&str>,
+    ) -> CmdResult<Option<(String, String)>> {
         let file = match open_checked(&self.path.join(provider.file_name()), false) {
             Ok(file) => file,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -232,6 +277,10 @@ impl Vault {
         if blob.is_empty() || blob.len() > MAX_BLOB_BYTES {
             return Err(vault_error());
         }
+        let revision = record_revision(&blob)?;
+        if expected.is_some_and(|id| id != revision) {
+            return Err(connection_changed());
+        }
         let bytes = dpapi(provider, &blob, false)?;
         let key = String::from_utf8(bytes).map_err(|e| {
             wipe(&mut e.into_bytes());
@@ -241,7 +290,7 @@ impl Vault {
             wipe(&mut key.into_bytes());
             return Err(vault_error());
         }
-        Ok(Some(key))
+        Ok(Some((key, revision)))
     }
 
     fn store(&self, provider: Provider, key: String) -> CmdResult<()> {
@@ -273,23 +322,30 @@ impl Vault {
     }
 }
 
-fn status(vault: Option<&Vault>) -> CmdResult<ApiKeyStatus> {
-    let hint = |provider| -> CmdResult<Option<String>> {
+fn status(vault: Option<&Vault>) -> ApiKeyStatus {
+    let hint = |provider| -> CmdResult<Option<(String, String)>> {
         let Some(vault) = vault else { return Ok(None) };
-        Ok(vault.load(provider)?.map(|key| {
+        Ok(vault.load(provider, None)?.map(|(key, revision)| {
             let hint = mask(&key);
             wipe(&mut key.into_bytes());
-            hint
+            (hint, revision)
         }))
     };
-    let openai_hint = hint(Provider::OpenAi)?;
-    let gemini_hint = hint(Provider::Gemini)?;
-    Ok(ApiKeyStatus {
+    let openai = hint(Provider::OpenAi);
+    let gemini = hint(Provider::Gemini);
+    let (openai_error, gemini_error) = (openai.is_err(), gemini.is_err());
+    let (openai_hint, openai_revision) = openai.ok().flatten().unzip();
+    let (gemini_hint, gemini_revision) = gemini.ok().flatten().unzip();
+    ApiKeyStatus {
+        openai_error,
+        gemini_error,
+        openai_revision,
+        gemini_revision,
         openai_configured: openai_hint.is_some(),
         openai_hint,
         gemini_configured: gemini_hint.is_some(),
         gemini_hint,
-    })
+    }
 }
 
 async fn with_vault<T: Send + 'static>(
@@ -307,18 +363,28 @@ async fn with_vault<T: Send + 'static>(
     .map_err(|_| vault_error())?
 }
 
-pub async fn load_api_key(app: &AppHandle, provider: &str) -> CmdResult<Option<String>> {
+pub async fn load_api_key(
+    app: &AppHandle,
+    provider: &str,
+    expected: Option<String>,
+) -> CmdResult<Option<String>> {
     let provider = Provider::parse(provider)?;
-    with_vault(app, false, move |vault| match vault {
-        Some(vault) => vault.load(provider),
-        None => Ok(None),
+    with_vault(app, false, move |vault| {
+        let record = match vault {
+            Some(vault) => vault.load(provider, expected.as_deref())?,
+            None => None,
+        };
+        if expected.is_some() && record.is_none() {
+            return Err(connection_changed());
+        }
+        Ok(record.map(|(key, _)| key))
     })
     .await
 }
 
 #[tauri::command]
 pub async fn api_key_status(app: AppHandle) -> CmdResult<ApiKeyStatus> {
-    with_vault(&app, false, status).await
+    with_vault(&app, false, |vault| Ok(status(vault))).await
 }
 
 #[tauri::command]
@@ -332,7 +398,7 @@ pub async fn api_key_set(
     with_vault(&app, true, move |vault| {
         let vault = vault.ok_or_else(vault_error)?;
         vault.store(provider, api_key)?;
-        status(Some(vault))
+        Ok(status(Some(vault)))
     })
     .await
 }
@@ -344,7 +410,7 @@ pub async fn api_key_delete(app: AppHandle, provider: String) -> CmdResult<ApiKe
         if let Some(vault) = vault {
             vault.delete(provider)?;
         }
-        status(vault)
+        Ok(status(vault))
     })
     .await
 }
@@ -352,7 +418,7 @@ pub async fn api_key_delete(app: AppHandle, provider: String) -> CmdResult<ApiKe
 #[tauri::command]
 pub async fn api_key_test(app: AppHandle, provider: String) -> CmdResult<ApiKeyTestResult> {
     let provider = Provider::parse(&provider)?.name();
-    let Some(key) = load_api_key(&app, provider).await? else {
+    let Some(key) = load_api_key(&app, provider, None).await? else {
         return Ok(ApiKeyTestResult {
             ok: false,
             provider,
@@ -394,6 +460,41 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
+    fn stale_revision_rejects_replaced_key_with_same_hint() {
+        let path = std::env::temp_dir().join(format!("archimaker-vault-{}", uuid::Uuid::new_v4()));
+        let first = Vault::open(&path, true).unwrap().unwrap();
+        let other = Vault::open(&path, false).unwrap().unwrap();
+        first
+            .store(Provider::OpenAi, "synthetic-first-0001".into())
+            .unwrap();
+        let before = status(Some(&first));
+        let rev = before.openai_revision.as_deref().unwrap();
+        other
+            .store(Provider::Gemini, "synthetic-other-0001".into())
+            .unwrap();
+        assert!(first.load(Provider::OpenAi, Some(rev)).unwrap().is_some());
+        other
+            .store(Provider::OpenAi, "synthetic-second-0001".into())
+            .unwrap();
+        let after = status(Some(&first));
+        assert_eq!(before.openai_hint, after.openai_hint);
+        assert_ne!(before.openai_revision, after.openai_revision);
+        assert_eq!(
+            first.load(Provider::OpenAi, Some(rev)).unwrap_err().code(),
+            "connection_changed"
+        );
+        assert!(first
+            .load(Provider::OpenAi, after.openai_revision.as_deref())
+            .unwrap()
+            .is_some());
+        assert!(!serde_json::to_string(&after).unwrap().contains("synthetic"));
+        drop(other);
+        drop(first);
+        fs::remove_dir_all(path).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
     fn dpapi_vault_roundtrips_replaces_and_deletes_only_its_provider() {
         let path = std::env::temp_dir().join(format!("archimaker-vault-{}", uuid::Uuid::new_v4()));
         let vault = Vault::open(&path, true).unwrap().unwrap();
@@ -402,20 +503,32 @@ mod tests {
         let blob = fs::read(vault.path.join(Provider::OpenAi.file_name())).unwrap();
         assert!(!blob.windows(key.len()).any(|w| w == key.as_bytes()));
         assert!(dpapi(Provider::Gemini, &blob, false).is_err());
-        assert_eq!(vault.load(Provider::OpenAi).unwrap().as_deref(), Some(key));
+        assert_eq!(
+            vault
+                .load(Provider::OpenAi, None)
+                .unwrap()
+                .map(|(key, _)| key)
+                .as_deref(),
+            Some(key)
+        );
         vault
             .store(Provider::OpenAi, "synthetic-new-key-0001".into())
             .unwrap();
         vault
             .store(Provider::Gemini, "synthetic-other-0002".into())
             .unwrap();
-        let hints = status(Some(&vault)).unwrap();
+        let hints = status(Some(&vault));
         assert_eq!(hints.openai_hint.as_deref(), Some("...0001"));
         assert_eq!(hints.gemini_hint.as_deref(), Some("...0002"));
+        fs::write(vault.path.join(Provider::OpenAi.file_name()), b"bad").unwrap();
+        let isolated = status(Some(&vault));
+        assert!(isolated.openai_error && !isolated.openai_configured);
+        assert!(isolated.gemini_configured && !isolated.gemini_error);
+        assert_eq!(isolated.gemini_hint.as_deref(), Some("...0002"));
         vault.delete(Provider::OpenAi).unwrap();
         vault.delete(Provider::OpenAi).unwrap();
-        assert!(vault.load(Provider::OpenAi).unwrap().is_none());
-        assert!(vault.load(Provider::Gemini).unwrap().is_some());
+        assert!(vault.load(Provider::OpenAi, None).unwrap().is_none());
+        assert!(vault.load(Provider::Gemini, None).unwrap().is_some());
         vault.delete(Provider::Gemini).unwrap();
         drop(vault);
         fs::remove_dir(path.join("secrets")).unwrap();

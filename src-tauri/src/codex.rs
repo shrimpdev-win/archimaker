@@ -710,12 +710,7 @@ pub async fn codex_models(
     Ok(Value::Array(models))
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InputImage {
-    mime_type: String,
-    data: String,
-}
+use crate::input_store::{InputImage, InputStore};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -724,6 +719,8 @@ pub struct RunRequest {
     prompt: String,
     #[serde(default)]
     images: Vec<InputImage>,
+    #[serde(default)]
+    input_handle: Option<String>,
     model: Option<String>,
     effort: Option<String>,
     developer_instructions: Option<String>,
@@ -762,7 +759,7 @@ fn validate_id(id: &str) -> CmdResult<()> {
 }
 
 async fn prepare_input(work: &Path, req: &mut RunRequest) -> CmdResult<Vec<Value>> {
-    limits::validate_images(req.images.iter().map(|i| i.data.as_str()))?;
+    limits::validate_images(req.images.iter().map(|i| i.data.as_ref()))?;
     if let Some(schema) = &req.output_schema {
         serde_json::to_writer(JsonBudget(MAX_TEXT), schema).map_err(|_| oversized())?;
     }
@@ -1165,6 +1162,7 @@ impl Drop for RunRegistration<'_> {
 #[tauri::command]
 pub async fn codex_run(
     app: AppHandle,
+    inputs: State<'_, InputStore>,
     state: State<'_, CodexState>,
     req: RunRequest,
 ) -> CmdResult<RunResult> {
@@ -1175,6 +1173,8 @@ pub async fn codex_run(
         id: req.request_id.clone(),
     };
     let _permit = limits::permit()?;
+    let mut req = req;
+    inputs.resolve(req.input_handle.as_deref(), &mut req.images)?;
     let exe = executable(req.custom_path.as_deref())?;
     let work = scratch::run_dir(&app, scratch::CODEX_ROOT, &req.request_id)?;
     let result = run_in_dir(&app, exe, &work, req, cancel).await;

@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head>
-        {[400, 500, 600, 700].map((weight) => (
+        {[400, 600].map((weight) => (
           <link
             key={weight}
             rel="preload"

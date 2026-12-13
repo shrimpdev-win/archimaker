@@ -29,7 +29,7 @@ import { useAiTask } from "@/hooks/useAiTask";
 import { useResults } from "@/hooks/useResults";
 import { useSaveImage } from "@/hooks/useSaveImage";
 import { useUrlPrefill } from "@/hooks/useUrlPrefill";
-import { edit } from "@/lib/ai";
+import { edit, guardLayerConnection } from "@/lib/ai";
 import { aspectDimensions } from "@/lib/camera/guide";
 import { isCameraEmpty, normalizeCamera } from "@/lib/camera/spec";
 import type { GenerateRecipe } from "@/lib/client/history";
@@ -53,7 +53,12 @@ import {
   type ViewStyle,
 } from "@/lib/scene3d/catalog";
 import { cameraSpecFromView } from "@/lib/scene3d/math";
-import type { CameraInfo, SceneObjectInfo, SceneViewer } from "@/lib/scene3d/viewer";
+import type {
+  CameraInfo,
+  Scene3DViewerOptions,
+  SceneObjectInfo,
+  SceneViewer,
+} from "@/lib/scene3d/viewer";
 
 // What the AI is told the guide image is. Clay and original-material renders
 // read as a massing model; line and depth map to their own control prompts.
@@ -76,6 +81,61 @@ function formatMeters(m: number): string {
   return m < 10 ? `${m.toFixed(1)} m` : `${Math.round(m)} m`;
 }
 
+// Keep one live scene per webview. The viewer owns the meshes, imported assets,
+// transforms and orbit target. Its renderer is demand-driven while detached.
+function createSceneSession(Viewer: typeof SceneViewer) {
+  const host = document.createElement("div");
+  host.className = "scene3d-mount";
+  let objects: SceneObjectInfo[] = [];
+  let selected: string | null = null;
+  let callbacks: Scene3DViewerOptions | undefined;
+  const viewer = new Viewer(host, {
+    onObjectsChange: (next) => {
+      objects = next;
+      callbacks?.onObjectsChange(next);
+    },
+    onSelect: (id) => {
+      selected = id;
+      callbacks?.onSelect(id);
+    },
+    onCameraChange: (info) => callbacks?.onCameraChange(info),
+    onModeChange: (mode) => callbacks?.onModeChange(mode),
+    onContextChange: (lost) => callbacks?.onContextChange?.(lost),
+  });
+  try {
+    viewer.loadStarterScene();
+  } catch (error) {
+    viewer.dispose();
+    throw error;
+  }
+  return {
+    viewer,
+    attach(container: HTMLElement, next: Scene3DViewerOptions) {
+      container.append(host);
+      callbacks = next;
+      next.onObjectsChange(objects);
+      next.onSelect(selected);
+      next.onCameraChange(viewer.getCameraInfo());
+      next.onContextChange?.(viewer.isContextLost());
+    },
+    detach(container: HTMLElement) {
+      if (host.parentElement !== container) return;
+      callbacks = undefined;
+      host.remove();
+    },
+  };
+}
+
+let sceneSession: ReturnType<typeof createSceneSession> | undefined;
+const sceneOperation: { current: "import" | "capture" | null } = { current: null };
+
+function disposeScene(event: PageTransitionEvent) {
+  if (event.persisted) return;
+  sceneSession?.viewer.dispose();
+  sceneSession = undefined;
+  window.removeEventListener("pagehide", disposeScene);
+}
+
 export function Scene3DStudio() {
   const tr = useTranslate();
   const { provider } = useProvider();
@@ -88,10 +148,10 @@ export function Scene3DStudio() {
 
   const mountRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<SceneViewer | null>(null);
-  const pendingCapture = useRef<Promise<unknown> | null>(null);
+
   const fileRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const sceneOperation = useRef<"import" | "capture" | null>(null);
+
   const deletePending = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const controlsId = useId();
@@ -99,15 +159,15 @@ export function Scene3DStudio() {
   const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [contextLost, setContextLost] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useToolState("/scene3d:saving", false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [importing, setImporting] = useToolState("/scene3d:importing", false);
   const [dragOver, setDragOver] = useState(false);
   const [objects, setObjects] = useState<SceneObjectInfo[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [heightDraft, setHeightDraft] = useState("");
   const [camInfo, setCamInfo] = useState<CameraInfo | null>(null);
-  const [mode, setMode] = useState<TransformMode>("translate");
+  const [mode, setMode] = useToolState<TransformMode>("/scene3d:mode", "translate");
   const [viewStyle, setViewStyle] = useToolState<ViewStyle>("/scene3d:viewStyle", "clay");
   const [focal, setFocal] = useToolState("/scene3d:focal", 35);
   const [corrected, setCorrected] = useToolState("/scene3d:corrected", true);
@@ -135,12 +195,16 @@ export function Scene3DStudio() {
     const mount = mountRef.current;
     if (!mount) return;
     let disposed = false;
-    let viewer: SceneViewer | null = null;
+
     import("@/lib/scene3d/viewer")
       .then(({ SceneViewer }) => {
         if (disposed) return;
         try {
-          viewer = new SceneViewer(mount, {
+          if (!sceneSession) {
+            sceneSession = createSceneSession(SceneViewer);
+            window.addEventListener("pagehide", disposeScene);
+          }
+          sceneSession.attach(mount, {
             onObjectsChange: setObjects,
             onSelect: setSelectedId,
             onCameraChange: setCamInfo,
@@ -154,12 +218,12 @@ export function Scene3DStudio() {
           setLoadError(tr("3D 화면을 시작하지 못했습니다. 이 PC에서 WebGL을 쓸 수 없습니다."));
           return;
         }
-        viewerRef.current = viewer;
+        viewerRef.current = sceneSession.viewer;
         const canvas = mount.querySelector("canvas");
         canvas?.setAttribute("role", "application");
         canvas?.setAttribute("aria-label", tr("3D 장면 뷰포트"));
         canvas?.setAttribute("aria-describedby", controlsId);
-        viewer.loadStarterScene();
+
         setReady(true);
       })
       .catch((err: unknown) => {
@@ -168,11 +232,7 @@ export function Scene3DStudio() {
       });
     return () => {
       disposed = true;
-      // renderImageWithCamera checks the GL context again after PNG encoding.
-      const capture = pendingCapture.current;
-      const dispose = () => viewer?.dispose();
-      if (capture) void capture.then(dispose, dispose);
-      else dispose();
+      sceneSession?.detach(mount);
       viewerRef.current = null;
     };
   }, [attempt, controlsId]);
@@ -243,10 +303,8 @@ export function Scene3DStudio() {
       if (viewerRef.current === viewer)
         toast.error(err instanceof Error ? err.message : tr("모델을 불러오지 못했습니다."));
     } finally {
-      if (viewerRef.current === viewer) {
-        sceneOperation.current = null;
-        setImporting(false);
-      }
+      sceneOperation.current = null;
+      setImporting(false);
     }
   };
 
@@ -320,10 +378,8 @@ export function Scene3DStudio() {
       console.error("3D render save failed", err);
       if (viewerRef.current === viewer) toast.error(tr("현재 화면을 이미지로 만들지 못했습니다."));
     } finally {
-      if (viewerRef.current === viewer) {
-        sceneOperation.current = null;
-        setSaving(false);
-      }
+      sceneOperation.current = null;
+      setSaving(false);
     }
   };
 
@@ -333,14 +389,12 @@ export function Scene3DStudio() {
         const viewer = viewerRef.current;
         if (!viewer || viewer.isContextLost() || sceneOperation.current || refs.pending > 0) return;
         setExpected(count);
+        const checkConnection = guardLayerConnection(provider);
         const capture = viewer.renderImageWithCamera({
           style: viewStyle,
           ...aspectDimensions(aspect, 1536),
         });
-        pendingCapture.current = capture;
-        const { blob: guide, camera: capturedCamera } = await capture.finally(() => {
-          if (pendingCapture.current === capture) pendingCapture.current = null;
-        });
+        const { blob: guide, camera: capturedCamera } = await capture;
         signal.throwIfAborted();
         // The captured pixels and camera no longer depend on the WebGL viewer.
         const camera = normalizeCamera(
@@ -352,6 +406,9 @@ export function Scene3DStudio() {
           }),
         );
         const cameraField = isCameraEmpty(camera) ? {} : { camera };
+        const references = await refs.blobs();
+        signal.throwIfAborted();
+        checkConnection();
         const res = await edit(
           {
             mode: "control",
@@ -365,7 +422,7 @@ export function Scene3DStudio() {
             quality,
             count,
           },
-          { image: guide, references: await refs.blobs() },
+          { image: guide, references },
           signal,
         );
         const recipe: GenerateRecipe = {
@@ -396,6 +453,20 @@ export function Scene3DStudio() {
       },
       { detail: prompt, expected: count, aspectRatio: aspect },
     );
+
+  const addObject = (action: (viewer: SceneViewer) => void) => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    try {
+      action(viewer);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : tr("모델의 인스턴스·반복 정점 수가 허용 한도를 초과했습니다."),
+      );
+    }
+  };
 
   const busy = task.busy;
   const sceneLocked = !ready || contextLost || importing || saving || busy;
@@ -469,7 +540,7 @@ export function Scene3DStudio() {
                   type="button"
                   className="tile"
                   disabled={sceneLocked}
-                  onClick={() => viewerRef.current?.addPrimitive(p.id)}
+                  onClick={() => addObject((viewer) => viewer.addPrimitive(p.id))}
                 >
                   {primitiveGlyph(p.id)}
                   <span className="tile-label">{tr(p.label)}</span>
@@ -554,7 +625,7 @@ export function Scene3DStudio() {
                   type="button"
                   className="btn-secondary btn-xs"
                   disabled={sceneLocked}
-                  onClick={() => viewerRef.current?.duplicate(selected.id)}
+                  onClick={() => addObject((viewer) => viewer.duplicate(selected.id))}
                 >
                   <Icons.Duplicate size={13} /> {tr("복제")}
                 </button>

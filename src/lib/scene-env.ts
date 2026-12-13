@@ -108,12 +108,19 @@ const gradingSchema = z.strictObject({
   sharpness: unit,
 });
 
+export const MAX_ENV_LIGHTS = 12;
+export const MAX_ENV_WEATHER = 8;
+
+function distinctIds(items: { id: string }[]) {
+  return new Set(items.map((item) => item.id)).size === items.length;
+}
+
 export const SceneEnvironmentSchema: z.ZodType<SceneEnvironment> = z.strictObject({
   v: z.literal(1),
   presetId: id.optional(),
   lighting: lightingSchema,
-  lights: z.array(lightSchema),
-  weather: z.array(weatherSchema),
+  lights: z.array(lightSchema).max(MAX_ENV_LIGHTS).refine(distinctIds),
+  weather: z.array(weatherSchema).max(MAX_ENV_WEATHER).refine(distinctIds),
   grading: gradingSchema,
 });
 
@@ -320,12 +327,17 @@ function recover(shape: Record<string, z.ZodType>, raw: unknown) {
   return result;
 }
 
-function recoverList<T extends z.ZodObject>(schema: T, raw: unknown): z.output<T>[] {
+function recoverList<T extends z.ZodObject>(schema: T, raw: unknown, limit: number): z.output<T>[] {
   if (!Array.isArray(raw)) return [];
   const result: z.output<T>[] = [];
-  for (const item of raw) {
+  const seen = new Set<string>();
+  for (const item of raw.slice(0, limit)) {
     const parsed = schema.safeParse({ enabled: true, ...recover(schema.shape, item) });
-    if (parsed.success) result.push(parsed.data);
+    if (!parsed.success) continue;
+    const key = parsed.data.id;
+    if (typeof key !== "string" || seen.has(key)) continue;
+    seen.add(key);
+    result.push(parsed.data);
   }
   return result;
 }
@@ -338,8 +350,8 @@ export function normalizeSceneEnvironment(raw: unknown): SceneEnvironment {
     ...(presetId.success ? { presetId: presetId.data } : {}),
     lighting: { ...DEFAULT_SCENE_ENV.lighting, ...recover(lightingSchema.shape, env.lighting) },
     grading: { ...DEFAULT_SCENE_ENV.grading, ...recover(gradingSchema.shape, env.grading) },
-    lights: recoverList(lightSchema, env.lights),
-    weather: recoverList(weatherSchema, env.weather),
+    lights: recoverList(lightSchema, env.lights, MAX_ENV_LIGHTS),
+    weather: recoverList(weatherSchema, env.weather, MAX_ENV_WEATHER),
   });
 }
 

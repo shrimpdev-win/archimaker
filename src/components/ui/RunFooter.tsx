@@ -20,6 +20,7 @@ export function RunFooter({
   localOnly = false,
   capability = "image",
   requestCount = 1,
+  maxRequestCount,
 }: {
   label: string;
   busy: boolean;
@@ -30,6 +31,7 @@ export function RunFooter({
   localOnly?: boolean;
   capability?: "image" | "text" | "vision" | "local";
   requestCount?: number;
+  maxRequestCount?: number;
 }) {
   const tr = useTranslate();
   const { current, loaded, desktop, provider, apiGuard } = useProvider();
@@ -47,7 +49,9 @@ export function RunFooter({
   const emergencyStopped = directApi && Boolean(apiGuard?.emergencyStopped);
   const remaining = directApi ? apiGuardRemaining(apiGuard) : null;
   const limitBlocked = remaining !== null && remaining < needed;
-  const blocked = busy || !!disabled || !ready || emergencyStopped || limitBlocked;
+  const needsConsent = directApi && apiGuard !== null && !apiGuard.consentAccepted;
+  const range = maxRequestCount !== undefined && maxRequestCount > needed;
+  const blocked = needsConsent || busy || !!disabled || !ready || emergencyStopped || limitBlocked;
   const [runningLabel, setRunningLabel] = useState("");
   const baseTransfer = local
     ? tr("로컬 처리 (전송 없음)")
@@ -58,7 +62,11 @@ export function RunFooter({
           capability === "image" ? current.imageModel : current.textModel,
         )
       : current.hint;
-  const transfer = directApi ? tr("{0} · {1}회 요청", baseTransfer, needed) : baseTransfer;
+  const transfer = directApi
+    ? range
+      ? tr("{0} · {1}~{2}회 요청", baseTransfer, needed, maxRequestCount)
+      : tr("{0} · {1}회 요청", baseTransfer, needed)
+    : baseTransfer;
   const run = () => {
     if (blocked) return;
     setRunningLabel(transfer);
@@ -70,11 +78,18 @@ export function RunFooter({
       if (
         !(e.code === "Enter" || e.code === "NumpadEnter") ||
         !(e.ctrlKey || e.metaKey) ||
+        e.shiftKey ||
+        e.altKey ||
         e.repeat ||
         e.isComposing
       )
         return;
-      if (e.defaultPrevented || blocked || document.querySelector('[aria-modal="true"]')) return;
+      if (
+        e.defaultPrevented ||
+        blocked ||
+        document.querySelector('[aria-modal="true"], dialog:modal')
+      )
+        return;
       e.preventDefault();
       run();
     };
@@ -139,6 +154,38 @@ export function RunFooter({
           </span>
         </div>
       )}
+      {!busy && needsConsent && (
+        <div className="notice">
+          <Icons.Warning size={16} />
+          <span>
+            {tr("직접 API 사용 전 최초 과금 동의가 필요합니다.")}{" "}
+            <Link
+              prefetch={false}
+              href={`/settings?returnTo=${encodeURIComponent(pathname)}#${provider}`}
+            >
+              {tr("동의 설정 열기")}
+            </Link>
+          </span>
+        </div>
+      )}
+      {!busy &&
+        ready &&
+        !emergencyStopped &&
+        !limitBlocked &&
+        range &&
+        remaining !== null &&
+        remaining < maxRequestCount && (
+          <div className="notice">
+            <Icons.Warning size={16} />
+            <span>
+              {tr(
+                "최대 {0}회까지 요청될 수 있어 오늘 잔여 한도({1}회)를 넘길 수 있습니다.",
+                maxRequestCount,
+                remaining,
+              )}
+            </span>
+          </div>
+        )}
       {hint && !busy && (
         <div className="runbar-hint">
           <Icons.Info size={14} /> {hint}

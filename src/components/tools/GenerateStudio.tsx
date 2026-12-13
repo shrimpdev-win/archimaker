@@ -35,7 +35,7 @@ import { useGuidedCamera } from "@/hooks/useGuidedCamera";
 import { useResults } from "@/hooks/useResults";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { useUrlPrefill } from "@/hooks/useUrlPrefill";
-import { enhance as enhancePrompt, generate } from "@/lib/ai";
+import { enhance as enhancePrompt, generate, guardLayerConnection } from "@/lib/ai";
 import { compositionGuideBlob } from "@/lib/camera/guide";
 import {
   applyViewCameraDefaults,
@@ -98,6 +98,9 @@ export function GenerateStudio() {
     "generate",
     guideMode === "off" ? 4 : 3,
     hasPrefill ? params.get("from") : undefined,
+    params.has("recipe") || params.has("from")
+      ? JSON.stringify([params.get("recipe"), params.get("from")])
+      : undefined,
   );
   const [aspect, setAspect] = useToolState<AspectRatio>("/generate:aspect", "16:9");
   const [quality, setQuality] = useToolState<Quality>("/generate:quality", "standard");
@@ -258,6 +261,7 @@ export function GenerateStudio() {
   const run = () =>
     task.run(
       async (signal, { success }) => {
+        const checkConnection = guardLayerConnection(provider);
         setExpected(count);
         const useGuide = guideMode !== "off";
         const guideSource: GuideSource = photoGuide ? photoGuide.mode : "generated";
@@ -284,6 +288,8 @@ export function GenerateStudio() {
           promptMode: raw ? "raw" : "compose",
         } satisfies Partial<GenerateParams>;
 
+        signal.throwIfAborted();
+        checkConnection();
         const res = await generate(
           body,
           useGuide ? { references: refBlobs, guide: guideBlob } : refBlobs,
@@ -315,6 +321,9 @@ export function GenerateStudio() {
       async (signal, { success }) => {
         const res = await enhancePrompt({ provider, prompt, ...design }, signal);
         signal.throwIfAborted();
+        if ((getToolDraft<string>("/generate:prompt") ?? "") !== prompt) {
+          throw new DOMException("Draft changed", "AbortError");
+        }
         setPrompt(res.prompt);
         setRaw(true);
         success(tr("프롬프트를 강화했습니다. 그대로 생성하거나 다듬어 보세요."));

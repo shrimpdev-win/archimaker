@@ -153,6 +153,9 @@ export function ApiConsentDialog({
                 disabled={busy}
                 onChange={(e) => setSelectedLimit(parseLimit(e.target.value))}
               >
+                {initialLimit !== null && !DAILY_LIMIT_PRESETS.includes(initialLimit) && (
+                  <option value={limitValue(initialLimit)}>{tr("{0}회", initialLimit)}</option>
+                )}
                 {DAILY_LIMIT_PRESETS.map((preset) => (
                   <option key={limitValue(preset)} value={limitValue(preset)}>
                     {preset === null ? tr("제한 없음") : tr("{0}회", preset)}

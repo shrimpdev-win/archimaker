@@ -1,6 +1,6 @@
 {
   "name": "archi-maker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "ArchiMaker — 건축 설계 AI 스튜디오",
   "private": true,
   "license": "GPL-3.0-only",

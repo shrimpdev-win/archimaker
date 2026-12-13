@@ -20,6 +20,7 @@ declare global {
   interface Window {
     __layerRuns?: Request[];
     __pauseLayers?: boolean;
+    __failResplit?: boolean;
     __saved?: { fileName: string; data: string }[];
   }
 }
@@ -133,6 +134,13 @@ async function layersFixture(
               if (!req.wantImage)
                 return { images: [], text: JSON.stringify(plan), model: "fixture" };
               const tree = req.prompt?.includes("pine tree");
+              if (window.__failResplit) {
+                if (req.task === "decompose")
+                  return { images: [plane(0)], text: "", model: "fixture" };
+                if (req.background === "opaque")
+                  return { images: [plane(1)], text: "", model: "fixture" };
+                if (tree) throw { code: "daily_limit_reached", message: "한도 초과" };
+              }
               if (strategy === "partial" && req.background === "transparent" && tree)
                 throw { code: "failed", message: "프랍 생성 실패" };
               const images =
@@ -248,6 +256,7 @@ test("layers: quick outline creates localized names and keeps them after a langu
   await layersFixture(page);
   await page.goto("/settings#appearance");
   await page.locator("#app-language").selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.locator('.rail a[href="/layers"]').click();
   await page
     .locator('.canvas input[type="file"]')
@@ -345,6 +354,12 @@ async function openStudio(page: Page, strategy: Parameters<typeof layersFixture>
   );
   await expect(page.locator(".run-btn")).toBeEnabled();
 }
+async function confirmIndividualRequests(page: Page) {
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("개별 분리에 3회 추가 요청이 필요합니다.");
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+}
+
 function pixel(page: Page, x: number, y: number) {
   return page
     .locator(".lyr-view")
@@ -451,6 +466,7 @@ test("layers: edit the plan, then single NB3 response falls back to individual r
   await page.getByLabel("새 프랍 이름").fill("벤치");
   await page.getByRole("button", { name: "추가", exact: true }).click();
   await page.locator(".run-btn").click();
+  await confirmIndividualRequests(page);
   await expect(page.locator(".lyr-label")).toHaveText(["벤치", "왼쪽 건물", "빈 광장"]);
   expect(
     await page.evaluate(() => window.__layerRuns?.map((r) => r.task ?? r.background ?? "plan")),
@@ -460,6 +476,7 @@ test("layers: edit the plan, then single NB3 response falls back to individual r
 test("layers: partial prop error keeps remaining layers", async ({ page }) => {
   await openStudio(page, "partial");
   await page.locator(".run-btn").click();
+  await confirmIndividualRequests(page);
   await expect(page.locator(".lyr-label")).toHaveText(["콘크리트 건물", "빈 광장"]);
   const warning = page.getByRole("button", { name: /레이어 경고/ });
   await expect(page.locator(".lyr-warnings")).toBeHidden();
@@ -584,6 +601,38 @@ test("layers: a rejected project write can be retried without splitting again", 
   await expect(page.locator(".lyr-label")).toHaveCount(3);
 });
 
+test("layers: retrying a partial split keeps the original and saves a usable prop in a copy", async ({
+  page,
+}) => {
+  await openStudio(page, "native");
+  await page.locator(".run-btn").click();
+  await expectSaved(page);
+  const original = page.url();
+  await page.evaluate(() => {
+    window.__failResplit = true;
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === "projects") {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException("저장 공간 부족", "QuotaExceededError");
+      }
+      return put.apply(this, args);
+    };
+  });
+  await page.locator(".run-btn").click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "다시 나누기" }).click();
+  await confirmIndividualRequests(page);
+  const labels = page.locator(".lyr-label");
+  await expect(labels).toHaveText(["콘크리트 건물", "원본 이미지"]);
+  await page.locator(".frame-head").getByRole("button", { name: "저장 실패 · 다시 저장" }).click();
+  await expectSaved(page);
+  await expect(page).not.toHaveURL(original);
+  await page.reload();
+  await expect(labels).toHaveText(["콘크리트 건물", "원본 이미지"]);
+  await page.goto(original);
+  await expect(labels).toHaveText(["오른쪽 소나무", "콘크리트 건물", "빈 광장"]);
+});
+
 test("layers: navigating to gallery flushes the pending layer stack before download", async ({
   page,
 }) => {
@@ -625,10 +674,14 @@ for (const method of ["background", "manual"]) {
     await expect(page.locator(".frame-head .lyr-save-error")).toBeVisible();
     if (method === "manual") {
       // Replacing the source does not fire pagehide on the edited project.
-      await page
-        .locator('.inspector input[type="file"]')
-        .first()
-        .setInputFiles("docs/eval/assets/guide-1.png");
+      const picker = page.locator('.inspector input[type="file"]').first();
+      await picker.setInputFiles("docs/eval/assets/guide-1.png");
+      const dialog = page.getByRole("alertdialog");
+      await dialog.getByRole("button", { name: "취소" }).click();
+      await expect(page.locator(".frame-head .lyr-save-error")).toBeVisible();
+      await expect(slider(page, "타임라인 시각")).toHaveValue("765");
+      await picker.setInputFiles("docs/eval/assets/guide-1.png");
+      await dialog.getByRole("button", { name: "열기" }).click();
       await expect(page.locator(".lyr-label")).toHaveCount(0);
       await page.goto(savedUrl);
     } else await page.reload();
@@ -1121,6 +1174,7 @@ for (const theme of ["light", "dark"]) {
     await page.evaluate(() => {
       window.__pauseLayers = false;
     });
+    await confirmIndividualRequests(page);
     await expect(page.getByRole("button", { name: /레이어 경고/ })).toBeVisible();
     await expect(page.locator(".lyr-warnings")).toBeHidden();
     await page

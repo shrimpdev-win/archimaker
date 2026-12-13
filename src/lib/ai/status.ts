@@ -9,8 +9,12 @@ import type { PartialFailure } from "@/lib/schemas";
 export type ApiKeyProvider = "openai" | "gemini";
 export type ApiKeyStatus = {
   openaiConfigured: boolean;
+  openaiError?: boolean;
+  openaiRevision?: string | null;
   openaiHint: string | null;
   geminiConfigured: boolean;
+  geminiError?: boolean;
+  geminiRevision?: string | null;
   geminiHint: string | null;
 };
 export type ApiKeyTestResult = {
@@ -55,14 +59,36 @@ let cachedKeyStatus: ApiKeyStatus | null = null;
 let revision = 0;
 let pending: Promise<ApiKeyStatus> | undefined;
 
-export function setCachedApiKeyStatus(status: ApiKeyStatus | null): void {
-  revision++;
+// A refresh of the same key or a change to the other provider must not
+// interrupt a job. A local key replacement can even keep the same suffix.
+const keyRevisions = { openai: 0, gemini: 0 };
+function cacheKeys(status: ApiKeyStatus | null, changed?: ApiKeyProvider) {
+  for (const key of ["openai", "gemini"] as const) {
+    if (
+      changed === key ||
+      !status ||
+      !cachedKeyStatus ||
+      cachedKeyStatus[`${key}Configured`] !== status[`${key}Configured`] ||
+      cachedKeyStatus[`${key}Hint`] !== status[`${key}Hint`] ||
+      cachedKeyStatus[`${key}Revision`] !== status[`${key}Revision`] ||
+      !!cachedKeyStatus[`${key}Error`] !== !!status[`${key}Error`]
+    )
+      keyRevisions[key]++;
+  }
   cachedKeyStatus = status;
+}
+export function setCachedApiKeyStatus(status: ApiKeyStatus | null, changed?: ApiKeyProvider): void {
+  revision++;
+  cacheKeys(status, changed);
   pending = undefined;
 }
 
 export function getCachedApiKeyStatus(): ApiKeyStatus | null {
   return cachedKeyStatus;
+}
+
+export function keyStatusRevision(provider: ApiKeyProvider) {
+  return keyRevisions[provider];
 }
 
 export function loadApiKeyStatus(): Promise<ApiKeyStatus> {
@@ -71,7 +97,8 @@ export function loadApiKeyStatus(): Promise<ApiKeyStatus> {
   const reading: Promise<ApiKeyStatus> = call<ApiKeyStatus>("api_key_status")
     .then((status) => {
       if (revision !== started) return cachedKeyStatus ?? loadApiKeyStatus();
-      cachedKeyStatus = status;
+      if (cachedKeyStatus) cacheKeys(status);
+      else cachedKeyStatus = status;
       return status;
     })
     .finally(() => {
@@ -94,13 +121,13 @@ export async function saveApiKey(provider: ApiKeyProvider, apiKey: string): Prom
       translate("API 키를 저장하지 못했습니다. 키와 앱 저장소를 확인하세요."),
     );
   }
-  setCachedApiKeyStatus(status);
+  setCachedApiKeyStatus(status, provider);
   return status;
 }
 
 export async function deleteApiKey(provider: ApiKeyProvider): Promise<ApiKeyStatus> {
   const status = await call<ApiKeyStatus>("api_key_delete", { provider });
-  setCachedApiKeyStatus(status);
+  setCachedApiKeyStatus(status, provider);
   return status;
 }
 

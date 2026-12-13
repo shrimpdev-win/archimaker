@@ -11,7 +11,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -40,6 +41,8 @@ pub struct ApiGuardLogEntry {
     pub model: String,
     pub attempts: u32,
     pub status: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    owner_pid: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -95,7 +98,8 @@ impl PersistedGuard {
 
     fn sanitize(&mut self, today: &str, active_ids: &HashSet<String>) {
         self.version = 1;
-        if self.day_key != today {
+        // A clock rollback must not grant a second daily allowance.
+        if self.day_key.as_str() < today {
             self.day_key = today.to_string();
             self.used_today = 0;
         }
@@ -116,9 +120,10 @@ impl PersistedGuard {
             ) {
                 entry.status = "failed".to_string();
             }
-            // A "running" entry that is not live in this process belonged to an
-            // earlier session that exited before receiving a response.
-            if entry.status == "running" && !active_ids.contains(&entry.id) {
+            if entry.status == "running"
+                && !active_ids.contains(&entry.id)
+                && !entry.owner_pid.is_some_and(owner_alive)
+            {
                 entry.status = "cancelled".to_string();
             }
             if entry.attempts == 0 {
@@ -188,9 +193,30 @@ struct GuardInner {
     active_batches: HashMap<String, ActiveBatch>,
     rejected_batches: VecDeque<String>,
     job_tallies: HashMap<String, JobTally>,
+    pending_finishes: HashMap<String, &'static str>,
 }
 
 impl GuardInner {
+    fn retry_finishes(&mut self) {
+        if self.corrupted || self.pending_finishes.is_empty() {
+            return;
+        }
+        let mut changed = false;
+        for entry in &mut self.data.recent {
+            if entry.owner_pid != Some(std::process::id()) || entry.status != "running" {
+                continue;
+            }
+            if let Some(status) = self.pending_finishes.get(&entry.id) {
+                entry.status = (*status).to_owned();
+                changed = true;
+            }
+        }
+        // Already persisted, evicted and foreign records need no further retry.
+        if !changed || save_data(self.root.as_deref(), &self.data).is_ok() {
+            self.pending_finishes.clear();
+        }
+    }
+
     fn active_job_ids(&self) -> HashSet<String> {
         self.job_tallies
             .iter()
@@ -200,8 +226,88 @@ impl GuardInner {
     }
 }
 
+fn owner_alive(pid: u32) -> bool {
+    if pid == std::process::id() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::{
+            Foundation::{CloseHandle, GetLastError, ERROR_INVALID_PARAMETER},
+            System::Threading::{
+                GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+            },
+        };
+        // Unknown (including access denied) is not evidence of cancellation.
+        unsafe {
+            let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if process.is_null() {
+                return GetLastError() != ERROR_INVALID_PARAMETER;
+            }
+            let mut exit = 0;
+            let alive = GetExitCodeProcess(process, &mut exit) == 0 || exit == 259;
+            CloseHandle(process);
+            alive
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        true
+    }
+}
+
+// Keep the same lock file across atomic replacements of the JSON document.
+// File::try_lock uses an exclusive LockFileEx lock on Windows.
+fn lock_storage(root: &Path) -> io::Result<fs::File> {
+    ensure_dir(root)?;
+    let path = root.join("api_guard.lock");
+    #[cfg(windows)]
+    let file = {
+        use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+        use windows_sys::Win32::Storage::FileSystem::{
+            FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ,
+            FILE_SHARE_WRITE,
+        };
+        // All contenders open the same file, including during first creation.
+        // Allow concurrent opens but deny replacement while any handle is live.
+        let file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
+            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+            .open(&path)?;
+        let meta = file.metadata()?;
+        if !meta.is_file() || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return Err(io::Error::other("unexpected lock file type"));
+        }
+        file
+    };
+    #[cfg(not(windows))]
+    let file = match fs::File::create_new(&path) {
+        Ok(file) => file,
+        Err(err) if err.kind() == io::ErrorKind::AlreadyExists => open_checked(&path, false)?,
+        Err(err) => return Err(err),
+    };
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(file),
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(10))
+            }
+            Err(err) => return Err(err.into()),
+        }
+    }
+}
+
 #[derive(Clone)]
-pub struct ApiGuardState(Arc<Mutex<GuardInner>>);
+pub struct ApiGuardState {
+    inner: Arc<Mutex<GuardInner>>,
+    // Odd epochs are latched. A concurrent resume cannot clear a newer stop.
+    stop_epoch: Arc<AtomicU64>,
+}
 
 impl Default for ApiGuardState {
     fn default() -> Self {
@@ -211,15 +317,19 @@ impl Default for ApiGuardState {
 
 impl ApiGuardState {
     fn new_with_root(root: Option<PathBuf>) -> Self {
-        Self(Arc::new(Mutex::new(GuardInner {
-            root,
-            data: PersistedGuard::fresh(local_day_key()),
-            loaded: false,
-            corrupted: false,
-            active_batches: HashMap::new(),
-            rejected_batches: VecDeque::new(),
-            job_tallies: HashMap::new(),
-        })))
+        Self {
+            stop_epoch: Arc::new(AtomicU64::new(0)),
+            inner: Arc::new(Mutex::new(GuardInner {
+                root,
+                data: PersistedGuard::fresh(local_day_key()),
+                loaded: false,
+                corrupted: false,
+                active_batches: HashMap::new(),
+                rejected_batches: VecDeque::new(),
+                job_tallies: HashMap::new(),
+                pending_finishes: HashMap::new(),
+            })),
+        }
     }
 
     #[cfg(test)]
@@ -228,30 +338,39 @@ impl ApiGuardState {
     }
 
     pub fn initialize(&self, app: &AppHandle) {
-        let root = app.path().app_local_data_dir().ok();
-        let mut inner = self.0.lock().unwrap();
-        if let Some(dir) = root {
-            inner.root = Some(dir);
-        }
-        let today = local_day_key();
-        reload_from_disk(&mut inner, &today);
+        let _ = self.status(Some(app));
     }
 
     fn sync_loaded<'a>(
         &'a self,
         app: Option<&AppHandle>,
         today: &str,
-    ) -> std::sync::MutexGuard<'a, GuardInner> {
-        let mut inner = self.0.lock().unwrap();
+    ) -> CmdResult<(MutexGuard<'a, GuardInner>, fs::File)> {
+        let mut inner = self.inner.lock().unwrap();
+        if self.stopped() {
+            inner.data.emergency_stopped = true;
+            inner.active_batches.clear();
+            inner.rejected_batches.clear();
+        }
         if inner.root.is_none() {
             if let Some(app) = app {
                 inner.root = app.path().app_local_data_dir().ok();
             }
         }
-        // Re-read the small guard file on access so another instance's usage or
-        // emergency stop is immediately respected.
+        let lock = lock_storage(inner.root.as_deref().ok_or_else(storage_error)?)
+            .map_err(|_| storage_error())?;
         reload_from_disk(&mut inner, today);
-        inner
+        if self.stopped() {
+            inner.data.emergency_stopped = true;
+            inner.active_batches.clear();
+            inner.rejected_batches.clear();
+        }
+        inner.retry_finishes();
+        Ok((inner, lock))
+    }
+
+    fn stopped(&self) -> bool {
+        self.stop_epoch.load(Ordering::SeqCst) & 1 != 0
     }
 
     pub fn status(&self, app: Option<&AppHandle>) -> CmdResult<ApiGuardStatus> {
@@ -259,7 +378,7 @@ impl ApiGuardState {
     }
 
     fn status_at(&self, app: Option<&AppHandle>, today: &str) -> CmdResult<ApiGuardStatus> {
-        let inner = self.sync_loaded(app, today);
+        let (inner, _lock) = self.sync_loaded(app, today)?;
         if inner.corrupted {
             return Err(corrupted_error());
         }
@@ -267,7 +386,10 @@ impl ApiGuardState {
     }
 
     pub fn check_emergency_stopped(&self, app: Option<&AppHandle>) -> CmdResult<()> {
-        let inner = self.sync_loaded(app, &local_day_key());
+        if self.stopped() {
+            return Err(emergency_stopped_error());
+        }
+        let (inner, _lock) = self.sync_loaded(app, &local_day_key())?;
         if inner.corrupted {
             return Err(corrupted_error());
         }
@@ -284,7 +406,7 @@ impl ApiGuardState {
     ) -> CmdResult<ApiGuardStatus> {
         validate_daily_limit(daily_limit)?;
         let snapshot = {
-            let mut inner = self.sync_loaded(app, &local_day_key());
+            let (mut inner, _lock) = self.sync_loaded(app, &local_day_key())?;
             let mut next = inner.data.clone();
             next.daily_limit = daily_limit;
             save_data(inner.root.as_deref(), &next).map_err(|_| storage_error())?;
@@ -305,7 +427,7 @@ impl ApiGuardState {
     ) -> CmdResult<ApiGuardStatus> {
         validate_daily_limit(daily_limit)?;
         let snapshot = {
-            let mut inner = self.sync_loaded(app, &local_day_key());
+            let (mut inner, _lock) = self.sync_loaded(app, &local_day_key())?;
             let mut next = inner.data.clone();
             next.consent_accepted = true;
             next.daily_limit = daily_limit;
@@ -327,37 +449,50 @@ impl ApiGuardState {
         stopped: bool,
     ) -> CmdResult<ApiGuardStatus> {
         if stopped {
-            // Emergency stop must immediately halt active and new in-process
-            // requests even if disk persistence fails.
-            let (snapshot, save_res) = {
-                let mut inner = self.sync_loaded(app, &local_day_key());
-                inner.data.emergency_stopped = true;
-                inner.active_batches.clear();
-                inner.rejected_batches.clear();
-                let res = save_data(inner.root.as_deref(), &inner.data);
-                if res.is_ok() {
-                    inner.corrupted = false;
-                }
-                (inner.data.snapshot(), res)
-            };
+            self.stop_epoch
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |v| {
+                    Some(v.wrapping_add(2) | 1)
+                })
+                .unwrap();
             if let Some(state) = api_state {
                 state.cancel_all();
             }
-            emit_update(app, &snapshot);
-            save_res.map_err(|_| storage_error())?;
-            return Ok(snapshot);
         }
-
-        // Resuming relaxes protection: persist first before updating memory.
-        let snapshot = {
-            let mut inner = self.sync_loaded(app, &local_day_key());
-            let mut next = inner.data.clone();
-            next.emergency_stopped = false;
-            save_data(inner.root.as_deref(), &next).map_err(|_| storage_error())?;
-            inner.data = next;
-            inner.corrupted = false;
-            inner.data.snapshot()
-        };
+        let epoch = self.stop_epoch.load(Ordering::SeqCst);
+        let snapshot =
+            {
+                let (mut inner, _lock) = self
+                    .sync_loaded(app, &local_day_key())
+                    .map_err(|err| if stopped { stop_storage_error() } else { err })?;
+                let mut next = inner.data.clone();
+                next.emergency_stopped = stopped;
+                if stopped {
+                    inner.data.emergency_stopped = true;
+                    inner.active_batches.clear();
+                    inner.rejected_batches.clear();
+                }
+                if save_data(inner.root.as_deref(), &next).is_err() {
+                    if stopped {
+                        let snapshot = inner.data.snapshot();
+                        drop(_lock);
+                        drop(inner);
+                        emit_update(app, &snapshot);
+                        return Err(stop_storage_error());
+                    }
+                    return Err(storage_error());
+                }
+                if !stopped
+                    && self
+                        .stop_epoch
+                        .compare_exchange(epoch, epoch & !1, Ordering::SeqCst, Ordering::SeqCst)
+                        .is_err()
+                {
+                    return Err(emergency_stopped_error());
+                }
+                inner.data = next;
+                inner.corrupted = false;
+                inner.data.snapshot()
+            };
         emit_update(app, &snapshot);
         Ok(snapshot)
     }
@@ -395,6 +530,9 @@ impl ApiGuardState {
         today: &str,
         timestamp_ms: u64,
     ) -> CmdResult<String> {
+        if self.stopped() {
+            return Err(emergency_stopped_error());
+        }
         let now = Instant::now();
         let batch = batch_size.unwrap_or(1).clamp(1, 4);
         let entry_id = job_id
@@ -405,12 +543,19 @@ impl ApiGuardState {
         let provider_name = provider.name().to_string();
 
         let snapshot = {
-            let mut inner = self.sync_loaded(app, today);
+            let (mut inner, _lock) = self.sync_loaded(app, today)?;
             if inner.corrupted {
                 return Err(corrupted_error());
             }
             if inner.data.emergency_stopped {
                 return Err(emergency_stopped_error());
+            }
+
+            if !inner.data.consent_accepted {
+                return Err(CmdError::new(
+                    "api_consent_required",
+                    "직접 API 키를 처음 사용하기 전에 과금 안내에 동의해야 합니다.",
+                ));
             }
 
             // Expire stale batch reservations from cancelled or dropped callers.
@@ -428,6 +573,9 @@ impl ApiGuardState {
                         return Err(daily_limit_error());
                     }
                     if let Some(existing) = inner.active_batches.get(jid) {
+                        if next.used_today >= limit {
+                            return Err(daily_limit_error());
+                        }
                         let rem = existing.remaining.saturating_sub(1);
                         batch_update = Some((
                             jid.to_string(),
@@ -482,6 +630,7 @@ impl ApiGuardState {
                 entry.attempts = entry.attempts.saturating_add(1);
                 entry.timestamp_ms = timestamp_ms;
                 entry.status = "running".to_string();
+                entry.owner_pid = Some(std::process::id());
                 next.recent.insert(0, entry);
             } else {
                 next.recent.insert(
@@ -494,6 +643,7 @@ impl ApiGuardState {
                         model: model.to_string(),
                         attempts: 1,
                         status: "running".to_string(),
+                        owner_pid: Some(std::process::id()),
                     },
                 );
                 next.recent.truncate(MAX_RECENT_LOGS);
@@ -516,6 +666,8 @@ impl ApiGuardState {
                     inner.data.recent.iter().map(|e| e.id.clone()).collect();
                 inner.job_tallies.retain(|k, _| keep.contains(k));
             }
+            // This committed reservation supersedes any pending state for the same job.
+            inner.pending_finishes.remove(&entry_id);
             let tally = inner.job_tallies.entry(entry_id.clone()).or_default();
             tally.dispatched = tally.dispatched.saturating_add(1);
 
@@ -532,28 +684,24 @@ impl ApiGuardState {
         entry_id: &str,
         outcome: AttemptOutcome,
     ) {
-        let snapshot = {
-            let mut inner = self.sync_loaded(app, &local_day_key());
-            let status = {
-                let tally = inner.job_tallies.entry(entry_id.to_string()).or_default();
-                match outcome {
-                    AttemptOutcome::Completed => {
-                        tally.completed = tally.completed.saturating_add(1)
-                    }
-                    AttemptOutcome::Failed => tally.failed = tally.failed.saturating_add(1),
-                    AttemptOutcome::Cancelled => {
-                        tally.cancelled = tally.cancelled.saturating_add(1)
-                    }
-                }
-                tally.status().to_string()
-            };
-            if let Some(entry) = inner.data.recent.iter_mut().find(|e| e.id == entry_id) {
-                entry.status = status;
-                let _ = save_data(inner.root.as_deref(), &inner.data);
+        // Record the outcome before any fallible filesystem work. Retrying a
+        // write must never repeat an increment or change the daily counter.
+        {
+            let mut inner = self.inner.lock().unwrap();
+            let tally = inner.job_tallies.entry(entry_id.to_string()).or_default();
+            match outcome {
+                AttemptOutcome::Completed => tally.completed = tally.completed.saturating_add(1),
+                AttemptOutcome::Failed => tally.failed = tally.failed.saturating_add(1),
+                AttemptOutcome::Cancelled => tally.cancelled = tally.cancelled.saturating_add(1),
             }
-            inner.data.snapshot()
-        };
-        emit_update(app, &snapshot);
+            if !tally.in_flight() {
+                let status = tally.status();
+                inner.pending_finishes.insert(entry_id.to_owned(), status);
+            }
+        }
+        if let Ok(snapshot) = self.status(app) {
+            emit_update(app, &snapshot);
+        }
     }
 }
 
@@ -608,6 +756,13 @@ fn corrupted_error() -> CmdError {
     )
 }
 
+fn stop_storage_error() -> CmdError {
+    CmdError::new(
+        "io",
+        "이 세션에서 긴급 중지가 유지되고 있으나 설정 파일 저장에 실패했습니다.",
+    )
+}
+
 fn storage_error() -> CmdError {
     CmdError::new(
         "io",
@@ -644,7 +799,7 @@ fn reload_from_disk(inner: &mut GuardInner, today: &str) {
     let Some(root) = inner.root.as_deref() else {
         if !was_loaded {
             inner.data = PersistedGuard::fresh(today.to_string());
-        } else if inner.data.day_key != today {
+        } else if inner.data.day_key.as_str() < today {
             inner.data.day_key = today.to_string();
             inner.data.used_today = 0;
             inner.active_batches.clear();
@@ -659,7 +814,7 @@ fn reload_from_disk(inner: &mut GuardInner, today: &str) {
             inner.corrupted = false;
             if !was_loaded {
                 inner.data = PersistedGuard::fresh(today.to_string());
-            } else if inner.data.day_key != today {
+            } else if inner.data.day_key.as_str() < today {
                 inner.data.day_key = today.to_string();
                 inner.data.used_today = 0;
                 inner.active_batches.clear();
@@ -686,20 +841,14 @@ fn reload_from_disk(inner: &mut GuardInner, today: &str) {
     match serde_json::from_slice::<PersistedGuard>(&raw) {
         Ok(mut parsed) => {
             let active_ids = inner.active_job_ids();
-            let rolled_over = parsed.day_key != today;
-            let had_stale_running = parsed
-                .recent
-                .iter()
-                .any(|e| e.status == "running" && !active_ids.contains(&e.id));
-            // Keep an in-process emergency stop latched even if an earlier disk
-            // write had failed before another process updated the file.
-            if was_loaded && inner.data.emergency_stopped && inner.corrupted {
-                parsed.emergency_stopped = true;
-            }
+            let rolled_over = parsed.day_key.as_str() < today;
+            let before = parsed.recent.clone();
             parsed.sanitize(today, &active_ids);
+            let had_stale_running = parsed.recent != before;
             inner.corrupted = false;
+            let changed_day = inner.data.day_key != parsed.day_key;
             inner.data = parsed;
-            if rolled_over {
+            if rolled_over || changed_day {
                 inner.active_batches.clear();
                 inner.rejected_batches.clear();
             }
@@ -831,6 +980,210 @@ mod tests {
     }
 
     #[test]
+    fn consent_is_checked_before_counting() {
+        let dir = temp_root();
+        let guard = ApiGuardState::for_test(dir.clone());
+        guard.set_daily_limit(None, None).unwrap();
+        assert_eq!(
+            attempt(&guard, None).unwrap_err().code(),
+            "api_consent_required"
+        );
+        let status = guard.status(None).unwrap();
+        assert_eq!(status.used_today, 0);
+        assert!(status.recent.is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn attempt(guard: &ApiGuardState, batch: Option<&str>) -> CmdResult<String> {
+        guard.reserve_attempt_at(
+            None,
+            Provider::OpenAi,
+            "m",
+            None,
+            batch,
+            batch.map(|_| 2),
+            &local_day_key(),
+            100,
+        )
+    }
+
+    fn seeded_guard(dir: &Path, used: u32) -> ApiGuardState {
+        let mut state = PersistedGuard::fresh(local_day_key());
+        state.consent_accepted = true;
+        state.used_today = used;
+        save_data(Some(dir), &state).unwrap();
+        ApiGuardState::for_test(dir.to_path_buf())
+    }
+
+    #[test]
+    fn other_instance_preserves_running_and_consumes_last_batch_slot() {
+        let dir = temp_root();
+        let a = seeded_guard(&dir, 198);
+        let b = ApiGuardState::for_test(dir.clone());
+        attempt(&a, Some("two")).unwrap();
+        assert_eq!(b.status(None).unwrap().recent[0].status, "running");
+        attempt(&b, None).unwrap();
+        assert_eq!(
+            attempt(&a, Some("two")).unwrap_err().code(),
+            "daily_limit_reached"
+        );
+        assert_eq!(a.status(None).unwrap().used_today, 200);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn clock_rollback_does_not_reset_the_allowance() {
+        let dir = temp_root();
+        let guard = seeded_guard(&dir, 200);
+        let before = guard.status_at(None, "2000-01-01").unwrap();
+        assert_eq!(before.used_today, 200);
+        assert_eq!(
+            attempt(&guard, None).unwrap_err().code(),
+            "daily_limit_reached"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn lock_allows_overlapping_writer_handles_during_creation() {
+        let dir = temp_root();
+        let path = dir.join("api_guard.lock");
+        let creator = fs::File::create_new(&path).unwrap();
+        let lock = lock_storage(&dir).unwrap();
+        let contender = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&path)
+            .unwrap();
+        assert!(matches!(
+            contender.try_lock(),
+            Err(fs::TryLockError::WouldBlock)
+        ));
+        drop(lock);
+        contender.try_lock().unwrap();
+        drop(contender);
+        drop(creator);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn lock_rejects_a_directory() {
+        let dir = temp_root();
+        fs::create_dir(dir.join("api_guard.lock")).unwrap();
+        assert!(lock_storage(&dir).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn concurrent_instances_cannot_both_spend_last_slot() {
+        let dir = temp_root();
+        let a = seeded_guard(&dir, 199);
+        let b = ApiGuardState::for_test(dir.clone());
+        let barrier = std::sync::Barrier::new(2);
+        let results = std::thread::scope(|scope| {
+            let worker = |g: &ApiGuardState| {
+                barrier.wait();
+                attempt(g, None)
+            };
+            let first = scope.spawn(move || worker(&a));
+            let second = worker(&b);
+            [first.join().unwrap(), second]
+        });
+        assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
+        assert_eq!(
+            results.into_iter().find_map(Result::err).unwrap().code(),
+            "daily_limit_reached"
+        );
+        assert_eq!(b.status(None).unwrap().used_today, 200);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn completion_survives_failed_replace_and_preserves_batch_tally() {
+        let dir = temp_root();
+        let guard = seeded_guard(&dir, 0);
+        let id = attempt(&guard, Some("pair")).unwrap();
+        attempt(&guard, Some("pair")).unwrap();
+        guard.finish_attempt(None, &id, AttemptOutcome::Completed);
+        let file = open_checked(&state_path(&dir), false).unwrap();
+        guard.finish_attempt(None, &id, AttemptOutcome::Failed);
+        assert_eq!(guard.status(None).unwrap().recent[0].status, "partial");
+        assert_eq!(guard.inner.lock().unwrap().pending_finishes.len(), 1);
+        drop(file);
+        guard.status(None).unwrap();
+        let saved = ApiGuardState::for_test(dir.clone()).status(None).unwrap();
+        assert_eq!(saved.recent[0].status, "partial");
+        assert_eq!(saved.recent[0].attempts, 2);
+        assert_eq!(saved.used_today, 2);
+        assert!(guard.inner.lock().unwrap().pending_finishes.is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn completion_survives_storage_lock_timeout() {
+        let dir = temp_root();
+        let guard = seeded_guard(&dir, 0);
+        let id = attempt(&guard, None).unwrap();
+        let lock = lock_storage(&dir).unwrap();
+        guard.finish_attempt(None, &id, AttemptOutcome::Cancelled);
+        assert_eq!(guard.inner.lock().unwrap().pending_finishes.len(), 1);
+        drop(lock);
+        let status = guard.status(None).unwrap();
+        assert_eq!(status.recent[0].status, "cancelled");
+        assert_eq!(status.recent[0].attempts, 1);
+        assert_eq!(status.used_today, 1);
+        assert_eq!(
+            ApiGuardState::for_test(dir.clone())
+                .status(None)
+                .unwrap()
+                .recent[0]
+                .status,
+            "cancelled"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn pending_completion_does_not_modify_another_owner() {
+        let dir = temp_root();
+        let guard = seeded_guard(&dir, 0);
+        let id = attempt(&guard, None).unwrap();
+        let mut inner = guard.inner.lock().unwrap();
+        inner.pending_finishes.insert(id, "failed");
+        inner.data.recent[0].owner_pid = Some(std::process::id().wrapping_add(1));
+        inner.retry_finishes();
+        assert_eq!(inner.data.recent[0].status, "running");
+        drop(inner);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn failed_stop_survives_reload_of_valid_unstopped_file() {
+        let dir = temp_root();
+        let guard = seeded_guard(&dir, 0);
+        // Deny replacement but allow the old document to be read.
+        let file = open_checked(&state_path(&dir), false).unwrap();
+        let state = ApiState::default();
+        let active = state.start(Provider::OpenAi, "test-stop").unwrap();
+        assert!(guard.set_emergency_stop(None, Some(&state), true).is_err());
+        assert!(active.cancel.check().is_err());
+        assert!(guard.status(None).unwrap().emergency_stopped);
+        assert!(guard.set_emergency_stop(None, None, false).is_err());
+        drop(file);
+        assert!(guard.status(None).unwrap().emergency_stopped);
+        assert_eq!(
+            attempt(&guard, None).unwrap_err().code(),
+            "api_emergency_stopped"
+        );
+        guard.set_emergency_stop(None, None, false).unwrap();
+        attempt(&guard, None).unwrap();
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn enforces_daily_limit_and_persists_across_restarts() {
         let dir = temp_root();
         let today = local_day_key();
@@ -907,7 +1260,7 @@ mod tests {
         let dir = temp_root();
         let today = local_day_key();
         let guard = ApiGuardState::for_test(dir.clone());
-        guard.set_daily_limit(None, Some(5)).unwrap();
+        guard.accept_consent(None, Some(5)).unwrap();
         guard
             .reserve_attempt_at(
                 None,
@@ -1016,7 +1369,7 @@ mod tests {
         let api_state = ApiState::default();
         let active = api_state.start(Provider::OpenAi, "inflight-1").unwrap();
 
-        instance_a.set_daily_limit(None, None).unwrap();
+        instance_a.accept_consent(None, None).unwrap();
         let st = instance_a
             .set_emergency_stop(None, Some(&api_state), true)
             .unwrap();
@@ -1040,6 +1393,8 @@ mod tests {
 
         // Turning off emergency stop re-enables requests.
         instance_b.set_emergency_stop(None, None, false).unwrap();
+        assert!(instance_a.status(None).unwrap().emergency_stopped);
+        instance_a.set_emergency_stop(None, None, false).unwrap();
         assert!(instance_a
             .reserve_attempt_at(
                 None,
@@ -1086,7 +1441,7 @@ mod tests {
         );
 
         // Saving a valid setting recovers cleanly.
-        guard.set_daily_limit(None, Some(100)).unwrap();
+        guard.accept_consent(None, Some(100)).unwrap();
         let st = guard.status_at(None, &today).unwrap();
         assert_eq!(st.daily_limit, Some(100));
 
@@ -1103,6 +1458,10 @@ mod tests {
                 1200,
             )
             .unwrap();
+        let mut legacy: PersistedGuard =
+            serde_json::from_slice(&fs::read(state_path(&dir)).unwrap()).unwrap();
+        legacy.recent[0].owner_pid = None;
+        save_data(Some(&dir), &legacy).unwrap();
         let restarted = ApiGuardState::for_test(dir.clone());
         let after = restarted.status_at(None, &today).unwrap();
         assert_eq!(after.recent[0].status, "cancelled");
@@ -1145,7 +1504,7 @@ mod tests {
         assert!(guard
             .set_daily_limit(None, Some(MAX_DAILY_LIMIT + 1))
             .is_err());
-        guard.set_daily_limit(None, None).unwrap();
+        guard.accept_consent(None, None).unwrap();
 
         for i in 0..25u64 {
             let id = guard

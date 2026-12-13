@@ -7,8 +7,21 @@ pub const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_TOTAL_BYTES: usize = 128 * 1024 * 1024;
 static SLOTS: Semaphore = Semaphore::const_new(4);
 
+static STATUS_SLOTS: Semaphore = Semaphore::const_new(2);
+static FILE_SLOTS: Semaphore = Semaphore::const_new(1);
+
+pub fn status_permit() -> CmdResult<SemaphorePermit<'static>> {
+    acquire(&STATUS_SLOTS)
+}
+pub fn file_permit() -> CmdResult<SemaphorePermit<'static>> {
+    acquire(&FILE_SLOTS)
+}
 pub fn permit() -> CmdResult<SemaphorePermit<'static>> {
-    SLOTS
+    acquire(&SLOTS)
+}
+
+fn acquire(slots: &'static Semaphore) -> CmdResult<SemaphorePermit<'static>> {
+    slots
         .try_acquire()
         .map_err(|_| CmdError::new("busy", "다른 작업이 완료된 후 다시 시도하세요."))
 }
@@ -131,6 +144,14 @@ pub async fn stderr_tail(mut stream: impl tokio::io::AsyncRead + Unpin) -> std::
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn status_and_save_do_not_use_generation_slots() {
+        let _runs: Vec<_> = (0..4).map(|_| permit().unwrap()).collect();
+        assert!(permit().is_err());
+        let _status = status_permit().unwrap();
+        let _save = file_permit().unwrap();
+    }
 
     #[test]
     fn validates_signatures_and_count() {

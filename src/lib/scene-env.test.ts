@@ -40,6 +40,29 @@ describe("scene environments", () => {
       if (env.weather.length) expect(copy.weather[0]).not.toBe(env.weather[0]);
     }
   });
+  it("rejects duplicate or excessive effects in strict data and bounds legacy recovery", () => {
+    const env = fromPreset("blue-hour");
+    const light = env.lights[0];
+    const weather = fromPreset("winter-snow").weather[0];
+    const duplicate = { ...env, lights: Array(64).fill(light) };
+    expect(SceneEnvironmentSchema.safeParse(duplicate).success).toBe(false);
+    expect(SceneEnvironmentSchema.safeParse({ ...env, lights: [light, light] }).success).toBe(
+      false,
+    );
+    expect(SceneEnvironmentSchema.safeParse({ ...env, weather: [weather, weather] }).success).toBe(
+      false,
+    );
+    expect(normalizeSceneEnvironment(duplicate).lights).toEqual([light]);
+    const many = {
+      ...env,
+      lights: Array.from({ length: 13 }, (_, i) => ({ ...light, id: String(i) })),
+      weather: Array.from({ length: 9 }, (_, i) => ({ ...weather, id: String(i) })),
+    };
+    expect(SceneEnvironmentSchema.safeParse(many).success).toBe(false);
+    expect(normalizeSceneEnvironment(many).lights).toHaveLength(12);
+    expect(normalizeSceneEnvironment(many).weather).toHaveLength(8);
+  });
+
   it("ignores disabled effects and unused original-mode sliders, checks every grade", () => {
     const env = fromPreset("original");
     env.lighting.ambient = 0.5;

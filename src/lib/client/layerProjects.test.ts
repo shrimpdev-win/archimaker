@@ -13,6 +13,8 @@ import {
 import {
   deleteLayerProject,
   getLayerProject,
+  LayerProjectConflictError,
+  layerEditCheckpoint,
   listLayerProjects,
   onLayerProjectsChange,
   type SaveLayerProjectInput,
@@ -20,7 +22,10 @@ import {
 } from "@/lib/client/layerProjects";
 import { DEFAULT_ARCH_LAYER_PLAN } from "@/lib/layers";
 import {
+  BUILTIN_ENV_PRESETS,
   DEFAULT_SCENE_ENV,
+  MAX_ENV_LIGHTS,
+  MAX_ENV_WEATHER,
   normalizeSceneEnvironment,
   summarizeSceneEnvironment,
 } from "@/lib/scene-env";
@@ -186,6 +191,61 @@ describe("layer projects", () => {
     const fresh = await saveLayerProject(updated);
     expect(fresh.id).not.toBe(a.id);
     expect(fresh.createdAt).toBe(30);
+  });
+
+  it("rejects a stale second editor even when both saves share a clock tick", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(100);
+    const first = await saveLayerProject(input());
+    const draft = { ...first, expectedUpdatedAt: first.updatedAt };
+    const a = await saveLayerProject({ ...draft, title: "A" });
+    expect(a.updatedAt).toBeGreaterThan(first.updatedAt);
+    const b = saveLayerProject({ ...draft, title: "B" });
+    await expect(b).rejects.toBeInstanceOf(LayerProjectConflictError);
+    await expect(b).rejects.toMatchObject({
+      code: "layer_project_conflict",
+      latest: { title: "A", updatedAt: a.updatedAt },
+    });
+    expect((await getLayerProject(first.id))?.title).toBe("A");
+    expect(await listLayerProjects()).toMatchObject([{ title: "A", updatedAt: a.updatedAt }]);
+  });
+
+  it("rejects edits beyond the saved effect limits instead of truncating the checkpoint", async () => {
+    const draft = input();
+    const light = BUILTIN_ENV_PRESETS.find((p) => p.id === "blue-hour")!.env.lights[0];
+    const rain = BUILTIN_ENV_PRESETS.find((p) => p.id === "rainy-overcast")!.env.weather[0];
+    const lights = Array.from({ length: MAX_ENV_LIGHTS }, (_, i) => ({ ...light, id: String(i) }));
+    const weather = Array.from({ length: MAX_ENV_WEATHER }, (_, i) => ({ ...rain, id: String(i) }));
+    const saved = await saveLayerProject({ ...draft, env: { ...draft.env, lights, weather } });
+    expect(layerEditCheckpoint.parse(saved).env).toEqual(saved.env);
+    for (const edit of [
+      { weather: [...weather, { ...rain, id: "extra" }] },
+      { lights: [...lights, { ...light, id: "extra" }] },
+      { weather: [weather[0], weather[0]] },
+      { lights: [lights[0], lights[0]] },
+    ]) {
+      const result = layerEditCheckpoint.safeParse({ ...saved, env: { ...saved.env, ...edit } });
+      expect(result.success).toBe(false);
+    }
+  });
+
+  it("does not silently truncate new effects or overwrite an intact project", async () => {
+    const saved = await saveLayerProject(input());
+    const weather = {
+      id: "rain",
+      kind: "rain",
+      intensity: 0.5,
+      size: 1,
+      wind: 0,
+      depth: "front",
+      enabled: true,
+    } as const;
+    await expect(
+      saveLayerProject({ ...saved, env: { ...saved.env, weather: Array(9).fill(weather) } }),
+    ).rejects.toThrow("환경 효과 개수");
+    await expect(
+      saveLayerProject({ ...saved, env: { ...saved.env, weather: [weather, weather] } }),
+    ).rejects.toThrow("올바르지");
+    expect((await getLayerProject(saved.id))?.env.weather).toEqual([]);
   });
 
   it("normalizes partial environments, rejects invalid layers and skips corrupt cards", async () => {

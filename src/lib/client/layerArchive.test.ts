@@ -90,6 +90,29 @@ describe("layer archives", () => {
     expect(parsed.plan).toEqual([]);
   });
 
+  it("refuses duplicate and excessive lighting before preview generation", async () => {
+    const raw = JSON.parse(await (await serializeLayerProjectArchive(project)).text());
+    const preview = vi.fn(async () => plane);
+    for (const count of [2, 64]) {
+      raw.env.lights = Array(count).fill(project.env.lights[0]);
+      await expect(parseLayerProjectArchive(JSON.stringify(raw), preview)).rejects.toThrow();
+    }
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("checks the final UTF-8 archive size including metadata", async () => {
+    const size = vi.spyOn(Blob.prototype, "size", "get");
+    const original = Object.getOwnPropertyDescriptor(Blob.prototype, "type")!.get!;
+    size.mockImplementation(function (this: Blob) {
+      return original.call(this) === "application/json" ? 384 * 1024 * 1024 + 1 : 1;
+    });
+    try {
+      await expect(serializeLayerProjectArchive(project)).rejects.toThrow("384 MiB");
+    } finally {
+      size.mockRestore();
+    }
+  });
+
   it("rejects malformed files, unsupported versions, invalid settings and broken images before rendering", async () => {
     const raw = JSON.parse(await (await serializeLayerProjectArchive(project)).text());
     const preview = vi.fn(async () => plane);

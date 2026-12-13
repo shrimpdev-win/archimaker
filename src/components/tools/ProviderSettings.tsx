@@ -176,6 +176,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
     providers,
     apiKeys,
     apiKeysError,
+    settingsWarning,
     apiKeysLoading,
     refreshApiKeys,
     applyApiKeys,
@@ -190,8 +191,9 @@ export function ApiSettings({ id }: { id: ProviderId }) {
   const [pending, setPending] = useState<"save" | "delete" | "test" | "consent" | null>(null);
   const [feedback, setFeedback] = useState("");
   const [consentIntent, setConsentIntent] = useState<
-    { kind: "save"; apiKey: string } | { kind: "mode" } | null
+    { kind: "save"; apiKey: string } | { kind: "mode"; mode: ConnectionMode } | null
   >(null);
+  const unreadable = openai ? apiKeys?.openaiError : apiKeys?.geminiError;
   const configured = openai ? apiKeys?.openaiConfigured : apiKeys?.geminiConfigured;
   const view = providers.find((p) => p.id === id);
   const cliAlsoReady = view?.cliState === "cli_ready" || view?.cliState === "unsupported_image";
@@ -270,8 +272,8 @@ export function ApiSettings({ id }: { id: ProviderId }) {
     }
   };
   const onModeChange = (next: ConnectionMode) => {
-    if (next === "api_key" && configured && (guardPending || needsConsent)) {
-      if (!guardPending) setConsentIntent({ kind: "mode" });
+    if (next !== "cli" && configured && (guardPending || needsConsent)) {
+      if (!guardPending) setConsentIntent({ kind: "mode", mode: next });
       return;
     }
     update({ [modeField]: next });
@@ -288,7 +290,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
       if (intent.kind === "save") {
         await saveKeyNow(intent.apiKey);
       } else {
-        update({ [modeField]: "api_key" });
+        update({ [modeField]: intent.mode });
       }
     } catch {
       setConsentIntent(null);
@@ -319,6 +321,23 @@ export function ApiSettings({ id }: { id: ProviderId }) {
               </option>
             ))}
           </select>
+          {settingsWarning && (
+            <p className="hint" role="status">
+              {tr(
+                "설정을 읽지 못해 유료 API 자동 연결을 보류했습니다. 설정에서 연결 방식을 다시 확인하세요.",
+              )}
+            </p>
+          )}
+          {configured && settings[modeField] !== "cli" && needsConsent && (
+            <button
+              className="btn-secondary btn-sm"
+              type="button"
+              disabled={guardPending || !!pending}
+              onClick={() => onModeChange(settings[modeField])}
+            >
+              {tr("동의 설정 열기")}
+            </button>
+          )}
           {settings[modeField] === "auto" && configured && cliAlsoReady && (
             <p className="hint">
               {tr(
@@ -340,7 +359,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
               ? tr("데스크톱 앱에서 설정")
               : apiKeysLoading
                 ? tr("키 확인 중")
-                : apiKeysError
+                : apiKeysError || unreadable
                   ? tr("키 확인 실패")
                   : configured
                     ? tr("저장됨{0}", masked)
@@ -349,7 +368,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
           <OfficialLink target={openai ? "openai_api_keys" : "gemini_api_keys"}>
             {tr("공식 API 키 발급 페이지")}
           </OfficialLink>
-          {apiKeysError && (
+          {(apiKeysError || unreadable) && (
             <button
               className="btn-secondary btn-sm"
               type="button"
@@ -399,7 +418,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
           <button
             type="button"
             className="btn-ghost btn-sm"
-            disabled={!desktop || !configured || !!pending}
+            disabled={!desktop || (!configured && !unreadable) || !!pending}
             onClick={() => void perform("delete")}
           >
             {tr("삭제")}
@@ -424,7 +443,7 @@ export function ApiSettings({ id }: { id: ProviderId }) {
       <ApiConsentDialog
         open={consentIntent !== null}
         providerName={name}
-        initialLimit={apiGuard?.dailyLimit ?? 200}
+        initialLimit={apiGuard?.dailyLimit}
         confirmLabel={consentIntent?.kind === "mode" ? tr("동의하고 활성화") : tr("동의하고 저장")}
         busy={pending === "consent"}
         onCancel={() => setConsentIntent(null)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icons } from "@/components/Icon";
 import { useTranslate } from "@/components/shell/language";
 import { useToast } from "@/components/shell/Toast";
@@ -19,6 +19,17 @@ export function useReferences(max: number, fromId: string | null = null) {
   const mounted = useRef(true);
   const [pendingFiles, setPendingFiles] = useState(0);
   const reserved = useRef(0);
+  const generation = useRef(0);
+  const clearManual = useCallback(() => {
+    generation.current++;
+    const count = latest.current.length;
+    for (const image of latest.current) releaseSource(image);
+    latest.current = [];
+    reserved.current = 0;
+    setPendingFiles(0);
+    setManual([]);
+    return count;
+  }, []);
   const [galleryImage, setGalleryImage] = useOwnedImage();
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const galleryPending = Boolean(fromId && loadedId !== fromId);
@@ -71,6 +82,8 @@ export function useReferences(max: number, fromId: string | null = null) {
     const room =
       max - latest.current.length - (galleryRef || galleryPending ? 1 : 0) - reserved.current;
     if (room <= 0) return toast.info(tr("참조 이미지는 최대 {0}장입니다.", max));
+    const mine = generation.current;
+    const active = () => mounted.current && generation.current === mine;
     const selected = files.slice(0, room);
     reserved.current += selected.length;
     setPendingFiles(reserved.current);
@@ -78,25 +91,27 @@ export function useReferences(max: number, fromId: string | null = null) {
     // the normalized preview, particularly when several drawings are picked.
     try {
       for (const file of selected) {
-        if (!mounted.current) return;
+        if (!active()) return;
         try {
           const img = await loadSource(file, REF_EDGE);
-          if (!mounted.current) {
+          if (!active()) {
             releaseSource(img);
             return;
           }
           latest.current = [...latest.current, img];
           setManual(latest.current);
         } catch (err) {
-          if (mounted.current)
+          if (active())
             toast.error(err instanceof Error ? err.message : tr("이미지를 불러오지 못했습니다."));
         }
       }
-      if (mounted.current && files.length > room)
+      if (active() && files.length > room)
         toast.info(tr("참조 이미지는 최대 {0}장입니다. 넘친 이미지는 추가하지 않았습니다.", max));
     } finally {
-      reserved.current -= selected.length;
-      if (mounted.current) setPendingFiles(reserved.current);
+      if (active()) {
+        reserved.current -= selected.length;
+        setPendingFiles(reserved.current);
+      }
     }
   };
 
@@ -112,7 +127,15 @@ export function useReferences(max: number, fromId: string | null = null) {
   };
 
   const blobs = () => Promise.all(refs.slice(0, max).map((r) => encodeSource(r, "image/jpeg")));
-  return { refs, add, remove, blobs, max, pending: pendingFiles + Number(galleryPending) };
+  return {
+    refs,
+    add,
+    remove,
+    clearManual,
+    blobs,
+    max,
+    pending: pendingFiles + Number(galleryPending),
+  };
 }
 
 export function ReferenceImages({

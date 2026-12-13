@@ -5,6 +5,7 @@ mod cli;
 mod codex;
 mod error;
 mod files;
+mod input_store;
 mod job;
 mod keys;
 mod limits;
@@ -19,6 +20,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .manage(input_store::InputStore::default())
         .manage(codex::CodexState::default())
         .manage(agy::AgyState::default())
         .manage(api_providers::ApiState::default())
@@ -32,6 +34,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            input_store::register_input_images,
+            input_store::release_input_images,
             codex::codex_status,
             codex::codex_login,
             codex::codex_models,

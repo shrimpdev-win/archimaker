@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import fs, { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -139,4 +140,43 @@ test("an unreadable lock is still a lock", async () => {
   assert.equal(lock.pid, null);
   assert.equal(lock.alive, false);
   await assert.rejects(run(directory, ["p1-codex-1"]), /no readable owner record/);
+});
+
+test("reads the latest attempts and prerequisites after acquiring the exclusive run lock", async (t) => {
+  const directory = freshDirectory();
+  const doc = await quiet(() => prepare(directory, { fingerprintSource, bundle }));
+  const input = doc.cases.find((c) => c.sourceId);
+  const parent = doc.cases.find((c) => c.id === input.sourceId);
+  const path = join(directory, "evaluation.json");
+  const open = fs.open;
+  let replacement;
+  // Simulate another process completing between a lock probe and wx acquisition.
+  const mocked = t.mock.method(fs, "open", async (file, flags, ...args) => {
+    if (file === join(directory, ".run.lock") && flags === "wx") await writeFile(path, replacement);
+    return open(file, flags, ...args);
+  });
+  syncBuiltinESMExports();
+  try {
+    parent.attempts = [{ status: "completed" }];
+    parent.execution = { outputFile: "latest.png" };
+    replacement = JSON.stringify(doc);
+    await assert.rejects(run(directory, [parent.id]), /already attempted/);
+    assert.equal(await readFile(path, "utf8"), replacement);
+    assert.equal(await readRunLock(directory), null);
+
+    delete parent.execution;
+    replacement = JSON.stringify(doc);
+    await assert.rejects(run(directory, [input.id]), /prerequisite .* is incomplete/);
+    assert.equal(await readFile(path, "utf8"), replacement);
+    assert.equal(await readRunLock(directory), null);
+
+    parent.execution = { outputFile: "latest.png", outputSha256: "outdated" };
+    await writeFile(join(directory, "latest.png"), "changed");
+    replacement = JSON.stringify(doc);
+    await assert.rejects(run(directory, [input.id]), /source image hash does not match/);
+    assert.equal(await readRunLock(directory), null);
+  } finally {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  }
 });

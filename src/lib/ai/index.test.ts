@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  type AiError,
+  AiError,
   blobToInline,
+  DecomposePartialError,
   decomposeLayers,
   describe as describeImage,
   edit,
@@ -29,7 +30,13 @@ describe.each([codexProvider, geminiProvider])("3D control request via $id", (pr
       cameraSpecFromView({ heightM: 35, focalMm: 24, pitchDeg: -30, verticalsCorrected: true }),
     );
 
-    const result = await edit(
+    const initial = {
+      ...settings.DEFAULT_SETTINGS,
+      openaiMode: "cli" as const,
+      geminiMode: "cli" as const,
+    };
+    const get = vi.spyOn(settings, "getSettings").mockReturnValue(initial);
+    const pending = edit(
       {
         mode: "control",
         provider: provider.id,
@@ -44,7 +51,14 @@ describe.each([codexProvider, geminiProvider])("3D control request via $id", (pr
       { image, references: [] },
     );
 
+    get.mockReturnValue({
+      ...settings.DEFAULT_SETTINGS,
+      openaiMode: "api_key",
+      geminiMode: "api_key",
+    });
+    const result = await pending;
     expect(editImage).toHaveBeenCalledExactlyOnceWith({
+      snapshot: expect.objectContaining({ settings: initial }),
       prompt: expect.stringContaining("Camera: drone (30 m)"),
       image: { mimeType: "image/png", data: imageData },
       guide: undefined,
@@ -307,6 +321,81 @@ describe("architectural layer planning and extraction", () => {
     expect(out.partialWarnings[0]).toContain("조경·수목");
     expect(progress).toHaveBeenLastCalledWith(expect.objectContaining({ done: 4, total: 4 }));
   });
+  it("asks before switching to per-layer calls and honours a decline", async () => {
+    vi.spyOn(geminiProvider, "canDecompose").mockResolvedValue(true);
+    vi.spyOn(geminiProvider, "decomposeImage").mockResolvedValue({
+      images: [image],
+      model: "NB3",
+      nativeMultiLayer: false,
+    });
+    const extract = vi.spyOn(geminiProvider, "extractLayerImage");
+    const confirm = vi.fn().mockResolvedValue(false);
+    await expect(
+      decomposeLayers(params, input, undefined, undefined, { onConfirmIndividual: confirm }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(layers.length);
+    expect(extract).not.toHaveBeenCalled();
+  });
+
+  it("returns the background and the successful sibling of a fatal request", async () => {
+    vi.spyOn(geminiProvider, "canDecompose").mockResolvedValue(false);
+    vi.spyOn(geminiProvider, "extractLayerImage")
+      .mockResolvedValueOnce(extracted)
+      .mockRejectedValueOnce(new AiError("api_consent_required", "consent"))
+      .mockResolvedValue(extracted);
+    const work = decomposeLayers(params, input);
+    await expect(work).rejects.toBeInstanceOf(DecomposePartialError);
+    await expect(work).rejects.toBeInstanceOf(AiError);
+    await expect(work).rejects.toMatchObject({
+      code: "api_consent_required",
+      partialLayers: [{ id: layers[0].id }, { id: layers[2].id }],
+      partialWarnings: [],
+    });
+  });
+
+  it.each([0, 1])(
+    "preserves successful siblings on native cancellation at position %i",
+    async (position) => {
+      const ctrl = new AbortController();
+      vi.spyOn(geminiProvider, "canDecompose").mockResolvedValue(false);
+      const extract = vi
+        .spyOn(geminiProvider, "extractLayerImage")
+        .mockResolvedValueOnce(extracted);
+      if (position === 1) extract.mockResolvedValueOnce(extracted);
+      extract
+        .mockRejectedValueOnce(
+          position === 0
+            ? new DOMException("native", "AbortError")
+            : new AiError("aborted", "native"),
+        )
+        .mockResolvedValue(extracted);
+      const work = decomposeLayers(params, input, undefined, ctrl.signal);
+      await expect(work).rejects.toBeInstanceOf(DecomposePartialError);
+      await expect(work).rejects.toMatchObject({
+        code: "aborted",
+        partialLayers: [{ id: layers[0].id }, { id: layers[2 - position].id }],
+        partialWarnings: [],
+      });
+      expect(ctrl.signal.aborted).toBe(false);
+      expect(extract).toHaveBeenCalledTimes(3);
+    },
+  );
+
+  it("does not publish partial results on caller cancellation during a pair", async () => {
+    const ctrl = new AbortController();
+    vi.spyOn(geminiProvider, "canDecompose").mockResolvedValue(false);
+    vi.spyOn(geminiProvider, "extractLayerImage")
+      .mockResolvedValueOnce(extracted)
+      .mockResolvedValueOnce(extracted)
+      .mockImplementationOnce(async () => {
+        ctrl.abort();
+        throw new DOMException("caller", "AbortError");
+      });
+    const work = decomposeLayers(params, input, undefined, ctrl.signal);
+    await expect(work).rejects.toMatchObject({ name: "AbortError" });
+    await expect(work).rejects.not.toBeInstanceOf(DecomposePartialError);
+  });
+
   it("stops before billing the next batch if the connection changes", async () => {
     const get = vi
       .spyOn(settings, "getSettings")

@@ -31,6 +31,8 @@ import {
   type EnvironmentPreset,
   formatTimeMinutes,
   type LightKind,
+  MAX_ENV_LIGHTS,
+  MAX_ENV_WEATHER,
   type SceneEnvironment,
   type SceneLight,
   timePeriodLabel,
@@ -340,6 +342,7 @@ function Weather({ env, onChange }: EnvProps) {
   const update = (item: WeatherEffect, patch: Partial<WeatherEffect>) =>
     onChange({ ...env, weather: env.weather.map((w) => (w === item ? { ...w, ...patch } : w)) });
   const add = (kind: WeatherKind) => {
+    if (env.weather.length >= MAX_ENV_WEATHER) return;
     const depth =
       DEPTHS.find((d) => !env.weather.some((w) => w.kind === kind && w.depth === d.id))?.id ??
       "front";
@@ -367,6 +370,7 @@ function Weather({ env, onChange }: EnvProps) {
             type="button"
             className="chip sm"
             aria-label={tr("{0} 추가", tr(WEATHER[kind]))}
+            disabled={env.weather.length >= MAX_ENV_WEATHER}
             onClick={() => add(kind)}
           >
             <Icons.Plus size={12} />
@@ -560,6 +564,7 @@ export function SceneEnvPanel({
           <button
             type="button"
             className="btn-secondary btn-sm"
+            disabled={!placing && lights.length >= MAX_ENV_LIGHTS}
             aria-pressed={placing}
             onClick={() => setPlacing(!placing)}
           >

@@ -996,7 +996,7 @@
   "개 ·": [" layers ·", "个 ·", "枚・"],
   "개 사용 가능": ["available", "个可用", "個利用可能"],
   "개 선택": [" selected", "个已选", "件選択"],
-  "개까지 찾습니다. 더 있다면 &lsquo;왼쪽 사람&rsquo;처럼 범위를 좁혀 다시 찾으세요.": [
+  "개까지 찾습니다. 더 있다면 ‘왼쪽 사람’처럼 범위를 좁혀 다시 찾으세요.": [
     "regions at most. To find more, narrow your search, e.g. “person on the left”.",
     "个区域。如需查找更多，请缩小范围后重试，如“左边的人”。",
     "個まで検索できます。さらに探すには「左の人」など範囲を絞って再検索してください。"
@@ -4795,5 +4795,96 @@
     "Invalid blur range.",
     "模糊范围无效。",
     "ぼかし範囲が正しくありません。"
+  ],
+  "직접 API 키를 처음 사용하기 전에 과금 안내에 동의해야 합니다.": [
+    "Accept the billing notice before using a direct API key for the first time.",
+    "首次使用直接 API 密钥前，请先同意计费说明。",
+    "直接 API キーを初めて使用する前に、課金案内への同意が必要です。"
+  ],
+  "직접 API 사용 전 최초 과금 동의가 필요합니다.": [
+    "Initial billing consent is required before using direct API calls.",
+    "使用直接 API 前需要完成首次计费同意。",
+    "直接 API の使用前に初回課金同意が必要です。"
+  ],
+  "동의 설정 열기": ["Open consent settings", "打开同意设置", "同意設定を開く"],
+  "{0} · {1}~{2}회 요청": [
+    "{0} · {1}–{2} requests",
+    "{0} · {1}–{2} 次请求",
+    "{0} · {1}〜{2} 回リクエスト"
+  ],
+  "최대 {0}회까지 요청될 수 있어 오늘 잔여 한도({1}회)를 넘길 수 있습니다.": [
+    "Up to {0} requests may run, which can exceed today's remaining limit ({1}).",
+    "最多可能发起 {0} 次请求，可能会超出今日剩余额度（{1} 次）。",
+    "最大 {0} 回リクエストされる可能性があり、本日の残り上限（{1} 回）を超える場合があります。"
+  ],
+  "이 세션에서 긴급 중지가 유지되고 있으나 설정 파일 저장에 실패했습니다.": [
+    "Emergency stop remains active for this session, but saving the settings file failed.",
+    "本会话仍保持紧急停止状态，但保存设置文件失败。",
+    "このセッションでは緊急停止を維持していますが、設定ファイルの保存に失敗しました。"
+  ],
+  "설정을 읽지 못해 유료 API 자동 연결을 보류했습니다. 설정에서 연결 방식을 다시 확인하세요.": [
+    "Settings could not be read, so automatic paid API routing was paused. Check your connection mode in Settings.",
+    "无法读取设置，已暂停自动切换到付费 API。请在设置中重新确认连接方式。",
+    "設定を読み込めなかったため、有料 API への自動接続を保留しました。設定で接続方式を再確認してください。"
+  ],
+  "단일 이미지가 반환되어 개별 분리에 {0}회 추가 요청이 필요합니다. 계속할까요?": [
+    "A single image was returned, requiring {0} additional requests for individual extraction. Continue?",
+    "仅返回了单张图像，逐层分离还需要 {0} 次额外请求。是否继续？",
+    "1 枚の画像のみ返されたため、個別分離に {0} 回の追加リクエストが必要です。続行しますか？"
+  ],
+  "다른 창에서 이 레이어 프로젝트가 먼저 수정되었습니다. 새 사본으로 저장하거나 다시 불러오세요.": [
+    "This layer project was modified in another window. Save as a new copy or reload it.",
+    "此图层项目已在另一个窗口中被修改。请另存为副本或重新加载。",
+    "別のウィンドウでこのレイヤープロジェクトが先に変更されました。新しいコピーとして保存するか再読み込みしてください。"
+  ],
+  "저장되지 않은 변경 사항이나 작업 결과가 있습니다. 지금 닫으면 유실될 수 있습니다.": [
+    "You have unsaved changes or results. Closing now may lose them.",
+    "仍有未保存的更改或结果。现在关闭可能会导致数据丢失。",
+    "未保存の変更または結果があります。今閉じると失われる可能性があります。"
+  ],
+  "3D 장면을 떠나면 현재 배치한 객체와 시점이 초기화됩니다. 이동할까요?": [
+    "Leaving the 3D scene will reset placed objects and camera view. Continue?",
+    "离开 3D 场景后，当前放置的对象和视角将被重置。是否继续？",
+    "3D シーンを離れると、配置したオブジェクトと視点がリセットされます。移動しますか？"
+  ],
+  "이전 작업의 수동 참조 이미지 {0}장을 보류했습니다.": [
+    "Held {0} manual reference image(s) from the previous task.",
+    "已暂存上一次任务的 {0} 张手动参考图像。",
+    "前の作業の手動参照画像 {0} 枚を保留しました。"
+  ],
+  "환경 효과 개수가 허용 한도를 초과했습니다.": [
+    "The number of environment effects exceeds the allowed limit.",
+    "环境效果数量超出了允许上限。",
+    "環境エフェクトの数が許容上限を超えています。"
+  ],
+  "PSD 레이어 좌표가 허용 범위를 벗어났습니다.": [
+    "PSD layer coordinates are outside the supported range.",
+    "PSD 图层坐标超出了支持范围。",
+    "PSD レイヤー座標が許容範囲を超えています。"
+  ],
+  "백업 용량이 안전 한도를 초과해 분할 저장이 필요합니다.": [
+    "Backup size exceeds the safe limit and requires split export.",
+    "备份体积超出安全上限，需要拆分导出。",
+    "バックアップ容量が安全上限を超えているため分割保存が必要です。"
+  ],
+  "모델의 인스턴스·반복 정점 수가 허용 한도를 초과했습니다.": [
+    "Total instanced/repeated vertex count exceeds the allowed limit.",
+    "模型的实例化/重复顶点总数超出了允许上限。",
+    "モデルのインスタンス・反復頂点数が許容上限を超えています。"
+  ],
+  "실행 취소 복원 중입니다. 잠시 후 다시 시도하세요.": [
+    "Restoring undo state. Please try again in a moment.",
+    "正在恢复撤销状态，请稍后再试。",
+    "取り消し状態を復元中です。しばらくしてから再試行してください。"
+  ],
+  "일부 레이어({0}개)를 보존했습니다. 오류를 확인한 뒤 이어서 작업할 수 있습니다.": [
+    "Preserved {0} completed layer(s). Check the error before continuing.",
+    "已保留 {0} 个已完成的图层。请检查错误后再继续。",
+    "一部のレイヤー（{0} 件）を保持しました。エラーを確認してから続行できます。"
+  ],
+  "저장 실패로 후속 AI 작업을 중단했습니다. 먼저 프로젝트를 저장하세요.": [
+    "Stopped follow-up AI work because saving failed. Save the project first.",
+    "因保存失败已停止后续 AI 任务。请先保存项目。",
+    "保存に失敗したため後続の AI 処理を中断しました。先にプロジェクトを保存してください。"
   ]
 }

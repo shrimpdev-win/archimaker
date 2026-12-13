@@ -105,18 +105,29 @@ function sanitize(saved: unknown): Partial<AiSettings> {
 const CATALOG_VERSION = 2;
 const RETIRED_OPENAI_IMAGE_MODELS = new Set(["gpt-image-1", "gpt-image-1.5", "gpt-image-1-mini"]);
 
-function readSaved(raw: string): Partial<AiSettings> {
+function readSaved(raw: string) {
   const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new Error("Invalid settings");
+  const saved = parsed as Record<string, unknown>;
+  const version = saved._v;
   const out = sanitize(parsed);
+  let unsupportedMode = false;
+  for (const key of ["openaiMode", "geminiMode"] as const) {
+    if (key in saved && !out[key]) {
+      unsupportedMode = true;
+      out[key] = "cli";
+    }
+  }
+  if (typeof version === "number" && version > CATALOG_VERSION)
+    return { stored: out, unsupportedMode, version };
   // Earlier builds saved their entire settings object, including untouched defaults.
   if (!out.openaiMode && out.codexModel === "gpt-6-luna") out.codexModel = "";
   if (!out.geminiMode && out.agyModel === "gemini-3.8-flash-low") out.agyModel = "";
   if (out.openaiImageModel && RETIRED_OPENAI_IMAGE_MODELS.has(out.openaiImageModel)) {
     out.openaiImageModel = DEFAULT_SETTINGS.openaiImageModel;
   }
-  const version =
-    parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>)._v : undefined;
-  if (version !== CATALOG_VERSION) {
+  if (typeof version !== "number" || version < CATALOG_VERSION) {
     if (out.openaiApiModel === "gpt-4.1-mini" || out.openaiApiModel === "gpt-4.1") {
       out.openaiApiModel = DEFAULT_SETTINGS.openaiApiModel;
     }
@@ -127,35 +138,52 @@ function readSaved(raw: string): Partial<AiSettings> {
       out.geminiImageModel = DEFAULT_SETTINGS.geminiImageModel;
     }
   }
-  return out;
+  return { stored: out, unsupportedMode, version: CATALOG_VERSION };
 }
 
 let unsaved: Partial<AiSettings> = {};
 
-export function getSettings(): AiSettings {
-  if (typeof window === "undefined") return DEFAULT_SETTINGS;
+export function getSettingsStatus() {
   let stored: Partial<AiSettings> = {};
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) stored = readSaved(raw);
-  } catch {
-    // The in-memory settings remain usable if storage is unavailable or malformed.
+  let version = CATALOG_VERSION;
+  let corrupted = false;
+  let unsupportedMode = false;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw !== null) ({ stored, unsupportedMode, version } = readSaved(raw));
+    } catch {
+      corrupted = true;
+      stored = { openaiMode: "cli", geminiMode: "cli" };
+    }
   }
-  return { ...DEFAULT_SETTINGS, ...stored, ...unsaved };
+  return {
+    settings: { ...DEFAULT_SETTINGS, ...stored, ...unsaved },
+    corrupted,
+    unsupportedMode,
+    version,
+  };
+}
+
+export function getSettings(): AiSettings {
+  return getSettingsStatus().settings;
 }
 
 export function saveSettings(patch: Partial<AiSettings>): {
   settings: AiSettings;
   persisted: boolean;
 } {
-  const next = { ...getSettings(), ...sanitize(patch) };
+  const { settings, version } = getSettingsStatus();
+  const changes = sanitize(patch);
+  const next = { ...settings, ...changes };
   let persisted = true;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...next, _v: CATALOG_VERSION }));
+    localStorage.setItem(KEY, JSON.stringify({ ...next, _v: version }));
     unsaved = {};
   } catch {
     console.warn("AI 설정을 이 세션에만 저장했습니다.");
-    unsaved = next;
+    // Inherited defaults must not override a later fail-closed storage read.
+    unsaved = { ...unsaved, ...changes };
     persisted = false;
   }
   window.dispatchEvent(new Event(EVENT));

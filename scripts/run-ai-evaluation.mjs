@@ -15,7 +15,12 @@ import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { emptyEvaluation, evaluationCases } from "./ai-evaluation.mjs";
-import { assertIsolatedProfile, evaluationCdp } from "./eval-profile-guard.mjs";
+import {
+  assertIsolatedProfile,
+  evaluationCdp,
+  installCliProfile,
+  restoreCliProfile,
+} from "./eval-profile-guard.mjs";
 
 // prepare never starts an app or AI request. Only an explicit run command does.
 // Run through the unchanged app modules and the real Tauri IPC implementation.
@@ -70,6 +75,8 @@ export async function sourceFingerprint() {
   const files = [
     "package.json",
     "pnpm-lock.yaml",
+    // Changes to the bundled IPC guard must invalidate old prepared bundles.
+    "scripts/run-ai-evaluation.mjs",
     "src-tauri/Cargo.toml",
     "src-tauri/Cargo.lock",
     "src-tauri/tauri.conf.json",
@@ -105,9 +112,13 @@ export async function bundleApplication(entrySource = entry) {
   const ipcObserver = `
 import { invoke as nativeInvoke, isTauri } from ${JSON.stringify(corePath)};
 export { isTauri };
-export function invoke(command, args, options) {
+const ownerId = globalThis.__ARCHIMAKER_EVAL_INVOKE__?.ownerId;
+export async function invoke(command, args, options) {
   const observe = globalThis.__ARCHIMAKER_EVAL_INVOKE__;
-  return observe ? observe(nativeInvoke, command, args, options) : nativeInvoke(command, args, options);
+  if (!ownerId || globalThis.__ARCHIMAKER_EVAL_BUSY__ !== true ||
+      typeof observe !== "function" || observe.ownerId !== ownerId)
+    throw new Error("Inactive evaluation profile guard");
+  return observe(nativeInvoke, command, args, options);
 }
 `;
   const bundle = await rolldown({
@@ -137,13 +148,17 @@ export function invoke(command, args, options) {
   }
 }
 
-export async function initializeEvaluationBundle(page, code) {
+export async function initializeEvaluationBundle(page, code, stateKey) {
   const session = await page.context().newCDPSession(page);
   try {
     // Playwright's default evaluation can let Zod's initial eval probe pass,
     // while a later parser compilation after an await is blocked by the CSP.
     const { exceptionDetails } = await session.send("Runtime.evaluate", {
-      expression: code,
+      // A reload between installation and CDP evaluation may have handed the
+      // document to another runner. Do not replace its application API.
+      expression: `if (globalThis.__ARCHIMAKER_EVAL_INVOKE__?.ownerId !== ${JSON.stringify(stateKey)})
+        throw new Error("Inactive evaluation profile guard");
+        ${code}`,
       allowUnsafeEvalBlockedByCSP: false,
       awaitPromise: true,
       returnByValue: true,
@@ -386,7 +401,7 @@ async function saveImage(directory, basename, image) {
   return { file: filename, sha256: hash, mimeType: image.mimeType, bytes: bytes.length };
 }
 
-async function sourceInput(directory, document, item) {
+async function sourceInput(directory, document, item, verifyOnly = false) {
   let path;
   let hash;
   let source;
@@ -411,6 +426,7 @@ async function sourceInput(directory, document, item) {
     ".webp": "image/webp",
   }[extname(path).toLowerCase()];
   if (!mime) throw new Error(`${item.id}: unsupported source file`);
+  if (verifyOnly) return null;
   return {
     data: bytes.toString("base64"),
     mimeType: mime,
@@ -436,6 +452,11 @@ async function nativePage(browser) {
   return matches[0];
 }
 
+async function restoreRunProfile(page, stateKey) {
+  const restored = await page.evaluate(restoreCliProfile, { stateKey });
+  if (restored === false) throw new Error("Could not verify isolated profile settings restoration");
+}
+
 export async function run(directory, ids) {
   if (!ids.length || new Set(ids).size !== ids.length)
     throw new Error("Provide unique, explicit case IDs; no automatic retries");
@@ -444,38 +465,6 @@ export async function run(directory, ids) {
   // otherwise surface only as "already attempted".
   const heldLock = await readRunLock(target);
   if (heldLock) throw lockConflict(heldLock, directory);
-  const manifest = inside(target, manifestName);
-  const document = JSON.parse(await readFile(manifest, "utf8"));
-  validatePlan(document);
-  const code = await readFile(inside(target, bundleName), "utf8");
-  if (sha256(code) !== document.bundleSha256)
-    throw new Error("Prepared browser bundle hash does not match");
-  const currentSource = await sourceFingerprint();
-  if (currentSource.revision !== document.sourceRevision) {
-    if (
-      !compatibleEvaluationSource(
-        { files: document.sourceFiles },
-        currentSource,
-        code,
-        await bundleApplication(),
-      )
-    )
-      throw new Error("AI or native source changed since prepare; prepare a new run directory");
-    document.compatibilityChecks ??= [];
-    document.compatibilityChecks.push({
-      checkedAt: new Date().toISOString(),
-      currentSourceRevision: currentSource.revision,
-      proof:
-        "Identical compiled AI bundle ignoring comments; all native source inputs unchanged. Executing the original frozen bundle.",
-    });
-  }
-  const selected = ids.map((id) => {
-    const item = document.cases.find((candidate) => candidate.id === id);
-    if (!item) throw new Error(`Unknown case: ${id}`);
-    if (item.execution || item.attempts?.length)
-      throw new Error(`${id} was already attempted; do not retry automatically`);
-    return item;
-  });
   const lockPath = inside(target, lockName);
   let lock;
   try {
@@ -486,15 +475,62 @@ export async function run(directory, ids) {
     if (!holder) throw new Error("Another run took and released the lock meanwhile; start again");
     throw lockConflict(holder, directory);
   }
-  await lock.writeFile(
-    JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString(), cases: ids }),
-  );
-  await lock.close();
   let browser;
+  let page;
+  const stateKey = `__archimakerRunState_${randomUUID().replaceAll("-", "")}`;
   try {
+    try {
+      await lock.writeFile(
+        JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString(), cases: ids }),
+      );
+    } finally {
+      await lock.close();
+    }
+    // The lock is the read barrier: never select or write from a pre-lock snapshot.
+    const manifest = inside(target, manifestName);
+    const document = JSON.parse(await readFile(manifest, "utf8"));
+    validatePlan(document);
+    const selected = ids.map((id) => {
+      const item = document.cases.find((candidate) => candidate.id === id);
+      if (!item) throw new Error(`Unknown case: ${id}`);
+      if (item.execution || item.attempts?.length)
+        throw new Error(`${id} was already attempted; do not retry automatically`);
+      return item;
+    });
+    const ready = new Set();
+    for (const item of selected) {
+      // Check existing outputs before any call spends quota. Dependencies selected
+      // earlier in this run are verified when their consumer is reached.
+      if (item.sourceId && !ready.has(item.sourceId))
+        await sourceInput(target, document, item, true);
+      ready.add(item.id);
+    }
+    const code = await readFile(inside(target, bundleName), "utf8");
+    if (sha256(code) !== document.bundleSha256)
+      throw new Error("Prepared browser bundle hash does not match");
+    const currentSource = await sourceFingerprint();
+    if (currentSource.revision !== document.sourceRevision) {
+      if (
+        !compatibleEvaluationSource(
+          { files: document.sourceFiles },
+          currentSource,
+          code,
+          await bundleApplication(),
+        )
+      )
+        throw new Error("AI or native source changed since prepare; prepare a new run directory");
+      document.compatibilityChecks ??= [];
+      document.compatibilityChecks.push({
+        checkedAt: new Date().toISOString(),
+        currentSourceRevision: currentSource.revision,
+        proof:
+          "Identical compiled AI bundle ignoring comments; all native source inputs unchanged. Executing the original frozen bundle.",
+      });
+    }
     browser = await chromium.connectOverCDP(evaluationCdp());
-    const page = await nativePage(browser);
-    await initializeEvaluationBundle(page, code);
+    page = await nativePage(browser);
+    await page.evaluate(installCliProfile, { stateKey });
+    await initializeEvaluationBundle(page, code, stateKey);
     const binding = `__archimakerEvalPersist_${randomUUID().replaceAll("-", "")}`;
     let active;
     await page.exposeFunction(binding, async (event) => {
@@ -571,14 +607,10 @@ export async function run(directory, ids) {
       console.log(`Starting ${item.id}`);
       try {
         const outcome = await page.evaluate(
-          async ({ item, input, binding }) => {
+          async ({ item, input, binding, stateKey }) => {
             const api = window.__ARCHIMAKER_EVAL_API__;
-            if (!api || window.__ARCHIMAKER_EVAL_BUSY__)
-              throw new Error("Evaluation API missing or busy");
-            window.__ARCHIMAKER_EVAL_BUSY__ = true;
-            // The native bridge is non-writable. Observe at the imported module
-            // boundary and delegate every request to its original native invoke.
-            const previousObserver = window.__ARCHIMAKER_EVAL_INVOKE__;
+            if (!api || !window[stateKey])
+              throw new Error("Evaluation API or profile guard missing");
             let params;
             const convert = (image) => {
               const bytes = Uint8Array.from(atob(image.data), (character) =>
@@ -591,19 +623,20 @@ export async function run(directory, ids) {
               code: error?.code,
               message: error?.message,
             });
-            window.__ARCHIMAKER_EVAL_INVOKE__ = async (nativeInvoke, command, args, options) => {
-              if (!["codex_run", "agy_run"].includes(command))
-                return nativeInvoke(command, args, options);
-              await window[binding]({ kind: "request", command, request: args.req, params });
-              try {
-                const response = await nativeInvoke(command, args, options);
-                await window[binding]({ kind: "response", command, response });
-                return response;
-              } catch (error) {
-                await window[binding]({ kind: "error", command, error: evidence(error) });
-                throw error;
-              }
-            };
+            const deactivate = window[stateKey].activate(
+              item.provider,
+              async (dispatch, command, args) => {
+                await window[binding]({ kind: "request", command, request: args.req, params });
+                try {
+                  const response = await dispatch();
+                  await window[binding]({ kind: "response", command, response });
+                  return response;
+                } catch (error) {
+                  await window[binding]({ kind: "error", command, error: evidence(error) });
+                  throw error;
+                }
+              },
+            );
             try {
               const { cameraCode, ...storedParams } = item.params ?? {};
               const camera = cameraCode ? api.decodeCamera(cameraCode) : undefined;
@@ -631,12 +664,10 @@ export async function run(directory, ids) {
             } catch (error) {
               return { ok: false, error: evidence(error) };
             } finally {
-              if (previousObserver === undefined) delete window.__ARCHIMAKER_EVAL_INVOKE__;
-              else window.__ARCHIMAKER_EVAL_INVOKE__ = previousObserver;
-              window.__ARCHIMAKER_EVAL_BUSY__ = false;
+              deactivate();
             }
           },
-          { item, input, binding },
+          { item, input, binding, stateKey },
         );
         if (!outcome.ok)
           throw Object.assign(
@@ -712,7 +743,11 @@ export async function run(directory, ids) {
     }
   } finally {
     try {
-      if (browser) await browser.close();
+      try {
+        if (page) await restoreRunProfile(page, stateKey);
+      } finally {
+        if (browser) await browser.close();
+      }
     } finally {
       await unlink(lockPath);
     }

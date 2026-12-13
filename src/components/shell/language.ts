@@ -6,6 +6,7 @@ import {
   type LanguagePreference,
   LOCALE_TAG,
   type Locale,
+  loadLocale,
   preference,
   resolveLocale,
   setActiveLocale,
@@ -15,6 +16,7 @@ import {
 type Snapshot = { pref: LanguagePreference; locale: Locale };
 const initial: Snapshot = { pref: "system", locale: "ko" };
 let state = initial;
+let generation = 0;
 const listeners = new Set<() => void>();
 
 function apply(pref: LanguagePreference) {
@@ -22,11 +24,28 @@ function apply(pref: LanguagePreference) {
     pref,
     navigator.languages?.length ? navigator.languages : [navigator.language],
   );
-  setActiveLocale(locale);
-  document.documentElement.lang = LOCALE_TAG[locale];
-  if (state.pref === pref && state.locale === locale) return;
-  state = { pref, locale };
-  for (const notify of listeners) notify();
+  const mine = ++generation;
+  function publish(active: Locale) {
+    if (mine !== generation) return;
+    setActiveLocale(active);
+    document.documentElement.lang = LOCALE_TAG[active];
+    state = { pref, locale: active };
+    for (const notify of listeners) notify();
+  }
+  if (locale === "ko" || locale === state.locale) {
+    publish(locale);
+    return;
+  }
+  // Keep the previous translator until the new dictionary is ready.
+  if (state.pref !== pref) publish(state.locale);
+  void loadLocale(locale).then(
+    () => publish(locale),
+    (error) => {
+      if (mine !== generation) return;
+      console.warn("Locale load failed", error);
+      publish("ko");
+    },
+  );
 }
 
 function syncSystem() {

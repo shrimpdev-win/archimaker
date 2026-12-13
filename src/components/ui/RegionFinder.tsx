@@ -313,9 +313,7 @@ export function RegionFinder({
               // ~20 people in a street scene, 2026-12-11).
               <p className="hint">
                 {tr("한 번에")} {MAX_REGIONS}
-                {tr(
-                  "개까지 찾습니다. 더 있다면 &lsquo;왼쪽 사람&rsquo;처럼 범위를 좁혀 다시 찾으세요.",
-                )}
+                {tr("개까지 찾습니다. 더 있다면 ‘왼쪽 사람’처럼 범위를 좁혀 다시 찾으세요.")}
               </p>
             )}
             <div className="rf-actions">

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icons } from "@/components/Icon";
 import { ActiveJobsButton } from "@/components/shell/ActiveJobs";
+import { useConfirm } from "@/components/shell/Confirm";
 import { LogoMark } from "@/components/shell/Logo";
 import { useTranslate } from "@/components/shell/language";
 import { isActive, NAV, NAV_ITEMS } from "@/components/shell/nav";
@@ -12,6 +13,7 @@ import { useProvider } from "@/components/shell/ProviderContext";
 import { THEME_LABEL, type ThemePref, useTheme } from "@/components/shell/theme";
 import { Keys } from "@/components/ui/controls";
 import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useUnsavedResults } from "@/hooks/useUnsavedResults";
 import { apiGuardTone, formatWindow, usageTone } from "@/lib/ai/status";
 import { inDesktopApp } from "@/lib/ai/tauri";
 
@@ -237,11 +239,87 @@ function SettingsMenu() {
   );
 }
 
-type WinAction = "minimize" | "toggleMaximize" | "close";
+// Registered by the lazy editor module. Its writer outlives route changes.
+let flushLayers: (() => Promise<boolean>) | undefined;
+export function registerLayerCloseGuard(flush: () => Promise<boolean>) {
+  flushLayers = flush;
+}
+
+type WinAction = "minimize" | "toggleMaximize";
 
 function WindowControls() {
   const tr = useTranslate();
   const [maximized, setMaximized] = useState(false);
+  const confirm = useConfirm();
+  const unsaved = useUnsavedResults();
+  const latest = useRef({ confirm, unsaved, tr });
+  const requestClose = useRef<(() => Promise<void>) | null>(null);
+  useLayoutEffect(() => {
+    latest.current = { confirm, unsaved, tr };
+  });
+
+  useEffect(() => {
+    let disposed = false;
+    let closing = false;
+    let stop: (() => void) | undefined;
+    const install = async () => {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      if (disposed) return;
+      const win = getCurrentWindow();
+      const listen = async () => {
+        const unlisten = await win.onCloseRequested((event) => {
+          event.preventDefault();
+          if (!disposed) void close();
+        });
+        if (disposed) unlisten();
+        else stop = unlisten;
+      };
+      const close = async () => {
+        if (closing || disposed || document.querySelector('dialog:modal, [role="alertdialog"]'))
+          return;
+        closing = true;
+        try {
+          const committed = await flushLayers?.().catch(() => false);
+          if (disposed) return;
+          const { confirm, unsaved, tr } = latest.current;
+          if (
+            (committed === false || unsaved.length > 0) &&
+            !(await confirm({
+              title: tr("닫기"),
+              message: tr(
+                "저장되지 않은 변경 사항이나 작업 결과가 있습니다. 지금 닫으면 유실될 수 있습니다.",
+              ),
+              confirmLabel: tr("닫기"),
+              tone: "danger",
+            }))
+          )
+            return;
+          if (disposed) return;
+          // The app grants close, not destroy. Remove our listener before requesting close again.
+          await stop?.();
+          stop = undefined;
+          try {
+            await win.close();
+          } catch (error) {
+            if (!disposed) await listen();
+            throw error;
+          }
+        } catch (error) {
+          console.error("Window close failed", error);
+        } finally {
+          closing = false;
+        }
+      };
+      requestClose.current = close;
+      await listen();
+    };
+    void install().catch((error) => console.warn("Close guard unavailable", error));
+    return () => {
+      disposed = true;
+      requestClose.current = null;
+      stop?.();
+    };
+  }, []);
 
   useEffect(() => {
     let off: (() => void) | undefined;
@@ -309,7 +387,7 @@ function WindowControls() {
         type="button"
         className="win-btn win-close"
         aria-label={tr("닫기")}
-        onClick={act("close")}
+        onClick={() => void requestClose.current?.()}
       >
         <svg {...glyph} aria-hidden="true">
           <path d="M0.5 0.5l9 9M9.5 0.5l-9 9" />

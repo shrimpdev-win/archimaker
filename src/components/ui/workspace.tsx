@@ -53,17 +53,21 @@ function readPanelPref(): PanelPref {
   }
 }
 
-function setPanelPref(next: PanelPref) {
+function setPanelPref(next: PanelPref, persist = true) {
   const prev = panelPref ?? DEFAULT_PREF;
   if (prev.w === next.w && prev.c === next.c) return;
   panelPref = next;
+  if (persist) persistPanelPref(next);
+  for (const l of panelListeners) l();
+}
+
+function persistPanelPref(next: PanelPref) {
   try {
     localStorage.setItem(PANEL_KEY, JSON.stringify(next));
   } catch (err) {
     // Still applied for this session.
     console.warn("설정 패널 크기를 저장하지 못했습니다.", err);
   }
-  for (const l of panelListeners) l();
 }
 
 function subscribePanel(cb: () => void) {
@@ -89,7 +93,7 @@ function usePanelPref() {
 // drag or arrow keys resize, Enter collapses, double-click resets the width.
 function Resizer({ pref }: { pref: PanelPref }) {
   const tr = useTranslate();
-  const drag = useRef<{ x: number; w: number } | null>(null);
+  const drag = useRef<{ x: number; w: number; pointer: number } | null>(null);
   const [dragging, setDragging] = useState(false);
 
   useEffect(
@@ -106,21 +110,27 @@ function Resizer({ pref }: { pref: PanelPref }) {
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || drag.current) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, w: pref.w };
+    drag.current = { x: e.clientX, w: pref.w, pointer: e.pointerId };
     setDragging(true);
     document.body.classList.add("is-resizing");
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d) return;
-    setPanelPref({ w: clampWidth(d.w + e.clientX - d.x), c: false });
+    if (!d || e.pointerId !== d.pointer) return;
+    setPanelPref({ w: clampWidth(d.w + e.clientX - d.x), c: false }, false);
   };
 
+  const cancelDrag = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current?.pointer !== e.pointerId) return;
+    setPanelPref({ w: drag.current.w, c: false }, false);
+    end();
+  };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (drag.current) return;
     const step = e.shiftKey ? 48 : 16;
     let w: number | null = null;
     if (e.code === "ArrowLeft") w = pref.w - step;
@@ -150,9 +160,13 @@ function Resizer({ pref }: { pref: PanelPref }) {
       className={`inspector-resizer ${dragging ? "dragging" : ""}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
+      onPointerUp={(e) => {
+        if (drag.current?.pointer !== e.pointerId) return;
+        persistPanelPref(panelSnapshot());
+        end();
+      }}
+      onPointerCancel={cancelDrag}
+      onLostPointerCapture={cancelDrag}
       onDoubleClick={() => setPanelPref({ w: INSPECTOR_DEFAULT, c: false })}
       onKeyDown={onKeyDown}
     />

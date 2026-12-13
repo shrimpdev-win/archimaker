@@ -99,3 +99,111 @@ export async function assertIsolatedProfile(page, { timeoutMs = 10_000 } = {}) {
   const refusal = profileRefusal(await page.evaluate(readGalleryCount, timeoutMs));
   if (refusal) throw new Error(refusal);
 }
+
+// These functions are serialized by Playwright. Keep all browser state in the
+// isolated page, including the command gate used by both evaluation hooks.
+export function installCliProfile({ stateKey, model, effort }) {
+  if (window.__ARCHIMAKER_EVAL_BUSY__ || window[stateKey])
+    throw new Error("Isolated evaluation page is busy");
+  const key = "archimaker:ai-settings";
+  const ownerKey = "archimaker:eval-guard-owner";
+  // Both runners generate a fresh UUID-based state key per run. After a reload
+  // inherit the original snapshot, including null, never the forced CLI modes.
+  const ownerId = stateKey;
+  const raw = localStorage.getItem(ownerKey);
+  const prior = raw === null ? null : JSON.parse(raw);
+  if (
+    raw !== null &&
+    (typeof prior?.ownerId !== "string" ||
+      (prior.settings !== null && typeof prior.settings !== "string"))
+  )
+    throw new Error("Invalid evaluation profile owner");
+  const settings = prior ? prior.settings : localStorage.getItem(key);
+  const parsed = settings === null ? {} : JSON.parse(settings);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new Error("Existing AI settings are not an object");
+  const marker = JSON.stringify({ ownerId, settings });
+
+  function assertActive(hook) {
+    if (
+      window[stateKey] !== profile ||
+      window.__ARCHIMAKER_EVAL_BUSY__ !== true ||
+      window.__ARCHIMAKER_EVAL_INVOKE__ !== hook ||
+      localStorage.getItem(ownerKey) !== marker
+    )
+      throw new Error("Inactive evaluation profile guard");
+  }
+
+  function guard(provider, observe) {
+    const expected = provider === "codex" ? "codex_run" : provider === "gemini" ? "agy_run" : null;
+    const hook = async (nativeInvoke, command, args, options) => {
+      assertActive(hook);
+      if (!command.endsWith("_run")) return nativeInvoke(command, args, options);
+      if (command !== expected) throw new Error(`Blocked evaluation command: ${command}`);
+      // The observer awaits a persisted checkpoint before dispatch.
+      const dispatch = () => {
+        assertActive(hook);
+        return nativeInvoke(command, args, options);
+      };
+      return observe(dispatch, command, args);
+    };
+    hook.ownerId = ownerId;
+    return hook;
+  }
+  const idle = guard(null);
+  const profile = {
+    activate(provider, observe) {
+      assertActive(idle);
+      const hook = guard(provider, observe);
+      window.__ARCHIMAKER_EVAL_INVOKE__ = hook;
+      return () => {
+        if (window.__ARCHIMAKER_EVAL_INVOKE__ === hook) window.__ARCHIMAKER_EVAL_INVOKE__ = idle;
+      };
+    },
+    api: window.__ARCHIMAKER_EVAL_API__,
+    observer: window.__ARCHIMAKER_EVAL_INVOKE__,
+    busy: window.__ARCHIMAKER_EVAL_BUSY__,
+  };
+  localStorage.setItem(ownerKey, marker);
+  window[stateKey] = profile;
+  window.__ARCHIMAKER_EVAL_BUSY__ = true;
+  window.__ARCHIMAKER_EVAL_INVOKE__ = idle;
+  localStorage.setItem(
+    key,
+    JSON.stringify({
+      ...parsed,
+      ...(model !== undefined && { codexModel: model, codexEffort: effort }),
+      openaiMode: "cli",
+      geminiMode: "cli",
+    }),
+  );
+  return settings;
+}
+
+export function restoreCliProfile({ stateKey }) {
+  const ownerKey = "archimaker:eval-guard-owner";
+  const owner = JSON.parse(localStorage.getItem(ownerKey));
+  if (!owner) return window[stateKey] ? false : null;
+  if (owner.ownerId !== stateKey) return null;
+  if (owner.settings !== null && typeof owner.settings !== "string")
+    throw new Error("Invalid evaluation settings snapshot");
+  const previous = window[stateKey];
+  const key = "archimaker:ai-settings";
+  if (owner.settings === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, owner.settings);
+  if (localStorage.getItem(key) !== owner.settings) return false;
+  localStorage.removeItem(ownerKey);
+  // A replacement document has no globals belonging to this run.
+  if (previous) {
+    for (const [name, value] of [
+      ["__ARCHIMAKER_EVAL_API__", previous.api],
+      ["__ARCHIMAKER_EVAL_INVOKE__", previous.observer],
+      ["__ARCHIMAKER_EVAL_BUSY__", previous.busy],
+    ]) {
+      if (value === undefined) delete window[name];
+      else window[name] = value;
+    }
+    delete window[stateKey];
+  }
+  return true;
+}

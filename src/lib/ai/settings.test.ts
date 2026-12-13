@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_SETTINGS,
   getSettings,
+  getSettingsStatus,
   resolveConnectionMode,
   saveSettings,
 } from "@/lib/ai/settings";
@@ -23,10 +24,68 @@ describe("ai settings storage", () => {
     expect(getSettings()).toEqual({ ...DEFAULT_SETTINGS, agyModel: "agy-custom" });
   });
 
-  it("falls back to defaults for corrupt JSON", () => {
+  it("disables automatic API routing for corrupt JSON", () => {
     localStorage.setItem(KEY, "{not json");
-    expect(getSettings()).toEqual(DEFAULT_SETTINGS);
+    expect(getSettingsStatus()).toMatchObject({
+      corrupted: true,
+      settings: { openaiMode: "cli", geminiMode: "cli" },
+    });
   });
+
+  it("retains future model choices and disables unknown modes", () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        _v: 3,
+        openaiMode: "siwc",
+        geminiMode: "api_key",
+        openaiImageModel: "gpt-image-1",
+        geminiApiModel: "gemini-2.5-flash",
+      }),
+    );
+    expect(getSettingsStatus()).toMatchObject({
+      unsupportedMode: true,
+      settings: {
+        openaiMode: "cli",
+        geminiMode: "api_key",
+        openaiImageModel: "gpt-image-1",
+        geminiApiModel: "gemini-2.5-flash",
+      },
+    });
+    saveSettings({ codexEffort: "high" });
+    expect(getSettings().openaiImageModel).toBe("gpt-image-1");
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "{}")._v).toBe(3);
+  });
+
+  it.each([
+    ["{broken", "corrupted"],
+    [JSON.stringify({ _v: 3, openaiMode: "siwc", geminiMode: "siwc" }), "unsupportedMode"],
+  ] as const)(
+    "keeps configured keys off after an unrelated storage failure and %s",
+    (raw, flag) => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+      expect(saveSettings({ codexEffort: "high" }).persisted).toBe(false);
+      expect(saveSettings({ agyModel: "local-choice" }).persisted).toBe(false);
+      set.mockRestore();
+      localStorage.setItem(KEY, raw);
+      const status = getSettingsStatus();
+      expect(status[flag]).toBe(true);
+      expect(status.settings).toMatchObject({
+        codexEffort: "high",
+        agyModel: "local-choice",
+        openaiMode: "cli",
+        geminiMode: "cli",
+      });
+      for (const mode of [status.settings.openaiMode, status.settings.geminiMode]) {
+        expect(resolveConnectionMode(mode, true, true)).toBe("cli");
+        expect(resolveConnectionMode(mode, true, false)).toBe("none");
+      }
+      expect(saveSettings({ codexEffort: "medium" }).persisted).toBe(true);
+    },
+  );
 
   it("keeps a choice for the session when storage can't be written", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});

@@ -3,8 +3,9 @@
 import { z } from "zod";
 import { codexProvider } from "@/lib/ai/codex";
 import { geminiProvider } from "@/lib/ai/gemini";
+import { captureConnection } from "@/lib/ai/provider";
 import { AiError } from "@/lib/ai/tauri";
-import type { InlineImage } from "@/lib/ai/types";
+import type { ConnectionSnapshot, InlineImage } from "@/lib/ai/types";
 import { bytesToBase64 } from "@/lib/client/bytes";
 import { withImageBitmap } from "@/lib/client/image";
 import { translate } from "@/lib/i18n";
@@ -152,9 +153,11 @@ export async function transformSingleLayer(
   },
   files: { layerImage: Blob; sceneContext?: Blob },
   signal?: AbortSignal,
+  connection?: ConnectionSnapshot,
 ): Promise<{ image: InlineImage; model: string; nativeAlpha: boolean }> {
   signal?.throwIfAborted();
   const p = parse(TransformSchema, params);
+  const snapshot = connection ?? captureConnection(p.provider);
   // The alpha-aware provider method accepts only the isolated layer.
   const image = await blobToInline(files.layerImage, signal);
   const background = p.role === "background";
@@ -168,6 +171,7 @@ export async function transformSingleLayer(
   ].join("\n");
   signal?.throwIfAborted();
   const out = await PROVIDERS[p.provider].extractLayerImage({
+    snapshot,
     image,
     prompt,
     background: background ? "opaque" : "transparent",
@@ -189,9 +193,11 @@ export async function relightScene(
   },
   files: { originalComposite: Blob; gradedPreview?: Blob },
   signal?: AbortSignal,
+  connection?: ConnectionSnapshot,
 ): Promise<ImageResponse> {
   signal?.throwIfAborted();
   const p = parse(RelightSchema, params);
+  const snapshot = connection ?? captureConnection(p.provider);
   const image = await blobToInline(files.originalComposite, signal);
   signal?.throwIfAborted();
   // The provider reserves "guide" for a red inpainting mask. The first reference is Image 2.
@@ -213,6 +219,7 @@ export async function relightScene(
     .join("\n");
   signal?.throwIfAborted();
   const out = await PROVIDERS[p.provider].editImage({
+    snapshot,
     image,
     references,
     prompt,

@@ -209,7 +209,7 @@ pub async fn agy_status(custom_path: Option<String>) -> CmdResult<AgyStatus> {
             error: None,
         });
     };
-    let _permit = crate::limits::permit()?;
+    let _permit = crate::limits::status_permit()?;
     let mut result = AgyStatus {
         installed: true,
         path: Some(exe.display().to_string()),
@@ -359,12 +359,7 @@ impl AgyState {
         }
     }
 }
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InputImage {
-    mime_type: String,
-    data: String,
-}
+use crate::input_store::{InputImage, InputStore};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -373,6 +368,8 @@ pub struct AgyRunRequest {
     prompt: String,
     #[serde(default)]
     images: Vec<InputImage>,
+    #[serde(default)]
+    input_handle: Option<String>,
     model: Option<String>,
     json_schema: Option<Value>,
     custom_path: Option<String>,
@@ -922,6 +919,7 @@ async fn collect_process_output<R: AsyncBufRead + Unpin>(
 #[tauri::command]
 pub async fn agy_run(
     app: AppHandle,
+    inputs: State<'_, InputStore>,
     state: State<'_, AgyState>,
     req: AgyRunRequest,
 ) -> CmdResult<AgyRunResult> {
@@ -929,6 +927,8 @@ pub async fn agy_run(
     let cancel_rx = state.register(&request_id)?;
     let result = async {
         let _permit = crate::limits::permit()?;
+        let mut req = req;
+        inputs.resolve(req.input_handle.as_deref(), &mut req.images)?;
         let exe = crate::cli::find("agy", req.custom_path.as_deref())?.ok_or_else(not_installed)?;
         let work = crate::scratch::run_dir(&app, crate::scratch::AGY_ROOT, &request_id)?;
         let result = run_in_dir(&exe, &work, req, cancel_rx).await;
@@ -994,7 +994,7 @@ async fn run_in_dir(
     mut cancel_rx: oneshot::Receiver<()>,
 ) -> CmdResult<AgyRunResult> {
     let mut args = stream_args(req.model.as_deref())?;
-    crate::limits::validate_images(req.images.iter().map(|img| img.data.as_str()))?;
+    crate::limits::validate_images(req.images.iter().map(|img| img.data.as_ref()))?;
     if req.prompt.len() > TEXT_LIMIT {
         return Err(CmdError::new(
             "prompt_too_long",
@@ -1387,6 +1387,7 @@ mod tests {
             &std::env::temp_dir(),
             AgyRunRequest {
                 request_id: "cancel-test".into(),
+                input_handle: None,
                 prompt: "unused".into(),
                 images: vec![],
                 model: None,

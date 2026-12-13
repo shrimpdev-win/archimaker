@@ -5,7 +5,9 @@ import {
   normalizeRegions,
   normalizeScene,
   type SceneModel,
+  SceneModelSchema,
   type SegmentModel,
+  SegmentModelSchema,
 } from "@/lib/spatial";
 
 const expectBox = (box: Record<string, number>, want: Record<string, number>) => {
@@ -31,6 +33,31 @@ describe("normalizeRegions", () => {
     const [r] = normalizeRegions({ regions: [region()] }, { query: "창문", maxRegions: 12 });
     expectBox(r.box, { x: 0.2, y: 0.1, w: 0.2, h: 0.2 });
     expect(r.polygon[2]).toEqual({ x: 0.4, y: 0.3 });
+  });
+
+  it("falls back for a crossing with nonzero signed area and rejects oversized wire outlines", () => {
+    const crossing = [
+      { x: 0, y: 0 },
+      { x: 900, y: 800 },
+      { x: 0, y: 900 },
+      { x: 500, y: 0 },
+    ];
+    const oversized = Array.from({ length: 41 }, (_, i) => ({ x: i, y: i }));
+    const params = { query: "창문", maxRegions: 12 };
+    for (const polygon of [crossing, oversized]) {
+      const [out] = normalizeRegions({ regions: [region({ polygon })] }, params);
+      expect(out.polygon).toEqual(
+        normalizeRegions({ regions: [region({ polygon: [] })] }, params)[0].polygon,
+      );
+      expect(normalizeScene(scene({ ground: [{ label: "ground", polygon }] })).ground).toEqual([]);
+    }
+    expect(
+      SegmentModelSchema.safeParse({ regions: [region({ polygon: oversized })] }).success,
+    ).toBe(false);
+    expect(
+      SceneModelSchema.safeParse(scene({ ground: [{ label: "ground", polygon: oversized }] }))
+        .success,
+    ).toBe(false);
   });
 
   it("repairs swapped boxes and falls back to the box when the outline is unusable", () => {

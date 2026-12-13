@@ -85,6 +85,13 @@ async function encode(blob: Blob) {
 
 export async function serializeLayerProjectArchive(project: LayerProject): Promise<Blob> {
   const { title, width, height, createdAt, updatedAt, sourceBlob, plan, env } = project;
+  const encodedSize = (blob: Blob) => 4 * Math.ceil(blob.size / 3);
+  if (
+    encodedSize(sourceBlob) +
+      project.layers.reduce((sum, layer) => sum + encodedSize(layer.blob), 0) >
+    MAX_ARCHIVE_BYTES
+  )
+    throw new Error(translate("작업 파일은 384 MiB 이하만 지원합니다."));
   const layers = [];
   for (const { blob, ...metadata } of project.layers) {
     layers.push({ ...metadata, png: await encode(blob) });
@@ -104,7 +111,10 @@ export async function serializeLayerProjectArchive(project: LayerProject): Promi
   });
   if (!data.success)
     throw new Error(translate("작업 파일로 저장할 프로젝트 정보를 확인해 주세요."));
-  return new Blob([JSON.stringify(data.data)], { type: "application/json" });
+  const result = new Blob([JSON.stringify(data.data)], { type: "application/json" });
+  if (result.size > MAX_ARCHIVE_BYTES)
+    throw new Error(translate("작업 파일은 384 MiB 이하만 지원합니다."));
+  return result;
 }
 
 function decodeImage(data: string, type: string, width: number, height: number) {

@@ -39,6 +39,7 @@ function defaultBrush(longEdge: number) {
 // Imperative API for painting computed shapes (e.g. regions found by the AI)
 // into the mask. Points are in source pixels.
 export type MaskEditorHandle = {
+  isRestoring: () => boolean;
   // Fills (add) or erases (subtract) every polygon as one undo step. Returns
   // false when nothing was painted (disabled, no canvas or no usable polygon).
   fillPolygons: (
@@ -61,7 +62,7 @@ export function MaskEditor({
   source,
   maskRef,
   onChange,
-  disabled = false,
+  disabled: readOnly = false,
   overlay,
 }: {
   ref?: Ref<MaskEditorHandle>;
@@ -87,8 +88,9 @@ export function MaskEditor({
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const vertexId = useRef(0);
   const undo = useRef<Promise<Blob>[]>([]);
-  // Undo steps run one after another so fast Ctrl+Z repeats can't interleave.
-  const undoChain = useRef<Promise<void>>(Promise.resolve());
+  const restoring = useRef(false);
+  const [undoBusy, setUndoBusy] = useState(false);
+  const disabled = readOnly || undoBusy;
   // The tint is read once per stroke, not on every pointer move.
   const stroke = useRef<{ start: Pt; last: Pt; tint: string } | null>(null);
 
@@ -132,7 +134,10 @@ export function MaskEditor({
     if (!c) return;
     // toBlob copies the bitmap synchronously, so the snapshot is the
     // pre-stroke state even though encoding finishes later.
-    undo.current = [...undo.current.slice(-(MAX_UNDO - 1)), canvasToBlob(c, "image/png")];
+    const step = canvasToBlob(c, "image/png");
+    // The original promise remains rejected for doUndo to handle.
+    void step.catch(() => {});
+    undo.current = [...undo.current.slice(-(MAX_UNDO - 1)), step];
     setUndoCount(undo.current.length);
   };
 
@@ -170,7 +175,7 @@ export function MaskEditor({
   // Fills the polygon into the mask as one undo step.
   const closePoly = () => {
     const c = canvas();
-    if (disabled || !c || poly.length < 3) return;
+    if (disabled || restoring.current || !c || poly.length < 3) return;
     pushUndo();
     const ctx = ctx2d(c);
     ctx.fillStyle = maskTint(c);
@@ -185,10 +190,11 @@ export function MaskEditor({
   };
 
   useImperativeHandle(ref, () => ({
+    isRestoring: () => restoring.current,
     fillPolygons: (polygons, op) => {
       const c = canvas();
       const shapes = polygons.filter((p) => p.length >= 3);
-      if (disabled || !c || !shapes.length) return false;
+      if (disabled || restoring.current || !c || !shapes.length) return false;
       pushUndo();
       const ctx = ctx2d(c);
       ctx.globalCompositeOperation = op === "subtract" ? "destination-out" : "source-over";
@@ -215,7 +221,7 @@ export function MaskEditor({
   }));
 
   const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (disabled || e.button !== 0 || !e.isPrimary) return;
+    if (disabled || restoring.current || e.button !== 0 || !e.isPrimary) return;
     const p = point(e);
     if (tool === "poly") {
       const first = poly[0];
@@ -238,6 +244,7 @@ export function MaskEditor({
   };
 
   const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (restoring.current) return;
     if (!e.isPrimary) return;
     const p = point(e);
     if (tool === "poly") {
@@ -262,6 +269,7 @@ export function MaskEditor({
   };
 
   const onUp = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (restoring.current) return;
     if (!e.isPrimary) return;
     const s = stroke.current;
     if (!s) return;
@@ -282,28 +290,40 @@ export function MaskEditor({
     emit();
   };
 
-  const runUndo = async () => {
+  const doUndo = async () => {
     const c = canvas();
     const last = undo.current.at(-1);
-    if (!c || !last) return;
-    undo.current = undo.current.slice(0, -1);
-    setUndoCount(undo.current.length);
-    const bmp = await createImageBitmap(await last);
-    const ctx = ctx2d(c);
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.drawImage(bmp, 0, 0);
-    bmp.close();
-    emit();
-  };
-
-  const doUndo = () => {
-    undoChain.current = undoChain.current.then(runUndo).catch((err: unknown) => {
+    if (disabled || restoring.current || stroke.current || !c || !last) return;
+    restoring.current = true;
+    setUndoBusy(true);
+    try {
+      const bmp = await createImageBitmap(await last);
+      try {
+        if (canvas() !== c || undo.current.at(-1) !== last) return;
+        const ctx = ctx2d(c);
+        ctx.save();
+        try {
+          ctx.globalCompositeOperation = "copy";
+          ctx.drawImage(bmp, 0, 0);
+        } finally {
+          ctx.restore();
+        }
+        undo.current.pop();
+        setUndoCount(undo.current.length);
+        emit();
+      } finally {
+        bmp.close();
+      }
+    } catch (err) {
       console.error("mask undo failed", err);
-    });
-    return undoChain.current;
+    } finally {
+      restoring.current = false;
+      setUndoBusy(false);
+    }
   };
 
   const clear = () => {
+    if (disabled || restoring.current) return;
     const c = canvas();
     if (!c) return;
     pushUndo();
@@ -312,6 +332,7 @@ export function MaskEditor({
   };
 
   const invert = () => {
+    if (disabled || restoring.current) return;
     const c = canvas();
     if (!c) return;
     pushUndo();
@@ -337,7 +358,8 @@ export function MaskEditor({
       const typing = t?.closest(
         'textarea, select, [contenteditable], input:not([type="range"]):not([type="checkbox"])',
       );
-      if (disabled || typing || document.querySelector('[aria-modal="true"]')) return;
+      if (disabled || restoring.current || typing || document.querySelector('[aria-modal="true"]'))
+        return;
       if (tool === "poly" && poly.length > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (e.code === "Enter" || e.code === "NumpadEnter" || e.code === "Escape") {
           e.preventDefault();
@@ -473,7 +495,7 @@ export function MaskEditor({
           onSubmit={(e) => {
             e.preventDefault();
             const c = canvas();
-            if (disabled || !c) return;
+            if (disabled || restoring.current || !c) return;
             const data = new FormData(e.currentTarget);
             const x = Number(data.get("x"));
             const y = Number(data.get("y"));

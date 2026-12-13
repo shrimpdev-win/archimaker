@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   type CSSProperties,
   type RefObject,
@@ -14,6 +14,7 @@ import { Icons } from "@/components/Icon";
 import { useConfirm } from "@/components/shell/Confirm";
 import { useTranslate } from "@/components/shell/language";
 import { useProvider } from "@/components/shell/ProviderContext";
+import { registerLayerCloseGuard } from "@/components/shell/Titlebar";
 import { emitToast, useToast } from "@/components/shell/Toast";
 import { CompareSlider } from "@/components/ui/CompareSlider";
 import { Elapsed, PanelSection, RangeField, Segmented, Switch } from "@/components/ui/controls";
@@ -29,19 +30,25 @@ import { useAiTask } from "@/hooks/useAiTask";
 import { useHistoryImage } from "@/hooks/useHistoryList";
 import { useResults } from "@/hooks/useResults";
 import { useSaveImage } from "@/hooks/useSaveImage";
-import { useSource } from "@/hooks/useSource";
 import {
+  DecomposePartialError,
   decomposeLayers,
   edit,
   extractPropLayer,
   guardLayerConnection,
+  isNanoBanana3,
   type LayerImage,
   planLayers,
   relightScene,
   segment,
   transformSingleLayer,
 } from "@/lib/ai";
-import { addHistory, type HistoryPageCursor, listHistoryPage } from "@/lib/client/history";
+import {
+  addHistory,
+  getHistory,
+  type HistoryPageCursor,
+  listHistoryPage,
+} from "@/lib/client/history";
 import {
   base64ToBlob,
   blobSize,
@@ -65,6 +72,7 @@ import {
 import {
   getLayerProject,
   type LayerProject,
+  LayerProjectConflictError,
   type LayerProjectPreview,
   layerEditCheckpoint,
   queueLayerProjectSave,
@@ -109,6 +117,8 @@ import {
 import {
   DEFAULT_SCENE_ENV,
   type LightKind,
+  MAX_ENV_LIGHTS,
+  MAX_ENV_WEATHER,
   type SceneEnvironment,
   type SceneLight,
 } from "@/lib/scene-env";
@@ -129,6 +139,7 @@ type DocumentState = {
     model: string;
     provider: ProviderId;
     historyId: string | null;
+    fileSaved: boolean;
   } | null;
   undoLayer?: Pick<
     Layer,
@@ -144,7 +155,9 @@ type DocumentState = {
 };
 
 // A single document shared across route changes, including jobs that finish
-// while the editor is unmounted. The source hook owns the object URL.
+// while the editor is unmounted. Keep the old source alive until a replacement
+// has been approved and decoded, including for gallery URL handoffs.
+let sourceLifetime = new AbortController();
 let cachedDoc: DocumentState | null = null;
 const listeners = new Set<() => void>();
 function subscribe(notify: () => void) {
@@ -154,7 +167,14 @@ function subscribe(notify: () => void) {
   };
 }
 function publish(next: DocumentState | null) {
-  if (cachedDoc?.source !== next?.source) flushEdits();
+  if (cachedDoc?.source !== next?.source) {
+    flushEdits();
+    if (cachedDoc?.source.url !== next?.source.url) {
+      sourceLifetime.abort();
+      sourceLifetime = new AbortController();
+      releaseSource(cachedDoc?.source);
+    }
+  }
   const previous = cachedDoc?.relightResult;
   if (previous && previous.url !== next?.relightResult?.url) {
     URL.revokeObjectURL(previous.url);
@@ -173,7 +193,7 @@ function emptyDocument(source: SourceImage): DocumentState {
     solo: null,
     warnings: [],
     projectId: null,
-    projectTitle: "레이어 프로젝트",
+    projectTitle: "",
     saveStatus: "saved",
     env: DEFAULT_SCENE_ENV,
     relightResult: null,
@@ -333,7 +353,8 @@ async function restoreProject(id: string, signal: AbortSignal): Promise<Document
   const saved = await getLayerProject(id);
   signal.throwIfAborted();
   if (!saved) throw new Error(translate("레이어 프로젝트를 찾을 수 없습니다."));
-  const project = recoverEdits(saved);
+  const recovery = recoverEdits(saved);
+  const project = recovery?.project ?? saved;
   const source = await loadSource(project.sourceBlob);
   try {
     if (source.width !== project.width || source.height !== project.height)
@@ -341,6 +362,7 @@ async function restoreProject(id: string, signal: AbortSignal): Promise<Document
     const layers: Layer[] = [];
     sourceBlobs.set(source, project.sourceBlob);
     lastCommit.set(source, saved);
+    if (recovery) checkpoints.set(source, recovery.checkpoint);
     for (const { blob, ...info } of project.layers) {
       signal.throwIfAborted();
       const rgba = await pixelsFor(blob, source, signal);
@@ -384,6 +406,21 @@ const lastCommit = new WeakMap<SourceImage, LayerProject>();
 // A hard reload can interrupt canvas.toBlob or IndexedDB even after pagehide.
 // Journal only metadata for existing planes, bound to this tab and DB revision.
 const CHECKPOINT = "archimaker:layer-edit";
+type Checkpoint = { key: string; raw: string; id: string; updatedAt: number };
+const checkpoints = new WeakMap<SourceImage, Checkpoint>();
+const conflicts = new WeakSet<SourceImage>();
+
+function clearCommittedCheckpoint(source: SourceImage, base: LayerProject, record?: Checkpoint) {
+  if (record !== checkpoints.get(source)) return;
+  if (!record || record.id !== base.id || record.updatedAt !== base.updatedAt) return;
+  try {
+    // Even the same DB revision may have acquired newer edits during encoding.
+    if (sessionStorage.getItem(record.key) === record.raw) sessionStorage.removeItem(record.key);
+    checkpoints.delete(source);
+  } catch {
+    console.warn("레이어 편집 임시 복구 정보를 지우지 못했습니다.");
+  }
+}
 function onPageHide() {
   flushEdits();
   const state = cachedDoc;
@@ -395,6 +432,7 @@ function rememberEdits(state: DocumentState) {
   const base = lastCommit.get(state.source);
   if (
     !base ||
+    conflicts.has(state.source) ||
     state.layers.some(
       (layer) =>
         !base.layers.some((old) => old.id === layer.id && old.blob === layerBlobs.get(layer.rgba)),
@@ -403,7 +441,10 @@ function rememberEdits(state: DocumentState) {
     return;
   try {
     const edits = editCheckpoint(state, base);
-    sessionStorage.setItem(`${CHECKPOINT}:${base.id}`, JSON.stringify(edits));
+    const key = `${CHECKPOINT}:${base.id}`;
+    const raw = JSON.stringify(edits);
+    sessionStorage.setItem(key, raw);
+    checkpoints.set(state.source, { key, raw, id: base.id, updatedAt: base.updatedAt });
   } catch {
     console.warn("레이어 편집 임시 복구 정보를 남기지 못했습니다.");
   }
@@ -430,32 +471,33 @@ function matchesSavedProject(state: DocumentState, base: LayerProject) {
   );
 }
 
-function recoverEdits(saved: LayerProject): LayerProject {
+function recoverEdits(saved: LayerProject) {
   try {
-    // Older builds used one recovery slot for the whole tab.
-    const key = `${CHECKPOINT}:${saved.id}`;
-    const current = sessionStorage.getItem(key);
-    const raw = current ?? sessionStorage.getItem(CHECKPOINT);
-    if (!raw) return saved;
+    const projectKey = `${CHECKPOINT}:${saved.id}`;
+    const current = sessionStorage.getItem(projectKey);
+    const key = current === null ? CHECKPOINT : projectKey;
+    const raw = current ?? sessionStorage.getItem(key);
+    if (!raw) return null;
     const edits = layerEditCheckpoint.parse(JSON.parse(raw));
-    if (edits.id !== saved.id) return saved;
-    sessionStorage.removeItem(current ? key : CHECKPOINT);
-    if (edits.updatedAt !== saved.updatedAt) return saved;
+    if (edits.id !== saved.id || edits.updatedAt !== saved.updatedAt) return null;
     const layers = edits.layers.map((edit) => {
       const original = saved.layers.find((layer) => layer.id === edit.id);
       if (!original) throw new Error(translate("레이어 정보가 변경되었습니다."));
       return { ...original, ...edit };
     });
-    return { ...saved, ...edits, layers };
+    return {
+      project: { ...saved, ...edits, layers },
+      checkpoint: { key, raw, id: edits.id, updatedAt: edits.updatedAt },
+    };
   } catch {
     console.warn("레이어 편집 임시 복구 정보를 읽지 못했습니다.");
-    return saved;
+    return null;
   }
 }
 
 function projectName(state: DocumentState) {
   const title = state.projectTitle.trim();
-  if (title && title !== "레이어 프로젝트") return title;
+  if (title) return title;
   const names = state.layers
     .filter((l) => l.role === "prop" && l.name.trim())
     .slice(0, 2)
@@ -531,8 +573,30 @@ function flushEdits() {
   void saveProject(latest, clock.current, "edit");
 }
 
+function hasPendingLayerWork() {
+  const result = cachedDoc?.relightResult;
+  return !!(
+    pending ||
+    (cachedDoc && (conflicts.has(cachedDoc.source) || cachedDoc.saveStatus !== "saved")) ||
+    (cachedDoc && !cachedDoc.projectId && cachedDoc.plan.length) ||
+    (result && !result.historyId && !result.fileSaved)
+  );
+}
+
+async function flushLayerWork() {
+  flushEdits();
+  await queueLayerProjectSave(async () => {});
+  return !hasPendingLayerWork();
+}
+
+registerLayerCloseGuard(flushLayerWork);
+
 function editDocument(state: DocumentState, clock: RefObject<number>, playbackTick = false) {
   const previous = cachedDoc;
+  if (conflicts.has(state.source)) {
+    publish({ ...state, saveStatus: "failed" });
+    return;
+  }
   if (
     !previous ||
     (!state.projectId && !state.layers.length && !previous.layers.length) ||
@@ -594,26 +658,31 @@ function saveProject(
   const write = async () => {
     // Compare inside the writer queue so an earlier commit has finished.
     const base = lastCommit.get(state.source);
-    if (reason === "edit" && base && matchesSavedProject(state, base)) {
+    const checkpoint = checkpoints.get(state.source);
+    if (copy === undefined && conflicts.has(state.source)) {
+      throw new Error(
+        translate(
+          "다른 창에서 이 레이어 프로젝트가 먼저 수정되었습니다. 새 사본으로 저장하거나 다시 불러오세요.",
+        ),
+      );
+    }
+    if (reason === "edit" && base && !checkpoint && matchesSavedProject(state, base)) {
       const latest = current();
       if (latest && mine === revision) {
-        // A failed edit may have left a recovery record for this same DB revision.
-        try {
-          sessionStorage.removeItem(`${CHECKPOINT}:${base.id}`);
-        } catch {
-          console.warn("레이어 편집 임시 복구 정보를 지우지 못했습니다.");
-        }
         publish({ ...latest, projectTitle: base.title, saveStatus: "saved" });
       }
       return true;
     }
     const input = await projectInput(state, time);
-    const prior = lastCommit.get(state.source)?.id ?? state.projectId;
+    const prior = base?.id ?? state.projectId;
     const saved = await saveLayerProject({
       ...input,
       id: copy === undefined ? (prior ?? undefined) : undefined,
+      expectedUpdatedAt: copy === undefined && prior ? base?.updatedAt : undefined,
       title: copy?.trim() || input.title,
     });
+    if (base) clearCommittedCheckpoint(state.source, base, checkpoint);
+    conflicts.delete(state.source);
     lastCommit.set(state.source, saved);
     const latest = current();
     if (latest) {
@@ -622,8 +691,14 @@ function saveProject(
         projectId: saved.id,
         ...(mine === revision ? { projectTitle: saved.title, saveStatus: "saved" as const } : {}),
       });
-      const urlId = new URLSearchParams(location.search).get("project");
-      if (location.pathname === "/layers" && urlId !== saved.id && (!urlId || urlId === prior))
+      const query = new URLSearchParams(location.search);
+      const urlId = query.get("project");
+      if (
+        location.pathname === "/layers" &&
+        !query.has("from") &&
+        urlId !== saved.id &&
+        (!urlId || urlId === prior)
+      )
         window.history.replaceState(null, "", `/layers?project=${encodeURIComponent(saved.id)}`);
     }
     if (reason === "manual") emitToast("success", translate("프로젝트를 저장했습니다."));
@@ -651,9 +726,16 @@ function saveProject(
   };
   return queueLayerProjectSave(write).catch((error: unknown) => {
     const latest = current();
-    // A manual save consumes the same pending edits as a background save.
-    if (copy === undefined) rememberEdits(latest ?? state);
-    if (latest && mine === revision) publish({ ...latest, saveStatus: "failed" });
+    const conflict = error instanceof LayerProjectConflictError;
+    if (conflict) {
+      conflicts.add(state.source);
+      if (pending?.state.source === state.source) {
+        window.clearTimeout(pending.timer);
+        pending = null;
+      }
+    }
+    if (copy === undefined && !conflicts.has(state.source)) rememberEdits(latest ?? state);
+    if (latest && (mine === revision || conflict)) publish({ ...latest, saveStatus: "failed" });
     emitToast(
       "error",
       error instanceof Error ? error.message : translate("분해 작업을 저장하지 못했습니다."),
@@ -939,9 +1021,17 @@ function PropInput({
   );
 }
 
+async function saveTaskResult(state: DocumentState, time: number) {
+  if (!(await saveProject(state, time, "task"))) {
+    throw new Error(
+      translate("저장 실패로 후속 AI 작업을 중단했습니다. 먼저 프로젝트를 저장하세요."),
+    );
+  }
+}
+
 export function LayersStudio() {
   const tr = useTranslate();
-  const router = useRouter();
+  const replacing = useRef<AbortController | null>(null);
   const archiveInput = useRef<HTMLInputElement>(null);
   const warningDialog = useRef<HTMLDialogElement>(null);
   const { provider, current } = useProvider();
@@ -949,11 +1039,17 @@ export function LayersStudio() {
   const confirm = useConfirm();
   const task = useAiTask({ tool: "/layers", title: tr("레이어 분해") });
   const results = useResults("inpaint", "/layers");
-  const save = useSaveImage();
-  const { source, load: loadImage, setSource, loading, bindSource } = useSource("/layers");
-  const project = useSearchParams().get("project");
-  const cached = useSyncExternalStore(subscribe, snapshot, () => null);
-  const doc = cached && cached.source === source ? cached : null;
+  const save = useSaveImage({ reportCompletion: true });
+  const params = useSearchParams();
+  const project = params.get("project");
+  const from = params.get("from");
+  const doc = useSyncExternalStore(subscribe, snapshot, () => null);
+  const source = doc?.source ?? null;
+  const bindSource = (signal: AbortSignal) => {
+    if (!source || source !== cachedDoc?.source)
+      throw new DOMException("Source changed", "AbortError");
+    return AbortSignal.any([signal, sourceLifetime.signal]);
+  };
   const layers = doc?.layers ?? [];
   const plan = doc?.plan ?? [];
   const selectedIndex = layers.findIndex((l) => l.id === doc?.selected);
@@ -974,7 +1070,7 @@ export function LayersStudio() {
   const [lightId, setLightId] = useState<string | null>(null);
   const [hiddenResult, setHiddenResult] = useState<string | null>(null);
   const clock = useRef(0);
-  const busy = loading || saving || task.busy || opening;
+  const busy = saving || task.busy || opening;
   const editingEnv = tab === "environment";
   const result = doc?.relightResult;
   const showingResult = result && hiddenResult !== result.url;
@@ -990,74 +1086,119 @@ export function LayersStudio() {
     return () => {
       window.removeEventListener("pagehide", onPageHide);
       document.removeEventListener("visibilitychange", onVisibility);
+      replacing.current?.abort();
       flushEdits();
     };
   }, []);
 
-  const importArchive = async (file: File) => {
-    if (busy) {
-      toast.info(tr("작업이 끝난 뒤에 파일을 열 수 있습니다."));
-      return;
-    }
-    const previousUrl = location.href;
-    setOpening(true);
-    try {
-      const input = await parseLayerProjectArchive(file, makeArchivePreview);
-      flushEdits();
-      const saved = await queueLayerProjectSave(() => saveLayerProject(input));
-      toast.success(tr("작업 파일을 새 프로젝트로 불러왔습니다."));
-      if (location.href === previousUrl)
-        router.push(`/layers?project=${encodeURIComponent(saved.id)}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : tr("작업 파일을 열지 못했습니다."));
-    } finally {
-      setOpening(false);
-    }
-  };
+  const documentUrl = (id?: string | null) =>
+    id ? `/layers?project=${encodeURIComponent(id)}` : "/layers";
 
-  // Only a navigation starts a restore. Saving a copy or replacing the source
-  // must not reload the previous project on the next document change.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: setSource is a per-render wrapper around a stable session
-  useEffect(() => {
-    if (!project || (cachedDoc?.projectId === project && cachedDoc.source === source)) {
-      setOpening(false);
+  // Every entry point waits for the writer queue before deciding whether to
+  // discard a draft. A rejected handoff must keep the previous source runnable.
+  const openDocument = async (
+    read: (signal: AbortSignal) => Promise<DocumentState>,
+    kind: "source" | "archive" | "navigation",
+    requireConfirmation = false,
+  ) => {
+    const restoreUrl = () => {
+      if (kind === "navigation" && location.pathname === "/layers") {
+        window.history.replaceState(null, "", documentUrl(cachedDoc?.projectId));
+      }
+    };
+    if (saving || task.busy || (kind !== "navigation" && replacing.current)) {
+      toast.info(tr("작업이 끝난 뒤에 파일을 열 수 있습니다."));
+      restoreUrl();
       return;
     }
+    replacing.current?.abort();
     const controller = new AbortController();
+    replacing.current = controller;
     const { signal } = controller;
     setOpening(true);
-    void restoreProject(project, signal)
-      .then((restored) => {
-        if (signal.aborted) {
-          releaseSource(restored.source);
-          return;
-        }
-        setSource(restored.source);
-        setChoice(null);
-        publish(restored);
-        if (restored.saveStatus === "saving") void saveProject(restored, 0, "edit");
-      })
-      .catch((error: unknown) => {
-        if (!signal.aborted)
-          toast.error(error instanceof Error ? error.message : tr("프로젝트를 열지 못했습니다."));
-      })
-      .finally(() => {
-        if (!signal.aborted) setOpening(false);
-      });
-    return () => controller.abort();
-  }, [project]);
-
-  const load = async (blob: Blob) => {
-    if (
-      (await loadImage(blob)) &&
-      project &&
-      location.pathname === "/layers" &&
-      new URLSearchParams(location.search).get("project") === project
-    )
-      window.history.replaceState(null, "", "/layers");
+    setPlaying(false);
+    try {
+      const saved = await flushLayerWork();
+      if (signal.aborted) return;
+      const previous = cachedDoc;
+      if (
+        (!saved || requireConfirmation) &&
+        !(await confirm({
+          title: tr("새 레이어 원본으로 열까요?"),
+          message: saved
+            ? tr("저장하지 않은 레이어와 환경 설정은 사라집니다.")
+            : tr(
+                "저장되지 않은 변경 사항이나 작업 결과가 있습니다. 지금 닫으면 유실될 수 있습니다.",
+              ),
+          confirmLabel: tr("열기"),
+          tone: "danger",
+        }))
+      ) {
+        if (!signal.aborted) restoreUrl();
+        return;
+      }
+      if (signal.aborted || previous !== cachedDoc) {
+        if (!signal.aborted) restoreUrl();
+        return;
+      }
+      const next = await read(signal);
+      if (signal.aborted || previous !== cachedDoc) {
+        releaseSource(next.source);
+        if (!signal.aborted) restoreUrl();
+        return;
+      }
+      results.clear();
+      publish(next);
+      setChoice(null);
+      if (kind === "archive") {
+        window.history.pushState(null, "", documentUrl(next.projectId));
+        toast.success(tr("작업 파일을 새 프로젝트로 불러왔습니다."));
+      } else if (from || kind === "source") {
+        window.history.replaceState(null, "", documentUrl(next.projectId));
+      }
+      if (next.saveStatus === "saving") void saveProject(next, 0, "edit");
+    } catch (error) {
+      if (!signal.aborted) {
+        restoreUrl();
+        toast.error(error instanceof Error ? error.message : tr("프로젝트를 열지 못했습니다."));
+      }
+    } finally {
+      if (replacing.current === controller) {
+        replacing.current = null;
+        setOpening(false);
+      }
+    }
   };
 
+  const importArchive = (file: File) =>
+    openDocument(async (signal) => {
+      const input = await parseLayerProjectArchive(file, makeArchivePreview);
+      signal.throwIfAborted();
+      const saved = await queueLayerProjectSave(() => saveLayerProject(input));
+      return restoreProject(saved.id, signal);
+    }, "archive");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only navigation starts a handoff
   useEffect(() => {
+    if (project && project !== cachedDoc?.projectId) {
+      void openDocument((signal) => restoreProject(project, signal), "navigation");
+    } else if (!project && from) {
+      void openDocument(async (signal) => {
+        const item = await getHistory(from);
+        signal.throwIfAborted();
+        if (!item) throw new Error(tr("갤러리에서 해당 이미지를 찾을 수 없습니다."));
+        return emptyDocument(await loadSource(item.blob));
+      }, "navigation");
+    }
+    const handoff = replacing.current;
+    return () => handoff?.abort();
+  }, [project, from]);
+
+  const load = (blob: Blob, requireConfirmation = false) =>
+    openDocument(async () => emptyDocument(await loadSource(blob)), "source", requireConfirmation);
+
+  useEffect(() => {
+    if (!source) return;
     setTab("layers");
     setPlaying(false);
     setCompare(false);
@@ -1065,7 +1206,6 @@ export function LayersStudio() {
     setLightId(null);
     setCopyTitle(null);
     clock.current = 0;
-    if (source && cachedDoc?.source !== source) publish(emptyDocument(source));
   }, [source]);
 
   useEffect(() => {
@@ -1109,13 +1249,23 @@ export function LayersStudio() {
     if (doc && doc.source === cachedDoc?.source) editDocument({ ...cachedDoc, ...changes }, clock);
   };
   const changeEnv = (env: SceneEnvironment) => {
+    if (env.lights.length > MAX_ENV_LIGHTS || env.weather.length > MAX_ENV_WEATHER) {
+      toast.error(tr("환경 효과 개수가 허용 한도를 초과했습니다."));
+      return;
+    }
     setCompare(false);
     if (result) setHiddenResult(result.url);
+    if (env.lights.length === MAX_ENV_LIGHTS) setPlacing(false);
     patch({ env });
   };
   const positionLight = (id: string | null, x: number, y: number) => {
     if (!doc || busy) return;
     const { lights } = doc.env;
+    if (!id && lights.length >= MAX_ENV_LIGHTS) {
+      setPlacing(false);
+      toast.error(tr("환경 효과 개수가 허용 한도를 초과했습니다."));
+      return;
+    }
     const light = id ? lights.find((l) => l.id === id) : newLight(kind, lights.length + 1, x, y);
     if (!light) return;
     setLightId(light.id);
@@ -1197,14 +1347,13 @@ export function LayersStudio() {
       { ...RESTORED, name: tr(RESTORED.name), role: "background", model: res.model, provider },
       rgba,
     );
-    await saveProject(
+    await saveTaskResult(
       {
         ...state,
         solo: null,
         layers: [restored, ...state.layers.filter((l) => l.id !== RESTORED.id)],
       },
       clock.current,
-      "task",
     );
   };
 
@@ -1221,9 +1370,12 @@ export function LayersStudio() {
       }
       if (action === "split" && mode === "quick") {
         setDetail(tr("윤곽 분석 중"));
+        const image = await encodeSource(src);
+        signal.throwIfAborted();
+        checkConnection();
         const res = await segment(
           { provider, query: tr("건축 이미지 레이어 분해"), groups: LAYER_IDS, maxRegions: 24 },
-          await encodeSource(src),
+          image,
           signal,
         );
         signal.throwIfAborted();
@@ -1250,7 +1402,7 @@ export function LayersStudio() {
           split,
           layers: parts,
         };
-        await saveProject(next, clock.current, "task");
+        await saveTaskResult(next, clock.current);
         if (restore) {
           signal.throwIfAborted();
           setDetail(tr("배경 복원 중"));
@@ -1270,10 +1422,9 @@ export function LayersStudio() {
         const warnings = [...doc.warnings];
         const extra = await decodeLayer(result, src, provider, signal, warnings);
         signal.throwIfAborted();
-        await saveProject(
+        await saveTaskResult(
           { ...doc, warnings, layers: [...layers, extra], selected: extra.id, solo: null },
           clock.current,
-          "task",
         );
         return;
       }
@@ -1291,41 +1442,102 @@ export function LayersStudio() {
         image,
         ({ stage, done, total }) => setDetail(`${stage} (${done}/${total})`),
         signal,
-      );
+        {
+          onConfirmIndividual: (needed) =>
+            confirm({
+              title: tr("레이어 분해"),
+              message: tr(
+                "단일 이미지가 반환되어 개별 분리에 {0}회 추가 요청이 필요합니다. 계속할까요?",
+                needed,
+              ),
+            }),
+        },
+      ).catch((error: unknown) => {
+        if (error instanceof DecomposePartialError) return error;
+        throw error;
+      });
+      const partial = result instanceof DecomposePartialError;
+      const images = partial ? result.partialLayers : result.layers;
       const decoded: Layer[] = [];
       const warnings = [...result.partialWarnings];
-      for (const item of result.layers) {
+      for (const item of images) {
         signal.throwIfAborted();
-        setDetail(tr("투명도 처리 중 ({0}/{1})", decoded.length, result.layers.length));
+        setDetail(tr("투명도 처리 중 ({0}/{1})", decoded.length, images.length));
         try {
           decoded.push(await decodeLayer(item, src, provider, signal, warnings));
         } catch (err) {
           signal.throwIfAborted();
-          if (item.role === "background") throw err;
+          if (
+            (err && typeof err === "object" && "name" in err && err.name === "AbortError") ||
+            (!partial && item.role === "background")
+          )
+            throw err;
           warnings.push(
             `${item.name} · ${err instanceof Error ? err.message : tr("이미지 처리 실패")}`,
           );
         }
       }
       signal.throwIfAborted();
-      if (decoded.length === 1 && layers.length) {
+      if (!partial && decoded.length === 1 && layers.length) {
         if (cachedDoc?.source === src) publish({ ...cachedDoc, plan: items, warnings });
         throw new Error(tr("프랍을 분리하지 못해 기존 레이어를 유지했습니다."));
       }
-      await saveProject(
-        {
-          ...emptyDocument(src),
-          projectId: doc.projectId,
-          projectTitle: doc.projectTitle,
-          env: doc.env,
-          plan: items,
-          layers: decoded,
-          warnings,
-          selected: decoded.at(-1)?.id ?? null,
-        },
-        clock.current,
-        "task",
-      );
+      if (partial) {
+        if (!decoded.length) {
+          if (cachedDoc?.source === src) publish({ ...cachedDoc, warnings });
+          throw result;
+        }
+        const note = tr(
+          "일부 레이어({0}개)를 보존했습니다. 오류를 확인한 뒤 이어서 작업할 수 있습니다.",
+          decoded.length,
+        );
+        warnings.push(note, result.message);
+        if (!decoded.some((layer) => layer.role === "background")) {
+          const pixels = ctx2d(src.canvas).getImageData(0, 0, src.width, src.height).data;
+          decoded.unshift(
+            makeLayer(
+              src,
+              {
+                id: items[0].id,
+                name: tr("원본 이미지"),
+                role: "background",
+                provider,
+                model: "original",
+              },
+              pixels,
+            ),
+          );
+        }
+        toast.info(note);
+      }
+      const next: DocumentState = {
+        ...emptyDocument(src),
+        projectId: doc.projectId,
+        projectTitle: doc.projectTitle,
+        env: doc.env,
+        plan: items,
+        layers: decoded,
+        warnings,
+        selected: decoded.at(-1)?.id ?? null,
+      };
+      if (partial && (layers.length || doc.projectId || lastCommit.has(src))) {
+        // A fresh source identity isolates all queued writes, checkpoints and
+        // retries from the original, while sharing the same canvas and URL.
+        next.source = { ...src };
+        const original = sourceBlobs.get(src);
+        if (original) sourceBlobs.set(next.source, original);
+        next.projectId = null;
+        next.projectTitle = tr("{0} 사본", projectName(doc));
+        next.saveStatus = "pending";
+        publish(next);
+        if (
+          location.pathname === "/layers" &&
+          new URLSearchParams(location.search).get("project") === doc.projectId
+        )
+          window.history.replaceState(null, "", "/layers");
+      }
+      await saveTaskResult(next, clock.current);
+      if (partial) throw result;
     });
   };
 
@@ -1363,7 +1575,7 @@ export function LayersStudio() {
               offsetY: l.offsetY,
             },
       );
-      await saveProject(
+      await saveTaskResult(
         {
           ...doc,
           layers: next,
@@ -1379,7 +1591,6 @@ export function LayersStudio() {
           },
         },
         clock.current,
-        "task",
       );
     });
   };
@@ -1424,6 +1635,7 @@ export function LayersStudio() {
           model: out.model,
           provider: out.provider,
           historyId: null,
+          fileSaved: false,
         },
       });
     });
@@ -1471,10 +1683,19 @@ export function LayersStudio() {
             ...(await blobSize(result.blob)),
           },
         ]);
-        patch({ relightResult: { ...result, historyId: entry.id } });
+        if (cachedDoc?.relightResult?.url === result.url)
+          publish({
+            ...cachedDoc,
+            relightResult: { ...cachedDoc.relightResult, historyId: entry.id },
+          });
         toast.success(tr("AI 실사 결과를 갤러리에 보관했습니다."));
       } else if (kind === "relightFile" && result) {
-        await save(result.blob, `archimaker-리라이팅.${extensionFor(result.blob.type)}`);
+        const saved = await save(
+          result.blob,
+          `archimaker-리라이팅.${extensionFor(result.blob.type)}`,
+        );
+        if (saved && cachedDoc?.relightResult?.url === result.url)
+          publish({ ...cachedDoc, relightResult: { ...cachedDoc.relightResult, fileSaved: true } });
       } else if (kind === "psd") {
         const stack = shownLayers(doc);
         const chunks = encodePsd({
@@ -1544,6 +1765,10 @@ export function LayersStudio() {
   };
   const invalidPlan = mode === "ai" && (plan.length === 1 || plan.some((l) => !l.name.trim()));
   const needsImage = mode === "ai" || restore;
+  const canBatch =
+    provider === "gemini" && current.activeMode === "api_key" && isNanoBanana3(current.imageModel);
+  const maxRequests =
+    mode === "quick" ? (restore ? 2 : 1) : plan.length ? plan.length + Number(canBatch) : 8;
   const hint = !source
     ? tr("나눌 이미지를 올리세요")
     : invalidPlan
@@ -1562,9 +1787,13 @@ export function LayersStudio() {
         type="button"
         className="btn-ghost btn-xs lyr-save-error"
         disabled={busy}
-        onClick={() => void exportFile("project")}
+        onClick={() =>
+          conflicts.has(doc.source)
+            ? setCopyTitle(tr("{0} 사본", projectName(doc)))
+            : void exportFile("project")
+        }
       >
-        {tr("저장 실패 · 다시 저장")}
+        {conflicts.has(doc.source) ? tr("사본 저장") : tr("저장 실패 · 다시 저장")}
       </button>
     ) : null;
   const openFileButton = (
@@ -1597,7 +1826,7 @@ export function LayersStudio() {
         disabled={busy}
         aria-label={header ? tr("다른 이름으로 저장") : undefined}
         data-tip={header ? tr("사본 저장") : undefined}
-        onClick={() => setCopyTitle(tr("{0} 사본", doc?.projectTitle))}
+        onClick={() => setCopyTitle(tr("{0} 사본", doc ? projectName(doc) : tr("레이어 프로젝트")))}
       >
         <Icons.Copy size={14} />
         {!header && tr("다른 이름으로 사본 저장")}
@@ -1631,6 +1860,8 @@ export function LayersStudio() {
               label={hasLayers ? tr("레이어 다시 나누기") : tr("레이어 나누기")}
               icon="Stack"
               capability={needsImage ? "image" : "vision"}
+              requestCount={1}
+              maxRequestCount={maxRequests}
               busy={task.busy}
               disabled={
                 !doc ||
@@ -1691,11 +1922,11 @@ export function LayersStudio() {
         )}
         {(!hasLayers || tab === "layers") && (
           <>
-            {(source || loading) && (
+            {source && (
               <PanelSection label={tr("원본 이미지")}>
                 <SourcePicker
                   source={source}
-                  loading={loading}
+                  loading={opening}
                   disabled={busy}
                   onFile={(f) => void load(f)}
                 />
@@ -2034,6 +2265,7 @@ export function LayersStudio() {
               <input
                 className="input input-sm"
                 aria-label={tr("프로젝트 이름")}
+                placeholder={tr("레이어 프로젝트")}
                 value={doc.projectTitle}
                 disabled={busy}
                 maxLength={100}
@@ -2143,7 +2375,7 @@ export function LayersStudio() {
               : undefined
           }
         >
-          {opening ? (
+          {opening && !source ? (
             <div role="status">{tr("프로젝트를 여는 중…")}</div>
           ) : source ? (
             <Frame
@@ -2272,17 +2504,7 @@ export function LayersStudio() {
                       type="button"
                       className="btn-secondary btn-sm"
                       disabled={busy}
-                      onClick={async () => {
-                        if (
-                          (await confirm({
-                            title: tr("새 레이어 원본으로 열까요?"),
-                            message: tr("저장하지 않은 레이어와 환경 설정은 사라집니다."),
-                            confirmLabel: tr("열기"),
-                          })) &&
-                          cachedDoc?.source === doc?.source
-                        )
-                          void load(result.blob);
-                      }}
+                      onClick={() => void load(result.blob, true)}
                     >
                       {tr("새 레이어 원본으로 열기")}
                     </button>
@@ -2363,19 +2585,17 @@ export function LayersStudio() {
               )}
             </Frame>
           ) : (
-            !loading && (
-              <>
-                <ImageDropzone
-                  onFile={(f) => void load(f)}
-                  title={tr("레이어로 나눌 이미지를 올리세요")}
-                  sub={tr(".archilayer 작업 파일도 여기에 놓아 열 수 있습니다.")}
-                />
-                <div className="lyr-start">
-                  <RecentProjects />
-                  {openFileButton}
-                </div>
-              </>
-            )
+            <>
+              <ImageDropzone
+                onFile={(f) => void load(f)}
+                title={tr("레이어로 나눌 이미지를 올리세요")}
+                sub={tr(".archilayer 작업 파일도 여기에 놓아 열 수 있습니다.")}
+              />
+              <div className="lyr-start">
+                <RecentProjects />
+                {openFileButton}
+              </div>
+            </>
           )}
         </Canvas>
       </div>

@@ -76,7 +76,7 @@ pub async fn save_image(
     file_name: String,
     data: String,
 ) -> CmdResult<Option<String>> {
-    let _slot = limits::permit()?;
+    let _slot = limits::file_permit()?;
     // Images and the layer tool's PSD export; the type comes from the bytes,
     // never from the suggested name.
     let (bytes, mime) = limits::decode_saveable(&data)?;
